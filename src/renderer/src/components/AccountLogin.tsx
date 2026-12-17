@@ -313,8 +313,7 @@ export function AccountLogin(props: AccountLoginProps) {
             </Button>
           </Show>
 
-          <Show when={!connecting() && !unavailable()}>
-            <Show
+          <Show
               when={challenge() || verified()}
               fallback={
                 <form
@@ -376,7 +375,7 @@ export function AccountLogin(props: AccountLoginProps) {
                   <Button
                     type="submit"
                     class="account-login-primary"
-                    disabled={emailBusy() || !email().trim() || emailRetryIn() > 0}
+                    disabled={connecting() || unavailable() || emailBusy() || !email().trim() || emailRetryIn() > 0}
                   >
                     <Show
                       when={emailBusy()}
@@ -480,7 +479,6 @@ export function AccountLogin(props: AccountLoginProps) {
                   </div>
                 </Show>
               </div>
-            </Show>
           </Show>
         </section>
       </div>

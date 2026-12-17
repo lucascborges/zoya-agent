@@ -442,7 +442,7 @@ describe("Zoya connected desktop shell", () => {
 
     await fireEvent.click(await screen.findByRole("button", { name: /Connect to a host/ }));
     expect(screen.getByRole("dialog", { name: "Connect to a host" })).toBeInTheDocument();
-    expect(screen.queryByRole("textbox", { name: "Email" })).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Email" })).toBeInTheDocument();
 
     await fireEvent.input(screen.getByRole("textbox", { name: "Host invitation" }), {
       target: { value: "zoya://join/invite" },
@@ -530,7 +530,7 @@ describe("Zoya connected desktop shell", () => {
 
     expect(await screen.findByRole("heading", { name: "Connecting to Zoya" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Connecting securely…");
-    expect(screen.queryByRole("textbox", { name: "Email" })).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Email" })).toBeInTheDocument();
 
     emitAuth?.({ status: "signed_out" });
     expect(await screen.findByRole("heading", { name: "Sign in to Zoya" })).toBeInTheDocument();

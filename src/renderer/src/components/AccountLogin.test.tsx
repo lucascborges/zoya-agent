@@ -42,6 +42,18 @@ describe("AccountLogin", () => {
     expect(screen.getByRole("button", { name: "Animate Zoya logo" })).toBeInTheDocument();
   });
 
+  it("keeps the email field editable while the account service starts", async () => {
+    const onRequestEmailCode = vi.fn().mockResolvedValue(undefined);
+    renderLogin({ status: "loading" }, { onRequestEmailCode });
+    const email = screen.getByRole("textbox", { name: "Email" });
+
+    await fireEvent.input(email, { target: { value: "person@example.com" } });
+
+    expect(email).toHaveValue("person@example.com");
+    expect(screen.getByRole("button", { name: "Send sign-in code" })).toBeDisabled();
+    expect(onRequestEmailCode).not.toHaveBeenCalled();
+  });
+
   it("validates and normalizes an email before requesting a code", async () => {
     const onRequestEmailCode = vi.fn().mockResolvedValue(undefined);
     renderLogin({ status: "signed_out" }, { onRequestEmailCode });

@@ -5,6 +5,12 @@ All notable changes to Zoya Agent will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.1.14] - 2026-12-17
+
+### Fixed
+
+- Keep the email field editable while the account service connects.
+
 ## [0.1.13] - 2026-12-17
 
 ### Fixed
