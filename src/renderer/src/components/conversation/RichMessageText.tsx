@@ -1,5 +1,5 @@
-import { attachmentReferences } from "@openbot/contracts/attachment-references";
-import type { AttachmentSummary } from "@openbot/contracts/ipc";
+import { attachmentReferences } from "@zoya/contracts/attachment-references";
+import type { AttachmentSummary } from "@zoya/contracts/ipc";
 import { createMemo, createSignal, createUniqueId, For, Show } from "solid-js";
 import type { BotProfile, MessageCitation } from "../../data";
 import { AgentAvatar } from "../AgentAvatar";

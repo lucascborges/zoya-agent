@@ -1,4 +1,4 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@zoya/contracts/input-limits";
 import {
   type AgentIpcRequest,
   type CancelQueuedMessageInput,
@@ -21,8 +21,8 @@ import {
   type SteerQueuedMessageInput,
   type UpdateBotInput,
   type UpdateQueuedMessageInput,
-} from "@openbot/contracts/ipc";
-import { isBoolean, isNumber, isString } from "@openbot/contracts/runtime-values";
+} from "@zoya/contracts/ipc";
+import { isBoolean, isNumber, isString } from "@zoya/contracts/runtime-values";
 import { parseAvatarImage } from "./avatar-inputs";
 import { isObject, requireString } from "./validation";
 

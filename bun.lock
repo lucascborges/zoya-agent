@@ -3,14 +3,14 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "openbot",
+      "name": "zoya",
       "dependencies": {
         "@anthropic-ai/claude-agent-sdk": "0.3.232",
         "@anthropic-ai/sdk": "0.116.0",
         "@kobalte/core": "2.0.0-alpha.0",
         "@modelcontextprotocol/sdk": "1.30.0",
         "@novnc/novnc": "1.7.0",
-        "@openbot/contracts": "workspace:*",
+        "@zoya/contracts": "workspace:*",
         "@solidjs/signals": "2.0.0-rc.0",
         "@solidjs/web": "2.0.0-rc.0",
         "blobatar": "2.0.0",
@@ -48,10 +48,10 @@
       },
     },
     "apps/auth-api": {
-      "name": "@openbot/auth-api",
+      "name": "@zoya/auth-api",
       "version": "0.0.0",
       "dependencies": {
-        "@openbot/contracts": "workspace:*",
+        "@zoya/contracts": "workspace:*",
         "@solidjs/signals": "2.0.0-rc.0",
         "@solidjs/web": "2.0.0-rc.0",
         "@tanstack/solid-router": "2.0.0-rc.0",
@@ -70,7 +70,7 @@
       },
     },
     "packages/contracts": {
-      "name": "@openbot/contracts",
+      "name": "@zoya/contracts",
       "version": "0.0.0",
       "devDependencies": {
         "typescript": "5.9.3",
@@ -409,9 +409,9 @@
 
     "@oozcitak/util": ["@oozcitak/util@10.0.0", "", {}, "sha512-hAX0pT/73190NLqBPPWSdBVGtbY6VOhWYK3qqHqtXQ1gK7kS2yz4+ivsN07hpJ6I3aeMtKP6J6npsEKOAzuTLA=="],
 
-    "@openbot/auth-api": ["@openbot/auth-api@workspace:apps/auth-api"],
+    "@zoya/auth-api": ["@zoya/auth-api@workspace:apps/auth-api"],
 
-    "@openbot/contracts": ["@openbot/contracts@workspace:packages/contracts"],
+    "@zoya/contracts": ["@zoya/contracts@workspace:packages/contracts"],
 
     "@oxc-parser/binding-android-arm-eabi": ["@oxc-parser/binding-android-arm-eabi@0.127.0", "", { "os": "android", "cpu": "arm" }, "sha512-0LC7ye4hvqbIKxAzThzvswgHLFu2AURKzYLeSVvLdu2TBOYWQDmHnTqPLeA597BcUCxiLqLsS4CJ5uoI5WYWCQ=="],
 

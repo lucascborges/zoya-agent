@@ -4,7 +4,7 @@ import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
-import { isString } from "@openbot/contracts/runtime-values";
+import { isString } from "@zoya/contracts/runtime-values";
 import { afterEach, describe, expect, it } from "vitest";
 import { ClaudeAgentClient } from "./claude-client";
 import {
@@ -54,7 +54,7 @@ afterEach(async () => {
 
 describe("ClaudeAgentClient", () => {
   it("streams a Claude SDK turn through the App Server event contract", async () => {
-    root = await mkdtemp(join(tmpdir(), "openbot-claude-client-"));
+    root = await mkdtemp(join(tmpdir(), "zoya-claude-client-"));
     const executable = join(root, "claude");
     await writeFile(
       executable,
@@ -225,7 +225,7 @@ async function createHarness(): Promise<{
   prompt: AsyncIterable<SDKUserMessage>;
   threadId: string;
 }> {
-  root = await mkdtemp(join(tmpdir(), "openbot-claude-client-"));
+  root = await mkdtemp(join(tmpdir(), "zoya-claude-client-"));
   const output = new TestQueue<TestStreamMessage>();
   let prompt: AsyncIterable<SDKUserMessage> | null = null;
   const generator = new TestQuery(output);

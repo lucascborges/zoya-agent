@@ -53,9 +53,9 @@ export function createDevelopmentServiceSpec(
     cwd: projectRoot,
     env: {
       ...environment,
-      OPENBOT_APP_VARIANT: "dev",
-      OPENBOT_DEV_PROFILE: isTestClient ? "test-client" : "app",
-      OPENBOT_DEV_RENDERER_PORT: isTestClient ? "5174" : "5173",
+      ZOYA_APP_VARIANT: "dev",
+      ZOYA_DEV_PROFILE: isTestClient ? "test-client" : "app",
+      ZOYA_DEV_RENDERER_PORT: isTestClient ? "5174" : "5173",
     },
   };
 }

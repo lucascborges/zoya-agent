@@ -1,5 +1,5 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { AgentApproval, AgentPromptQuestion } from "@openbot/contracts/ipc";
+import { INPUT_LIMITS } from "@zoya/contracts/input-limits";
+import type { AgentApproval, AgentPromptQuestion } from "@zoya/contracts/ipc";
 import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import { Button, Input, RadioGroup } from "./ui";
 

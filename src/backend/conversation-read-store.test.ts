@@ -4,12 +4,12 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { ConversationSnapshot } from "@openbot/contracts/ipc";
+import type { ConversationSnapshot } from "@zoya/contracts/ipc";
 import { afterEach, describe, expect, it } from "vitest";
 import { ConversationReadStore } from "./conversation-read-store";
-import { OpenBotDatabase } from "./openbot-database";
-import { migrateOpenBotDatabase } from "./openbot-database-schema";
 import { directThreadId, TeamChatStore } from "./team-chat-store";
+import { ZoyaDatabase } from "./zoya-database";
+import { migrateZoyaDatabase } from "./zoya-database-schema";
 
 const roots: string[] = [];
 
@@ -19,9 +19,9 @@ afterEach(async () => {
 
 describe("ConversationReadStore", () => {
   it("keeps durable monotonic read boundaries per team member", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-conversation-read-"));
+    const root = await mkdtemp(join(tmpdir(), "zoya-conversation-read-"));
     roots.push(root);
-    const database = new OpenBotDatabase(root);
+    const database = new ZoyaDatabase(root);
     await database.initialize();
     database.connection
       .prepare(
@@ -64,7 +64,7 @@ describe("ConversationReadStore", () => {
     expect(reads.readState("member-b", third).unreadCount).toBe(3);
     database.close();
 
-    const restoredDatabase = new OpenBotDatabase(root);
+    const restoredDatabase = new ZoyaDatabase(root);
     await restoredDatabase.initialize();
     const restored = new ConversationReadStore(restoredDatabase);
     expect(restored.readState("member-a", third).throughMessageId).toBe("message-2");
@@ -72,9 +72,9 @@ describe("ConversationReadStore", () => {
   });
 
   it("baselines agent history that existed before the read-state migration", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-conversation-read-migration-"));
+    const root = await mkdtemp(join(tmpdir(), "zoya-conversation-read-migration-"));
     roots.push(root);
-    const legacy = legacyDatabase(join(root, "openbot.db"));
+    const legacy = legacyDatabase(join(root, "zoya.db"));
     legacy
       .prepare(
         `INSERT INTO projection_threads (
@@ -137,10 +137,10 @@ describe("ConversationReadStore", () => {
         legacyDirectMessage.createdAt,
         JSON.stringify(legacyDirectMessage),
       );
-    migrateOpenBotDatabase(legacy, "2026-08-19T10:00:00.000Z");
+    migrateZoyaDatabase(legacy, "2026-08-19T10:00:00.000Z");
     legacy.close();
 
-    const database = new OpenBotDatabase(root);
+    const database = new ZoyaDatabase(root);
     await database.initialize();
     const reads = new ConversationReadStore(database);
     const legacySnapshot = snapshot([message("legacy-answer", "assistant")]);

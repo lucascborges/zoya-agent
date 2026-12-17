@@ -1,8 +1,8 @@
-# OpenBot Auth API
+# Zoya Auth API
 
-This TanStack Start and Solid 2 package is the central OpenBot account API. It
+This TanStack Start and Solid 2 package is the central Zoya account API. It
 runs on Cloudflare Workers and stores data in D1. Users sign in with an
-eight-character one-time email code. The API stores only code hashes and OpenBot
+eight-character one-time email code. The API stores only code hashes and Zoya
 session-token hashes.
 
 ## Local development
@@ -37,11 +37,11 @@ Do not use the mailbox password. For local development, put the values in the
 ignored `.dev.vars` file:
 
 ```dotenv
-EMAIL_SMTP_HOST=mail.privateemail.com
+EMAIL_SMTP_HOST=smtp.resend.com
 EMAIL_SMTP_PORT=465
-EMAIL_SMTP_USERNAME=hello@openbot.run
+EMAIL_SMTP_USERNAME=resend
 EMAIL_SMTP_PASSWORD=<PRIVATE_EMAIL_APP_PASSWORD>
-EMAIL_FROM=hello@openbot.run
+EMAIL_FROM=hello@zoya.com.ai
 ```
 
 For a deployed Worker, `bun run api:deploy` decrypts `.env.production`, sends
@@ -50,10 +50,10 @@ Worker, and deploys it. The password is never passed as a process argument. The
 other values are Worker variables. The SMTP connection uses TLS from the start
 and accepts only port 465.
 
-Use `bun run api:deploy:test` for the isolated `openbot-auth-api-test` Worker
-and the `openbot-auth-test` D1 database.
+Use `bun run api:deploy:test` for the isolated `zoya-auth-api-test` Worker
+and the `zoya-auth-test` D1 database.
 
-As a fallback, set `EMAIL_DELIVERY_WEBHOOK_URL` to an HTTPS endpoint. OpenBot
+As a fallback, set `EMAIL_DELIVERY_WEBHOOK_URL` to an HTTPS endpoint. Zoya
 sends this JSON:
 
 ```json
@@ -82,19 +82,19 @@ The service applies limits per email, per IP, per challenge, and per resend.
 
 ## Named team tunnels
 
-The Auth API provisions one remotely managed Cloudflare Tunnel for each OpenBot
+The Auth API provisions one remotely managed Cloudflare Tunnel for each Zoya
 team server. Each server receives stable API and Remote Mac hostnames under
-`openbot.run`. The desktop app receives only the connector token for its tunnel.
+`zoya.com.ai`. The desktop app receives only the connector token for its tunnel.
 It never receives the Cloudflare account API token.
 
-Each OpenBot account can own one team server. The D1 database enforces this
+Each Zoya account can own one team server. The D1 database enforces this
 limit with a unique user constraint, including concurrent provisioning requests.
 Deleting the owned server releases the account so it can create a replacement.
 
 Create a scoped Cloudflare API token with these permissions:
 
-- Account · Cloudflare Tunnel · Edit for the OpenBot account.
-- Zone · DNS · Edit for `openbot.run`.
+- Account · Cloudflare Tunnel · Edit for the Zoya account.
+- Zone · DNS · Edit for `zoya.com.ai`.
 
 Set `CLOUDFLARE_API_TOKEN` in the encrypted production environment. The deploy
 script sends it to `wrangler secret put` through standard input. The account ID,

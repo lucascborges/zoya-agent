@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+import { isDynamicRecord, isString } from "@zoya/contracts/runtime-values";
 
 const packageJson = JSON.parse(await readFile("package.json", "utf8"));
 if (!isDynamicRecord(packageJson) || !isString(packageJson.version)) {
@@ -39,12 +39,12 @@ for (const name of ["CSC_LINK", "CSC_KEY_PASSWORD", "APPLE_ID", "APPLE_APP_SPECI
 }
 
 if (failures.length > 0) {
-  console.error("OpenBot release preflight failed:\n");
+  console.error("Zoya release preflight failed:\n");
   for (const failure of failures) console.error(`- ${failure}`);
   console.error("\nNo release tag was created.");
   process.exitCode = 1;
 } else {
-  console.log(`OpenBot v${packageJson.version} release preflight passed.`);
+  console.log(`Zoya v${packageJson.version} release preflight passed.`);
 }
 
 function run(command: string, args: string[]): string {

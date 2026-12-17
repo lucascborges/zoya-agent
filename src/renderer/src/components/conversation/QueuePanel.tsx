@@ -1,4 +1,4 @@
-import type { QueueDelivery } from "@openbot/contracts/ipc";
+import type { QueueDelivery } from "@zoya/contracts/ipc";
 import { createMemo, createSignal, createUniqueId, For, Show } from "solid-js";
 import { Button } from "../ui";
 import { AnchoredTooltip } from "./AnchoredTooltip";

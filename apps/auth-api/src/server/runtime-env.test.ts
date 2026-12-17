@@ -17,14 +17,14 @@ describe("local auth runtime variables", () => {
       readLocalRuntimeVars({
         CLOUDFLARE_ACCOUNT_ID: "account",
         CLOUDFLARE_ZONE_ID: "zone",
-        CLOUDFLARE_TUNNEL_DOMAIN: "openbot.run",
+        CLOUDFLARE_TUNNEL_DOMAIN: "zoya.com.ai",
         CLOUDFLARE_API_TOKEN: "secret",
         OTHER_CLOUDFLARE_SECRET: "blocked",
       }),
     ).toEqual({
       CLOUDFLARE_ACCOUNT_ID: "account",
       CLOUDFLARE_ZONE_ID: "zone",
-      CLOUDFLARE_TUNNEL_DOMAIN: "openbot.run",
+      CLOUDFLARE_TUNNEL_DOMAIN: "zoya.com.ai",
       CLOUDFLARE_API_TOKEN: "secret",
     });
   });

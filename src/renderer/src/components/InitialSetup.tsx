@@ -1,4 +1,4 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@zoya/contracts/input-limits";
 import type {
   AgentProviderId,
   AgentProviderState,
@@ -8,7 +8,7 @@ import type {
   JoinServerInput,
   MacPermissionId,
   MacPermissionsState,
-} from "@openbot/contracts/ipc";
+} from "@zoya/contracts/ipc";
 import { createEffect, createMemo, createSignal, For, flush, onCleanup, Show, untrack } from "solid-js";
 import { ProviderPicker, type ProviderPickerOption } from "./ProviderPicker";
 import { Button, Dialog, Textarea } from "./ui";
@@ -95,10 +95,10 @@ export function InitialSetup(props: InitialSetupProps) {
   async function loadPermissions(): Promise<void> {
     const revision = ++permissionRevision;
     try {
-      const next = await window.openbot.getMacPermissions();
+      const next = await window.zoya.getMacPermissions();
       if (revision === permissionRevision) flush(() => setPermissions(next));
     } catch (cause) {
-      setError(errorMessage(cause, "OpenBot could not read macOS permissions."));
+      setError(errorMessage(cause, "Zoya could not read macOS permissions."));
     }
   }
 
@@ -122,10 +122,10 @@ export function InitialSetup(props: InitialSetupProps) {
     setPermissionBusy(permission);
     setError("");
     try {
-      const next = await window.openbot.requestMacPermission(permission);
+      const next = await window.zoya.requestMacPermission(permission);
       if (revision === permissionRevision) flush(() => setPermissions(next));
     } catch (cause) {
-      setError(errorMessage(cause, "OpenBot could not open this macOS permission."));
+      setError(errorMessage(cause, "Zoya could not open this macOS permission."));
     } finally {
       setPermissionBusy(null);
     }
@@ -144,7 +144,7 @@ export function InitialSetup(props: InitialSetupProps) {
     try {
       await props.onSave(provider);
     } catch (cause) {
-      setError(errorMessage(cause, "OpenBot could not save your local setup."));
+      setError(errorMessage(cause, "Zoya could not save your local setup."));
       setSaving(false);
     }
   }
@@ -157,7 +157,7 @@ export function InitialSetup(props: InitialSetupProps) {
     try {
       await props.onJoinRemote({ inviteUrl: inviteUrl().trim() }, provider);
     } catch (cause) {
-      setError(errorMessage(cause, "OpenBot could not connect to this host."));
+      setError(errorMessage(cause, "Zoya could not connect to this host."));
       setSaving(false);
     }
   }
@@ -166,7 +166,7 @@ export function InitialSetup(props: InitialSetupProps) {
     if (props.reviewing) return "Providers & permissions";
     if (route() === "local") return "Set up this computer";
     if (route() === "remote") return "Connect to a host";
-    return "Where will OpenBot run?";
+    return "Where will Zoya run?";
   };
 
   const description = () => {
@@ -177,9 +177,9 @@ export function InitialSetup(props: InitialSetupProps) {
       return "Agents, conversations, and files stay on this computer.";
     }
     if (route() === "remote") {
-      return "Use an invitation from the person who runs your OpenBot host.";
+      return "Use an invitation from the person who runs your Zoya host.";
     }
-    return "Use this computer, or connect to an OpenBot host that runs somewhere else.";
+    return "Use this computer, or connect to an Zoya host that runs somewhere else.";
   };
 
   return (
@@ -211,7 +211,7 @@ export function InitialSetup(props: InitialSetupProps) {
                 Sign out
               </Button>
             </div>
-            <p class="initial-setup-eyebrow">OpenBot setup</p>
+            <p class="initial-setup-eyebrow">Zoya setup</p>
             <Dialog.Title as="h1" id="initial-setup-title">
               {title()}
             </Dialog.Title>
@@ -234,7 +234,7 @@ export function InitialSetup(props: InitialSetupProps) {
                   </span>
                   <span class="setup-route-copy">
                     <strong>Use this computer</strong>
-                    <small>Run Codex or Claude locally. Keep all OpenBot data here.</small>
+                    <small>Run Codex or Claude locally. Keep all Zoya data here.</small>
                   </span>
                   <RouteArrow />
                 </Button>
@@ -252,7 +252,7 @@ export function InitialSetup(props: InitialSetupProps) {
                   </span>
                   <span class="setup-route-copy">
                     <strong>Connect to a host</strong>
-                    <small>Use agents and conversations from an existing OpenBot host.</small>
+                    <small>Use agents and conversations from an existing Zoya host.</small>
                   </span>
                   <RouteArrow />
                 </Button>
@@ -325,7 +325,7 @@ export function InitialSetup(props: InitialSetupProps) {
                   maxlength={INPUT_LIMITS.inviteUrl}
                   value={inviteUrl()}
                   onInput={(event) => setInviteUrl(event.currentTarget.value)}
-                  placeholder="Paste an openbot:// invitation link"
+                  placeholder="Paste an zoya:// invitation link"
                   spellcheck={false}
                   autofocus
                   required

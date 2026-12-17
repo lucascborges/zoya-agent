@@ -3,10 +3,10 @@
 import { mkdtemp, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { BotSummary, ConversationSnapshot } from "@openbot/contracts/ipc";
-import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
+import type { BotSummary, ConversationSnapshot } from "@zoya/contracts/ipc";
+import { isDynamicRecord, isNumber, isString } from "@zoya/contracts/runtime-values";
 import { afterEach, describe, expect, it } from "vitest";
-import { OpenBotDatabase } from "./openbot-database";
+import { ZoyaDatabase } from "./zoya-database";
 
 const roots: string[] = [];
 
@@ -14,7 +14,7 @@ afterEach(async () => {
   await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
 });
 
-describe("OpenBotDatabase", () => {
+describe("ZoyaDatabase", () => {
   it("configures a private WAL database with every required projection", async () => {
     const database = await createDatabase();
     const tables = database.connection
@@ -108,9 +108,9 @@ describe("OpenBotDatabase", () => {
   });
 
   it("reads a completed conversation after a database restart without a provider", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-db-restart-"));
+    const root = await mkdtemp(join(tmpdir(), "zoya-db-restart-"));
     roots.push(root);
-    const database = new OpenBotDatabase(root);
+    const database = new ZoyaDatabase(root);
     await database.initialize();
     const bot = testBot();
     database.replaceAgents("agents-import", [bot], "agents.imported");
@@ -150,7 +150,7 @@ describe("OpenBotDatabase", () => {
     ]);
     database.close();
 
-    const restored = new OpenBotDatabase(root);
+    const restored = new ZoyaDatabase(root);
     await restored.initialize();
     expect(restored.readConversation(bot.id, bot.threadId)).toMatchObject({
       revision: saved.revision,
@@ -163,10 +163,10 @@ describe("OpenBotDatabase", () => {
   });
 });
 
-async function createDatabase(): Promise<OpenBotDatabase> {
-  const root = await mkdtemp(join(tmpdir(), "openbot-db-"));
+async function createDatabase(): Promise<ZoyaDatabase> {
+  const root = await mkdtemp(join(tmpdir(), "zoya-db-"));
   roots.push(root);
-  const database = new OpenBotDatabase(root);
+  const database = new ZoyaDatabase(root);
   await database.initialize();
   return database;
 }
@@ -180,8 +180,8 @@ function testBot(): BotSummary {
     notifications: true,
     model: "gpt-5.6-luna",
     reasoningEffort: "medium",
-    threadId: "openbot-thread-chief",
-    workspacePath: "/tmp/openbot-chief",
+    threadId: "zoya-thread-chief",
+    workspacePath: "/tmp/zoya-chief",
     preview: "42",
     updatedAt: "2026-08-18T10:00:01.000Z",
     avatarSeed: "chief",
@@ -190,7 +190,7 @@ function testBot(): BotSummary {
   };
 }
 
-function eventCount(database: OpenBotDatabase): number {
+function eventCount(database: ZoyaDatabase): number {
   const row = database.connection.prepare("SELECT COUNT(*) AS count FROM orchestration_events").get();
   if (!isDynamicRecord(row) || !isNumber(row.count)) throw new Error("Invalid event count row.");
   return row.count;

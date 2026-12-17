@@ -1,4 +1,4 @@
-import { isString } from "@openbot/contracts/runtime-values";
+import { isString } from "@zoya/contracts/runtime-values";
 import { describe, expect, it, vi } from "vitest";
 import { CloudflareTunnelProvider } from "../src/server/cloudflare-tunnel-provider";
 import {
@@ -65,7 +65,7 @@ describe("TeamTunnelService", () => {
     const service = new TeamTunnelService({
       repository,
       provider,
-      domain: "openbot.run",
+      domain: "zoya.com.ai",
       now: () => 1_000,
       randomSuffix: () => "k7m4q2pz",
     });
@@ -79,16 +79,16 @@ describe("TeamTunnelService", () => {
     const second = await service.provision({ user, serverId, serverName: "Studio Mac" });
     expect(first).toMatchObject({
       tunnelId,
-      tunnelName: "openbot-00000000000040008000000000000000",
-      apiUrl: "https://studio-mac-k7m4q2pz-host.openbot.run",
-      vncHostname: "vnc-studio-mac-k7m4q2pz-host.openbot.run",
+      tunnelName: "zoya-00000000000040008000000000000000",
+      apiUrl: "https://studio-mac-k7m4q2pz-host.zoya.com.ai",
+      vncHostname: "vnc-studio-mac-k7m4q2pz-host.zoya.com.ai",
     });
     expect(second.tunnelId).toBe(tunnelId);
     expect(provider.createTunnel).toHaveBeenCalledTimes(1);
     expect(provider.configureTunnel).toHaveBeenNthCalledWith(1, {
       tunnelId,
-      apiHostname: "studio-mac-k7m4q2pz-host.openbot.run",
-      vncHostname: "vnc-studio-mac-k7m4q2pz-host.openbot.run",
+      apiHostname: "studio-mac-k7m4q2pz-host.zoya.com.ai",
+      vncHostname: "vnc-studio-mac-k7m4q2pz-host.zoya.com.ai",
       apiPort: 43_123,
       vncEnabled: true,
     });
@@ -100,15 +100,15 @@ describe("TeamTunnelService", () => {
       serverId,
       userId: "other-user",
       tunnelId,
-      tunnelName: "openbot-00000000000040008000000000000000",
-      apiHostname: "studio-mac-k7m4q2pz-host.openbot.run",
-      vncHostname: "vnc-studio-mac-k7m4q2pz-host.openbot.run",
+      tunnelName: "zoya-00000000000040008000000000000000",
+      apiHostname: "studio-mac-k7m4q2pz-host.zoya.com.ai",
+      vncHostname: "vnc-studio-mac-k7m4q2pz-host.zoya.com.ai",
       status: "active",
     };
     const service = new TeamTunnelService({
       repository,
       provider: fakeProvider(),
-      domain: "openbot.run",
+      domain: "zoya.com.ai",
     });
     await expect(service.provision({ user, serverId, serverName: "Studio Mac" })).rejects.toMatchObject({
       code: "team_tunnel_owner_mismatch",
@@ -116,10 +116,10 @@ describe("TeamTunnelService", () => {
     });
   });
 
-  it("allows one team server per OpenBot account", async () => {
+  it("allows one team server per Zoya account", async () => {
     const repository = new MemoryTeamTunnelRepository();
     const provider = fakeProvider();
-    const service = new TeamTunnelService({ repository, provider, domain: "openbot.run" });
+    const service = new TeamTunnelService({ repository, provider, domain: "zoya.com.ai" });
     await service.provision({ user, serverId, serverName: "Studio Mac" });
 
     await expect(service.provision({ user, serverId: secondServerId, serverName: "Second Mac" })).rejects.toMatchObject(
@@ -136,20 +136,20 @@ describe("TeamTunnelService", () => {
     const service = new TeamTunnelService({
       repository,
       provider,
-      domain: "openbot.run",
+      domain: "zoya.com.ai",
       randomSuffix: () => suffixes.shift() ?? "cccccccc",
     });
 
     await expect(service.provision({ user, serverId, serverName: "Studio Mac" })).resolves.toMatchObject({
-      apiUrl: "https://studio-mac-k7m4q2pz-host.openbot.run",
-      vncHostname: "vnc-studio-mac-k7m4q2pz-host.openbot.run",
+      apiUrl: "https://studio-mac-k7m4q2pz-host.zoya.com.ai",
+      vncHostname: "vnc-studio-mac-k7m4q2pz-host.zoya.com.ai",
     });
   });
 
   it("allows only one winner when the same account claims two servers concurrently", async () => {
     const repository = new MemoryTeamTunnelRepository();
     const provider = fakeProvider();
-    const service = new TeamTunnelService({ repository, provider, domain: "openbot.run" });
+    const service = new TeamTunnelService({ repository, provider, domain: "zoya.com.ai" });
     const results = await Promise.allSettled([
       service.provision({ user, serverId, serverName: "Studio Mac" }),
       service.provision({ user, serverId: secondServerId, serverName: "Second Mac" }),
@@ -166,7 +166,7 @@ describe("TeamTunnelService", () => {
   it("removes DNS and the tunnel only for its owner", async () => {
     const repository = new MemoryTeamTunnelRepository();
     const provider = fakeProvider();
-    const service = new TeamTunnelService({ repository, provider, domain: "openbot.run" });
+    const service = new TeamTunnelService({ repository, provider, domain: "zoya.com.ai" });
     await service.provision({ user, serverId, serverName: "Studio Mac" });
     await service.deprovision(user, serverId);
     expect(provider.deleteDns).toHaveBeenCalledTimes(2);
@@ -203,23 +203,23 @@ describe("CloudflareTunnelProvider", () => {
     });
     await provider.configureTunnel({
       tunnelId,
-      apiHostname: "studio-mac-k7m4q2pz-host.openbot.run",
-      vncHostname: "vnc-studio-mac-k7m4q2pz-host.openbot.run",
+      apiHostname: "studio-mac-k7m4q2pz-host.zoya.com.ai",
+      vncHostname: "vnc-studio-mac-k7m4q2pz-host.zoya.com.ai",
       apiPort: 43_123,
       vncEnabled: true,
     });
-    await provider.ensureDns("studio-mac-k7m4q2pz-host.openbot.run", tunnelId);
+    await provider.ensureDns("studio-mac-k7m4q2pz-host.zoya.com.ai", tunnelId);
     await expect(provider.getTunnelToken(tunnelId)).resolves.toHaveLength(80);
     expect(requests[0]?.body).toEqual({
       config: {
         ingress: [
           {
-            hostname: "studio-mac-k7m4q2pz-host.openbot.run",
+            hostname: "studio-mac-k7m4q2pz-host.zoya.com.ai",
             service: "http://127.0.0.1:43123",
             originRequest: {},
           },
           {
-            hostname: "vnc-studio-mac-k7m4q2pz-host.openbot.run",
+            hostname: "vnc-studio-mac-k7m4q2pz-host.zoya.com.ai",
             service: "http_status:404",
             originRequest: {},
           },

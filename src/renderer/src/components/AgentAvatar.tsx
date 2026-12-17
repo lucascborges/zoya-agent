@@ -1,4 +1,4 @@
-import type { BotAvatarHue } from "@openbot/contracts/ipc";
+import type { BotAvatarHue } from "@zoya/contracts/ipc";
 import { createEffect, createMemo, createSignal, Show } from "solid-js";
 import { type AvatarMotion, buildAnimatedAvatarSvg } from "../blobatar";
 import type { BotProfile } from "../data";

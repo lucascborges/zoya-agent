@@ -12,7 +12,6 @@ import {
   IPC_CHANNELS,
   isAgentModel,
   isReasoningEffort,
-  type OpenBotDesktopApi,
   type QueuedMessageReceipt,
   type QueueSnapshot,
   type ScopedAgentEvent,
@@ -20,8 +19,9 @@ import {
   type ScopedDirectTypingEvent,
   type ScopedTeamPresenceSnapshot,
   type UpdateStatus,
-} from "@openbot/contracts/ipc";
-import { type DynamicRecord, isBoolean, isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
+  type ZoyaDesktopApi,
+} from "@zoya/contracts/ipc";
+import { type DynamicRecord, isBoolean, isDynamicRecord, isNumber, isString } from "@zoya/contracts/runtime-values";
 import { contextBridge, ipcRenderer, webUtils } from "electron";
 
 const attachmentImportListeners = new Set<(event: AttachmentImportEvent) => void>();
@@ -287,7 +287,7 @@ window.addEventListener("paste", (event) => {
   }
 });
 
-const openbotApi: OpenBotDesktopApi = {
+const zoyaApi: ZoyaDesktopApi = {
   getAppInfo: () => ipcRenderer.invoke(IPC_CHANNELS.getAppInfo),
   getSetupState: () => ipcRenderer.invoke(IPC_CHANNELS.getSetupState),
   saveSetup: (input) => ipcRenderer.invoke(IPC_CHANNELS.saveSetup, input),
@@ -460,4 +460,4 @@ const openbotApi: OpenBotDesktopApi = {
   },
 };
 
-contextBridge.exposeInMainWorld("openbot", openbotApi);
+contextBridge.exposeInMainWorld("zoya", zoyaApi);

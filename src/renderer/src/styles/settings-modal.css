@@ -1,17 +1,17 @@
 .settings-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: var(--openbot-layer-dialog);
+  z-index: var(--zoya-layer-dialog);
   display: grid;
   place-items: center;
-  padding: var(--openbot-space-6);
-  background: var(--openbot-command-overlay);
-  animation: settings-modal-backdrop-in var(--openbot-duration-normal) var(--openbot-ease-out) both;
+  padding: var(--zoya-space-6);
+  background: var(--zoya-command-overlay);
+  animation: settings-modal-backdrop-in var(--zoya-duration-normal) var(--zoya-ease-out) both;
   will-change: opacity;
 }
 
 .settings-modal-backdrop[data-motion="closing"] {
-  animation: settings-modal-backdrop-out var(--openbot-duration-fast) var(--openbot-ease-in-out) both;
+  animation: settings-modal-backdrop-out var(--zoya-duration-fast) var(--zoya-ease-in-out) both;
 }
 
 .settings-modal {
@@ -22,87 +22,87 @@
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
   overflow: hidden;
-  border: 1px solid var(--openbot-border-strong);
-  border-radius: var(--openbot-radius-lg);
+  border: 1px solid var(--zoya-border-strong);
+  border-radius: var(--zoya-radius-lg);
   outline: none;
-  background: var(--openbot-bg-surface);
+  background: var(--zoya-bg-surface);
   box-shadow:
-    0 24px 80px var(--openbot-shadow-dialog),
-    0 0 0 1px var(--openbot-shadow-ring);
-  color: var(--openbot-text-primary);
+    0 24px 80px var(--zoya-shadow-dialog),
+    0 0 0 1px var(--zoya-shadow-ring);
+  color: var(--zoya-text-primary);
   transform-origin: center;
-  animation: settings-modal-in var(--openbot-duration-overlay) var(--openbot-ease-out) both;
+  animation: settings-modal-in var(--zoya-duration-overlay) var(--zoya-ease-out) both;
   will-change: transform, opacity;
 }
 
 .settings-modal[data-motion="closing"] {
   pointer-events: none;
-  animation: settings-modal-out var(--openbot-duration-fast) var(--openbot-ease-in-out) both;
+  animation: settings-modal-out var(--zoya-duration-fast) var(--zoya-ease-in-out) both;
 }
 
 .settings-modal-sidebar {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--openbot-space-3);
-  border-right: 1px solid var(--openbot-border);
-  background: var(--openbot-bg-sidebar);
-  padding: var(--openbot-space-6) var(--openbot-space-4);
+  gap: var(--zoya-space-3);
+  border-right: 1px solid var(--zoya-border);
+  background: var(--zoya-bg-sidebar);
+  padding: var(--zoya-space-6) var(--zoya-space-4);
 }
 
 .settings-modal-label {
-  padding-inline: var(--openbot-space-2);
+  padding-inline: var(--zoya-space-2);
 }
 
 .settings-modal-nav {
   display: grid;
-  gap: var(--openbot-space-1);
+  gap: var(--zoya-space-1);
 }
 
 .settings-modal-nav-item {
   position: relative;
   width: 100%;
-  min-height: var(--openbot-control-md);
+  min-height: var(--zoya-control-md);
   display: grid;
-  grid-template-columns: var(--openbot-icon-md) minmax(0, 1fr) auto;
+  grid-template-columns: var(--zoya-icon-md) minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--openbot-space-2);
+  gap: var(--zoya-space-2);
   border: 0;
-  border-radius: var(--openbot-radius-md);
+  border-radius: var(--zoya-radius-md);
   background: transparent;
-  padding: 0 var(--openbot-space-2);
-  color: var(--openbot-text-secondary);
+  padding: 0 var(--zoya-space-2);
+  color: var(--zoya-text-secondary);
   font: inherit;
-  font-size: var(--openbot-text-md);
+  font-size: var(--zoya-text-md);
   text-align: left;
 }
 
 .settings-modal-nav-item svg {
-  width: var(--openbot-icon-md);
-  height: var(--openbot-icon-md);
+  width: var(--zoya-icon-md);
+  height: var(--zoya-icon-md);
   stroke-width: 1.75;
 }
 
 .settings-modal-nav-item[aria-current="page"] {
-  color: var(--openbot-text-primary);
-  font-weight: var(--openbot-weight-medium);
+  color: var(--zoya-text-primary);
+  font-weight: var(--zoya-weight-medium);
 }
 
 .settings-modal-nav-item:focus-visible {
   outline: 0;
-  box-shadow: var(--openbot-focus-ring);
+  box-shadow: var(--zoya-focus-ring);
 }
 
 .settings-modal-nav-item:disabled {
-  color: var(--openbot-text-dim);
+  color: var(--zoya-text-dim);
   cursor: default;
 }
 
 .settings-modal-nav-status {
-  font-size: var(--openbot-text-2xs);
-  line-height: var(--openbot-leading-xs);
+  font-size: var(--zoya-text-2xs);
+  line-height: var(--zoya-leading-xs);
   text-transform: uppercase;
-  letter-spacing: var(--openbot-tracking-wide);
+  letter-spacing: var(--zoya-tracking-wide);
 }
 
 .settings-modal-main {
@@ -110,30 +110,30 @@
   min-height: 0;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  background: var(--openbot-bg-surface);
+  background: var(--zoya-bg-surface);
 }
 
 .settings-modal-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--openbot-space-4);
-  padding: var(--openbot-space-6) var(--openbot-space-6) var(--openbot-space-4);
+  gap: var(--zoya-space-4);
+  padding: var(--zoya-space-6) var(--zoya-space-6) var(--zoya-space-4);
 }
 
 .settings-modal-title {
   margin: 0;
-  font-size: var(--openbot-text-2xl);
-  font-weight: var(--openbot-weight-semibold);
-  line-height: var(--openbot-leading-2xl);
-  letter-spacing: var(--openbot-tracking-tight);
+  font-size: var(--zoya-text-2xl);
+  font-weight: var(--zoya-weight-semibold);
+  line-height: var(--zoya-leading-2xl);
+  letter-spacing: var(--zoya-tracking-tight);
 }
 
 .settings-modal-description {
-  margin: var(--openbot-space-1) 0 0;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-sm);
-  line-height: var(--openbot-leading-sm);
+  margin: var(--zoya-space-1) 0 0;
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-sm);
+  line-height: var(--zoya-leading-sm);
 }
 
 .settings-modal-scroll-frame {
@@ -145,24 +145,24 @@
 .settings-modal-scroll-frame::before,
 .settings-modal-scroll-frame::after {
   position: absolute;
-  right: var(--openbot-space-2);
+  right: var(--zoya-space-2);
   left: 0;
   z-index: 1;
-  height: var(--openbot-space-6);
+  height: var(--zoya-space-6);
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--openbot-duration-normal) ease;
+  transition: opacity var(--zoya-duration-normal) ease;
   content: "";
 }
 
 .settings-modal-scroll-frame::before {
   top: 0;
-  background: linear-gradient(to bottom, var(--openbot-bg-surface), var(--openbot-bg-surface-clear));
+  background: linear-gradient(to bottom, var(--zoya-bg-surface), var(--zoya-bg-surface-clear));
 }
 
 .settings-modal-scroll-frame::after {
   bottom: 0;
-  background: linear-gradient(to top, var(--openbot-bg-surface), var(--openbot-bg-surface-clear));
+  background: linear-gradient(to top, var(--zoya-bg-surface), var(--zoya-bg-surface-clear));
 }
 
 .settings-modal-scroll-frame[data-scroll-up]::before,
@@ -175,22 +175,22 @@
   min-height: 0;
   display: grid;
   align-content: start;
-  gap: var(--openbot-space-6);
+  gap: var(--zoya-space-6);
   overflow-y: auto;
-  padding: 0 var(--openbot-space-6) var(--openbot-space-6);
+  padding: 0 var(--zoya-space-6) var(--zoya-space-6);
   scrollbar-gutter: stable;
 }
 
 .settings-modal-group {
   display: grid;
-  gap: var(--openbot-space-2);
+  gap: var(--zoya-space-2);
 }
 
 .settings-modal-card.ui-card {
   width: auto;
   display: grid;
-  padding: 0 var(--openbot-space-4);
-  background: var(--openbot-bg-control);
+  padding: 0 var(--zoya-space-4);
+  background: var(--zoya-bg-control);
 }
 
 .settings-modal-card > .ui-switch,
@@ -204,38 +204,38 @@
 }
 
 .settings-modal-card .ui-switch[data-checked] .ui-switch-control {
-  border-color: var(--openbot-accent-hover);
-  background: var(--openbot-accent);
+  border-color: var(--zoya-accent-hover);
+  background: var(--zoya-accent);
 }
 
 .settings-modal-card > :not(:first-child) {
-  border-top: 1px solid var(--openbot-border);
+  border-top: 1px solid var(--zoya-border);
 }
 
 .settings-modal-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--openbot-space-4);
+  gap: var(--zoya-space-4);
 }
 
 .settings-modal-row-copy {
   min-width: 0;
   display: grid;
-  gap: var(--openbot-space-1);
+  gap: var(--zoya-space-1);
 }
 
 .settings-modal-row-title {
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-md);
-  font-weight: var(--openbot-weight-medium);
-  line-height: var(--openbot-leading-md);
+  color: var(--zoya-text-primary);
+  font-size: var(--zoya-text-md);
+  font-weight: var(--zoya-weight-medium);
+  line-height: var(--zoya-leading-md);
 }
 
 .settings-modal-version {
   display: flex;
   align-items: center;
-  gap: var(--openbot-space-2);
+  gap: var(--zoya-space-2);
 }
 
 .settings-modal-select {
@@ -289,7 +289,7 @@
 
 @media (max-width: 700px) {
   .settings-modal-backdrop {
-    padding: var(--openbot-space-3);
+    padding: var(--zoya-space-3);
   }
 
   .settings-modal {
@@ -300,10 +300,10 @@
   }
 
   .settings-modal-sidebar {
-    gap: var(--openbot-space-2);
+    gap: var(--zoya-space-2);
     border-right: 0;
-    border-bottom: 1px solid var(--openbot-border);
-    padding: var(--openbot-space-3);
+    border-bottom: 1px solid var(--zoya-border);
+    padding: var(--zoya-space-3);
   }
 
   .settings-modal-label {
@@ -321,12 +321,12 @@
   }
 
   .settings-modal-header {
-    padding: var(--openbot-space-4);
+    padding: var(--zoya-space-4);
   }
 
   .settings-modal-content {
-    gap: var(--openbot-space-4);
-    padding: 0 var(--openbot-space-4) var(--openbot-space-4);
+    gap: var(--zoya-space-4);
+    padding: 0 var(--zoya-space-4) var(--zoya-space-4);
   }
 }
 

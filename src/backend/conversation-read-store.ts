@@ -1,9 +1,9 @@
-import type { BotSummary, ConversationReadState, ConversationSnapshot } from "@openbot/contracts/ipc";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import type { OpenBotDatabase } from "./openbot-database";
+import type { BotSummary, ConversationReadState, ConversationSnapshot } from "@zoya/contracts/ipc";
+import { isDynamicRecord, isString } from "@zoya/contracts/runtime-values";
+import type { ZoyaDatabase } from "./zoya-database";
 
 export class ConversationReadStore {
-  constructor(readonly database: OpenBotDatabase) {}
+  constructor(readonly database: ZoyaDatabase) {}
 
   listStates(memberId: string, bots: BotSummary[]): Record<string, ConversationReadState> {
     return Object.fromEntries(

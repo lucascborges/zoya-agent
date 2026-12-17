@@ -12,7 +12,7 @@ try {
   await client.request(
     "initialize",
     {
-      clientInfo: { name: "openbot_doctor", title: "OpenBot Doctor", version: "0.1.0" },
+      clientInfo: { name: "zoya_doctor", title: "Zoya Doctor", version: "0.1.0" },
       capabilities: { experimentalApi: true },
     },
     decodeRecordResponse,

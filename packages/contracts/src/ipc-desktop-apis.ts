@@ -165,7 +165,7 @@ export interface RemoteMacDesktopApi {
   onEvent: (listener: (sessions: RemoteMacSession[]) => void) => () => void;
 }
 
-export interface OpenBotDesktopApi {
+export interface ZoyaDesktopApi {
   getAppInfo: () => Promise<AppInfo>;
   getSetupState: () => Promise<AppSetupState>;
   saveSetup: (input: SaveSetupInput) => Promise<AppSetupState>;

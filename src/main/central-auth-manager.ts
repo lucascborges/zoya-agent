@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { chmod, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import type { AvatarImageInput, CentralAuthIssue, CentralAuthState, CentralAuthUser } from "@openbot/contracts/ipc";
-import { type DynamicRecord, isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
-import { isOpenBotTeamApiHostname, isOpenBotTeamVncHostname } from "@openbot/contracts/validation";
+import type { AvatarImageInput, CentralAuthIssue, CentralAuthState, CentralAuthUser } from "@zoya/contracts/ipc";
+import { type DynamicRecord, isDynamicRecord, isNumber, isString } from "@zoya/contracts/runtime-values";
+import { isZoyaTeamApiHostname, isZoyaTeamVncHostname } from "@zoya/contracts/validation";
 
 interface CentralAuthEvents {
   changed: [state: CentralAuthState];
@@ -33,7 +33,7 @@ const STARTUP_REQUEST_TIMEOUT_MS = 3_000;
 const STARTUP_RETRY_DELAYS_MS = [250, 500, 1_000, 2_000] as const;
 const RESEND_FALLBACK_DELAY_MS = 60_000;
 const AUTH_API_UNAVAILABLE_MESSAGE =
-  "OpenBot could not reach the account service. Check that the API is running, then try again.";
+  "Zoya could not reach the account service. Check that the API is running, then try again.";
 
 export interface ProvisionedTeamTunnel {
   tunnelId: string;
@@ -66,7 +66,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
 
   getSignedInUser(): CentralAuthUser {
     if (this.#state.status !== "signed_in") {
-      throw new AuthApiError(401, "unauthorized", "Sign in to OpenBot first.");
+      throw new AuthApiError(401, "unauthorized", "Sign in to Zoya first.");
     }
     return structuredClone(this.#state.user);
   }
@@ -141,9 +141,9 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
     );
     if (
       !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(result.tunnelId) ||
-      !/^openbot-[0-9a-f]{32}$/u.test(result.tunnelName) ||
-      !isOpenBotHostUrl(result.apiUrl) ||
-      !isOpenBotTeamVncHostname(result.vncHostname) ||
+      !/^zoya-[0-9a-f]{32}$/u.test(result.tunnelName) ||
+      !isZoyaHostUrl(result.apiUrl) ||
+      !isZoyaTeamVncHostname(result.vncHostname) ||
       result.token.length < 40
     ) {
       throw new Error("The account service returned invalid team tunnel details.");
@@ -220,7 +220,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
         ...(result.developmentCode ? { developmentCode: result.developmentCode } : {}),
       });
     } catch (error) {
-      const issue = centralAuthIssue(error, "email_sign_in_start_failed", "OpenBot could not send the sign-in code.");
+      const issue = centralAuthIssue(error, "email_sign_in_start_failed", "Zoya could not send the sign-in code.");
       if (existingChallenge) {
         return this.#setState({ ...existingChallenge, issue });
       }
@@ -408,7 +408,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
   }
 }
 
-function isOpenBotHostUrl(value: string): boolean {
+function isZoyaHostUrl(value: string): boolean {
   try {
     const url = new URL(value);
     return (
@@ -416,7 +416,7 @@ function isOpenBotHostUrl(value: string): boolean {
       url.pathname === "/" &&
       url.search === "" &&
       url.hash === "" &&
-      isOpenBotTeamApiHostname(url.hostname)
+      isZoyaTeamApiHostname(url.hostname)
     );
   } catch {
     return false;
@@ -427,7 +427,7 @@ export function readCentralAuthApiUrl(value: string | undefined): string {
   const url = new URL(value ?? "http://127.0.0.1:3100");
   const loopback = url.hostname === "127.0.0.1" || url.hostname === "localhost";
   if ((url.protocol !== "https:" && !(url.protocol === "http:" && loopback)) || url.pathname !== "/") {
-    throw new Error("OPENBOT_AUTH_API_URL must be HTTPS or an HTTP loopback origin.");
+    throw new Error("ZOYA_AUTH_API_URL must be HTTPS or an HTTP loopback origin.");
   }
   return url.origin;
 }

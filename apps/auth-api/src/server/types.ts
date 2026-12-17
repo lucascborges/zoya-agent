@@ -1,4 +1,4 @@
-import { isDynamicRecord, isFunction } from "@openbot/contracts/runtime-values";
+import { isDynamicRecord, isFunction } from "@zoya/contracts/runtime-values";
 
 export interface WorkerBindings {
   DB: D1Database;

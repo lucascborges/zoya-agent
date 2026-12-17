@@ -3,14 +3,14 @@ import { access, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { FuseV1Options, getCurrentFuseWire } from "@electron/fuses";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+import { isDynamicRecord } from "@zoya/contracts/runtime-values";
 
 const FUSE_DISABLED = 48;
 const FUSE_ENABLED = 49;
 
-const appPath = resolve(process.argv[2] ?? "dist/mac-arm64/OpenBot.app");
+const appPath = resolve(process.argv[2] ?? "dist/mac-arm64/Zoya.app");
 const contentsPath = resolve(appPath, "Contents");
-const executablePath = resolve(contentsPath, "MacOS/OpenBot");
+const executablePath = resolve(contentsPath, "MacOS/Zoya");
 const resourcesPath = resolve(contentsPath, "Resources");
 const plistPath = resolve(contentsPath, "Info.plist");
 
@@ -24,9 +24,9 @@ await Promise.all([
 
 const plist = JSON.parse(run("plutil", ["-convert", "json", "-o", "-", plistPath]));
 if (!isDynamicRecord(plist)) throw new Error("Info.plist is not a JSON object.");
-expectEqual(plist.CFBundleDisplayName, "OpenBot", "display name");
-expectEqual(plist.CFBundleExecutable, "OpenBot", "executable name");
-expectEqual(plist.CFBundleIdentifier, "app.openbot.desktop", "bundle identifier");
+expectEqual(plist.CFBundleDisplayName, "Zoya", "display name");
+expectEqual(plist.CFBundleExecutable, "Zoya", "executable name");
+expectEqual(plist.CFBundleIdentifier, "app.zoya.desktop", "bundle identifier");
 expectEqual(plist.CFBundleIconFile, "icon.icns", "application icon");
 expectEqual(plist.LSMinimumSystemVersion, "12.0", "minimum macOS version");
 if (!plist.ElectronAsarIntegrity) throw new Error("ASAR integrity metadata is missing.");
@@ -58,9 +58,7 @@ for (const [fuse, expected] of expectedFuses) {
 await verifyLaunch(executablePath);
 
 console.log(`Verified ${appPath}`);
-console.log(
-  `OpenBot ${String(packageJson.version)} · ARM64 · icon · licenses · ASAR integrity · hardened fuses · launch`,
-);
+console.log(`Zoya ${String(packageJson.version)} · ARM64 · icon · licenses · ASAR integrity · hardened fuses · launch`);
 
 function expectEqual(actual: unknown, expected: unknown, label: string): void {
   if (actual !== expected) {
@@ -73,9 +71,9 @@ function run(command: string, args: string[]): string {
 }
 
 async function verifyLaunch(executable: string): Promise<void> {
-  const userDataPath = await mkdtemp(join(tmpdir(), "openbot-package-smoke-"));
+  const userDataPath = await mkdtemp(join(tmpdir(), "zoya-package-smoke-"));
   const child = spawn(executable, [`--user-data-dir=${userDataPath}`], {
-    env: { ...process.env, OPENBOT_CODEX_PATH: join(userDataPath, "missing-codex") },
+    env: { ...process.env, ZOYA_CODEX_PATH: join(userDataPath, "missing-codex") },
     stdio: ["ignore", "ignore", "pipe"],
   });
   let stderr = "";
@@ -89,7 +87,7 @@ async function verifyLaunch(executable: string): Promise<void> {
       new Promise<never>((_, reject) => {
         child.once("exit", (code, signal) => {
           reject(
-            new Error(`Packaged OpenBot exited during launch (${signal ?? `code ${String(code)}`}): ${stderr.trim()}`),
+            new Error(`Packaged Zoya exited during launch (${signal ?? `code ${String(code)}`}): ${stderr.trim()}`),
           );
         });
       }),
@@ -113,7 +111,7 @@ async function verifyLaunch(executable: string): Promise<void> {
 
 async function verifySecondInstanceExits(executable: string, userDataPath: string): Promise<void> {
   const second = spawn(executable, [`--user-data-dir=${userDataPath}`], {
-    env: { ...process.env, OPENBOT_CODEX_PATH: join(userDataPath, "missing-codex") },
+    env: { ...process.env, ZOYA_CODEX_PATH: join(userDataPath, "missing-codex") },
     stdio: "ignore",
   });
   const result = await Promise.race([
@@ -124,11 +122,9 @@ async function verifySecondInstanceExits(executable: string, userDataPath: strin
   ]);
   if (!result) {
     second.kill("SIGKILL");
-    throw new Error("A second OpenBot instance did not exit.");
+    throw new Error("A second Zoya instance did not exit.");
   }
   if (result.code !== 0 || result.signal) {
-    throw new Error(
-      `A second OpenBot instance exited unexpectedly (${result.signal ?? `code ${String(result.code)}`}).`,
-    );
+    throw new Error(`A second Zoya instance exited unexpectedly (${result.signal ?? `code ${String(result.code)}`}).`);
   }
 }

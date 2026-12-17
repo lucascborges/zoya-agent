@@ -1,20 +1,20 @@
-import type { AgentProviderId, AppSetupState } from "@openbot/contracts/ipc";
+import type { AgentProviderId, AppSetupState } from "@zoya/contracts/ipc";
 import { onCleanup } from "solid-js";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { InitialSetup } from "../src/components/InitialSetup";
 import { STORY_AGENT_STATUS } from "./fixtures";
-import { createMockOpenBot } from "./mock-openbot";
+import { createMockZoya } from "./mock-zoya";
 
 const setupState: AppSetupState = { completed: false, preferredProvider: null };
 
 function MockedInitialSetup(props: { args: Parameters<typeof InitialSetup>[0] }) {
-  const previousApi = window.openbot;
-  const mock = createMockOpenBot();
-  window.openbot = mock.api;
+  const previousApi = window.zoya;
+  const mock = createMockZoya();
+  window.zoya = mock.api;
   onCleanup(() => {
     mock.dispose();
-    window.openbot = previousApi;
+    window.zoya = previousApi;
   });
   return <InitialSetup {...props.args} />;
 }

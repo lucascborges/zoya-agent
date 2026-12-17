@@ -1,4 +1,4 @@
-import { serializeAttachmentReference } from "@openbot/contracts/attachment-references";
+import { serializeAttachmentReference } from "@zoya/contracts/attachment-references";
 import type {
   AgentEvent,
   AgentModelId,
@@ -7,7 +7,7 @@ import type {
   AvatarImageInput,
   QueueSnapshot,
   UpdateBotInput,
-} from "@openbot/contracts/ipc";
+} from "@zoya/contracts/ipc";
 import { createEffect, createSignal, onCleanup } from "solid-js";
 import { expect, fireEvent, fn, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -23,7 +23,7 @@ import {
   STORY_REMOTE_MAC_SESSION,
   STORY_SERVERS,
 } from "./fixtures";
-import { createMockOpenBot } from "./mock-openbot";
+import { createMockZoya } from "./mock-zoya";
 
 const messages: RendererBotMessage[] = STORY_CONVERSATION_MESSAGES.map((message) => ({
   id: message.id,
@@ -112,8 +112,8 @@ const imageGenerationMessages: RendererBotMessage[] = [
   },
 ];
 
-const generatedImagePreview = new URL("../src/assets/openbot-logo-production.png", import.meta.url).href;
-const generatedImagePreviewAlternate = new URL("../src/assets/openbot-logo-dev.png", import.meta.url).href;
+const generatedImagePreview = new URL("../src/assets/zoya-logo-production.png", import.meta.url).href;
+const generatedImagePreviewAlternate = new URL("../src/assets/zoya-logo-dev.png", import.meta.url).href;
 const generatedImageAttachment: AttachmentSummary = {
   id: "generated-image-in-chat",
   name: "generated-image.png",
@@ -335,8 +335,8 @@ const referenceQueue: QueueSnapshot = {
 };
 
 function MockedConversation(props: { args: Parameters<typeof Conversation>[0] }) {
-  const previousApi = window.openbot;
-  const mock = createMockOpenBot();
+  const previousApi = window.zoya;
+  const mock = createMockZoya();
   const [unreadCount, setUnreadCount] = createSignal(0);
   const [firstUnreadMessageId, setFirstUnreadMessageId] = createSignal<string | null>(null);
   createEffect(
@@ -346,10 +346,10 @@ function MockedConversation(props: { args: Parameters<typeof Conversation>[0] })
       setFirstUnreadMessageId(messageId);
     },
   );
-  window.openbot = mock.api;
+  window.zoya = mock.api;
   onCleanup(() => {
     mock.dispose();
-    window.openbot = previousApi;
+    window.zoya = previousApi;
   });
   return (
     <div class="conversation-story-frame">

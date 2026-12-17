@@ -50,8 +50,8 @@ describe("app IPC input parsing", () => {
 describe("server IPC input parsing", () => {
   it("parses host and connection values", () => {
     expect(parseHostConfig({ serverName: "My server" })).toEqual({ serverName: "My server" });
-    expect(parseJoinServer({ inviteUrl: "https://openbot.run/invite" })).toEqual({
-      inviteUrl: "https://openbot.run/invite",
+    expect(parseJoinServer({ inviteUrl: "https://zoya.com.ai/invite" })).toEqual({
+      inviteUrl: "https://zoya.com.ai/invite",
     });
     expect(parseLoginServer({ serverId: "server-1" })).toEqual({ serverId: "server-1" });
     expect(parseRemoteMacConnect({ hostname: "mac.example.com" })).toEqual({

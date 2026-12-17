@@ -1,9 +1,9 @@
-import type { AttachmentSummary } from "@openbot/contracts/ipc";
+import type { AttachmentSummary } from "@zoya/contracts/ipc";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { ImageGeneration, type ImageGenerationProps } from "../src/components/conversation/ImageGeneration";
 
-const generatedPreview = new URL("../src/assets/openbot-logo-production.png", import.meta.url).href;
+const generatedPreview = new URL("../src/assets/zoya-logo-production.png", import.meta.url).href;
 
 const generatedAttachment: AttachmentSummary = {
   id: "generated-image-1",

@@ -1,4 +1,4 @@
-import type { AttachmentSummary } from "@openbot/contracts/ipc";
+import type { AttachmentSummary } from "@zoya/contracts/ipc";
 import { createSignal, createUniqueId, For, Show } from "solid-js";
 import { Button } from "../ui";
 import { AnchoredTooltip } from "./AnchoredTooltip";

@@ -12,9 +12,9 @@
   overflow: hidden;
   border: 0;
   border-radius: 0;
-  background: var(--openbot-main);
+  background: var(--zoya-main);
   box-shadow: none;
-  transition: grid-template-columns var(--panel-resize-duration, var(--openbot-duration-overlay))
+  transition: grid-template-columns var(--panel-resize-duration, var(--zoya-duration-overlay))
     cubic-bezier(0.32, 0.72, 0, 1);
 }
 
@@ -28,25 +28,25 @@
 
 .global-search-overlay {
   position: fixed;
-  z-index: var(--openbot-layer-dialog);
+  z-index: var(--zoya-layer-dialog);
   inset: 0;
-  background: var(--openbot-command-overlay);
+  background: var(--zoya-command-overlay);
 }
 
 .global-search-dialog {
   position: fixed;
-  z-index: calc(var(--openbot-layer-dialog) + 1);
+  z-index: calc(var(--zoya-layer-dialog) + 1);
   top: 50%;
   left: 50%;
   width: min(560px, calc(100vw - 48px));
   max-height: calc(100vh - 68px);
   overflow: hidden;
-  border: 1px solid var(--openbot-border-strong);
-  border-radius: var(--openbot-radius-lg);
+  border: 1px solid var(--zoya-border-strong);
+  border-radius: var(--zoya-radius-lg);
   outline: 0;
-  background: var(--openbot-bg-control);
-  box-shadow: 0 28px 90px var(--openbot-shadow-dialog);
-  color: var(--openbot-text-primary);
+  background: var(--zoya-bg-control);
+  box-shadow: 0 28px 90px var(--zoya-shadow-dialog);
+  color: var(--zoya-text-primary);
   transform: translate(-50%, -50%);
 }
 
@@ -54,15 +54,15 @@
   display: flex;
   height: 54px;
   align-items: center;
-  gap: var(--openbot-space-3);
-  border-bottom: 1px solid var(--openbot-border);
-  padding: 0 var(--openbot-space-4);
-  color: var(--openbot-text-muted);
+  gap: var(--zoya-space-3);
+  border-bottom: 1px solid var(--zoya-border);
+  padding: 0 var(--zoya-space-4);
+  color: var(--zoya-text-muted);
 }
 
 .global-search-control > svg {
-  width: var(--openbot-icon-lg);
-  height: var(--openbot-icon-lg);
+  width: var(--zoya-icon-lg);
+  height: var(--zoya-icon-lg);
   flex: 0 0 auto;
   stroke-width: 1.65;
 }
@@ -76,9 +76,9 @@
   background: transparent;
   padding: 0;
   box-shadow: none;
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-xl);
-  line-height: var(--openbot-leading-xl);
+  color: var(--zoya-text-primary);
+  font-size: var(--zoya-text-xl);
+  line-height: var(--zoya-leading-xl);
 }
 
 .global-search-control .global-search-input:focus {
@@ -88,44 +88,44 @@
 }
 
 .global-search-control .global-search-input::placeholder {
-  color: var(--openbot-text-muted);
+  color: var(--zoya-text-muted);
 }
 
 .global-search-tabs {
-  border-bottom: 1px solid var(--openbot-border);
-  padding: var(--openbot-space-2) var(--openbot-space-3);
+  border-bottom: 1px solid var(--zoya-border);
+  padding: var(--zoya-space-2) var(--zoya-space-3);
 }
 
 .global-search-tabs [role="tablist"] {
   display: flex;
   align-items: center;
-  gap: var(--openbot-space-1);
+  gap: var(--zoya-space-1);
 }
 
 .global-search-tabs [role="tab"] {
-  height: var(--openbot-control-md);
+  height: var(--zoya-control-md);
   border: 0;
-  border-radius: var(--openbot-radius-md);
+  border-radius: var(--zoya-radius-md);
   background: transparent;
-  padding: 0 var(--openbot-space-3);
-  color: var(--openbot-text-muted);
+  padding: 0 var(--zoya-space-3);
+  color: var(--zoya-text-muted);
   font-family: inherit;
-  font-size: var(--openbot-text-lg);
-  line-height: var(--openbot-leading-lg);
+  font-size: var(--zoya-text-lg);
+  line-height: var(--zoya-leading-lg);
   transition:
-    background-color var(--openbot-duration-fast) ease,
-    color var(--openbot-duration-fast) ease,
-    transform var(--openbot-duration-fast) var(--openbot-ease-out);
+    background-color var(--zoya-duration-fast) ease,
+    color var(--zoya-duration-fast) ease,
+    transform var(--zoya-duration-fast) var(--zoya-ease-out);
 }
 
 .global-search-tabs [role="tab"][data-selected] {
-  background: var(--openbot-bg-surface);
-  color: var(--openbot-text-primary);
+  background: var(--zoya-bg-surface);
+  color: var(--zoya-text-primary);
 }
 
 .global-search-tabs [role="tab"]:focus-visible {
   outline: 0;
-  box-shadow: var(--openbot-focus-ring);
+  box-shadow: var(--zoya-focus-ring);
 }
 
 .global-search-tabs [role="tab"]:active {
@@ -139,7 +139,7 @@
   max-height: min(430px, calc(100vh - 190px));
   overflow-y: auto;
   background: transparent;
-  padding: var(--openbot-space-2);
+  padding: var(--zoya-space-2);
   transform: none;
   scrollbar-width: none;
 }
@@ -163,7 +163,7 @@
 
 .global-search-results [role="listbox"] {
   display: grid;
-  gap: var(--openbot-space-0-5);
+  gap: var(--zoya-space-0-5);
   outline: 0;
 }
 
@@ -172,10 +172,10 @@
   width: 100%;
   min-height: 50px;
   align-items: center;
-  gap: var(--openbot-space-3);
-  border-radius: var(--openbot-radius-md);
-  padding: var(--openbot-space-2) var(--openbot-space-3);
-  color: var(--openbot-text-primary);
+  gap: var(--zoya-space-3);
+  border-radius: var(--zoya-radius-md);
+  padding: var(--zoya-space-2) var(--zoya-space-3);
+  color: var(--zoya-text-primary);
   cursor: default;
   outline: 0;
 }
@@ -185,12 +185,12 @@
 .global-search-results
   [role="listbox"]:not(:has(.global-search-result[data-highlighted]))
   .global-search-result:first-child {
-  background: var(--openbot-bg-control-active);
+  background: var(--zoya-bg-control-active);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .global-search-result:hover {
-    background: var(--openbot-bg-control-hover);
+    background: var(--zoya-bg-control-hover);
   }
 }
 
@@ -204,7 +204,7 @@
   min-width: 0;
   display: grid;
   flex: 1;
-  gap: var(--openbot-space-0-5);
+  gap: var(--zoya-space-0-5);
 }
 
 .global-search-result-title,
@@ -216,38 +216,38 @@
 }
 
 .global-search-result-title {
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-lg);
-  font-weight: var(--openbot-weight-medium);
-  line-height: var(--openbot-leading-lg);
+  color: var(--zoya-text-primary);
+  font-size: var(--zoya-text-lg);
+  font-weight: var(--zoya-weight-medium);
+  line-height: var(--zoya-leading-lg);
 }
 
 .global-search-result-description {
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-md);
-  line-height: var(--openbot-leading-md);
+  color: var(--zoya-text-secondary);
+  font-size: var(--zoya-text-md);
+  line-height: var(--zoya-leading-md);
 }
 
 .global-search-result-shortcut {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: var(--openbot-space-1);
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-xs);
+  gap: var(--zoya-space-1);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-xs);
 }
 
 .global-search-result-shortcut .ui-kbd {
   border: 0;
-  background: var(--openbot-bg-surface);
+  background: var(--zoya-bg-surface);
 }
 
 .global-search-empty {
   display: grid;
   min-height: 124px;
   place-items: center;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-md);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-md);
 }
 
 @media (max-width: 640px) {
@@ -269,7 +269,7 @@
   flex-direction: column;
   justify-content: space-between;
   padding: 42px 7px 9px;
-  background: var(--openbot-bg-sidebar);
+  background: var(--zoya-bg-sidebar);
   -webkit-app-region: drag;
 }
 
@@ -279,7 +279,7 @@
   right: 0;
   left: 0;
   height: 1px;
-  background: var(--openbot-border);
+  background: var(--zoya-border);
   content: "";
   pointer-events: none;
 }
@@ -294,7 +294,7 @@
 
 .server-rail-tools {
   padding-top: 10px;
-  border-top: 1px solid var(--openbot-hover);
+  border-top: 1px solid var(--zoya-hover);
 }
 
 .server-rail-button {
@@ -307,7 +307,7 @@
   border: 0;
   padding: 0;
   background: transparent;
-  color: var(--openbot-text-secondary);
+  color: var(--zoya-text-secondary);
   cursor: pointer;
   -webkit-app-region: no-drag;
 }
@@ -318,39 +318,39 @@
   width: 40px;
   height: 40px;
   place-items: center;
-  border: 1px solid var(--openbot-border);
-  border-radius: var(--openbot-radius-lg);
-  background: var(--openbot-bg-surface);
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-sm);
+  border: 1px solid var(--zoya-border);
+  border-radius: var(--zoya-radius-lg);
+  background: var(--zoya-bg-surface);
+  color: var(--zoya-text-secondary);
+  font-size: var(--zoya-text-sm);
   font-weight: 740;
   letter-spacing: -0.02em;
   transition:
-    border-radius var(--openbot-duration-normal) ease,
-    background-color var(--openbot-duration-normal) ease,
-    color var(--openbot-duration-normal) ease,
-    transform var(--openbot-duration-normal) ease;
+    border-radius var(--zoya-duration-normal) ease,
+    background-color var(--zoya-duration-normal) ease,
+    color var(--zoya-duration-normal) ease,
+    transform var(--zoya-duration-normal) ease;
 }
 
 .server-rail-local {
-  background: linear-gradient(145deg, var(--openbot-text-primary), var(--openbot-accent));
-  color: var(--openbot-accent);
-  font-size: var(--openbot-text-2xl);
+  background: linear-gradient(145deg, var(--zoya-text-primary), var(--zoya-accent));
+  color: var(--zoya-accent);
+  font-size: var(--zoya-text-2xl);
 }
 
 .server-rail-button:hover .server-rail-monogram,
 .server-rail-button:hover .server-rail-local,
 .server-rail-button-active .server-rail-monogram,
 .server-rail-button-active .server-rail-local {
-  border-radius: var(--openbot-radius-lg);
-  background-color: var(--openbot-accent-soft);
-  color: var(--openbot-text-primary);
+  border-radius: var(--zoya-radius-lg);
+  background-color: var(--zoya-accent-soft);
+  color: var(--zoya-text-primary);
   transform: translateY(-1px);
 }
 
 .server-rail-button-active .server-rail-local {
-  background: var(--openbot-text-primary);
-  color: var(--openbot-accent);
+  background: var(--zoya-text-primary);
+  color: var(--zoya-accent);
 }
 
 .server-rail-mark {
@@ -358,9 +358,9 @@
   left: -7px;
   width: 3px;
   height: 0;
-  border-radius: 0 var(--openbot-radius-xs) var(--openbot-radius-xs) 0;
-  background: var(--openbot-text-primary);
-  transition: height var(--openbot-duration-normal) cubic-bezier(0.2, 0.8, 0.2, 1);
+  border-radius: 0 var(--zoya-radius-xs) var(--zoya-radius-xs) 0;
+  background: var(--zoya-text-primary);
+  transition: height var(--zoya-duration-normal) cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .server-rail-button-active .server-rail-mark {
@@ -373,26 +373,26 @@
   bottom: 1px;
   width: 9px;
   height: 9px;
-  border: 2px solid var(--openbot-bg-sidebar);
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-text-muted);
+  border: 2px solid var(--zoya-bg-sidebar);
+  border-radius: var(--zoya-radius-pill);
+  background: var(--zoya-text-muted);
 }
 
 .server-rail-state-online {
-  background: var(--openbot-success);
+  background: var(--zoya-success);
 }
 .server-rail-state-connecting {
-  background: var(--openbot-warning);
+  background: var(--zoya-warning);
 }
 .server-rail-state-error {
-  background: var(--openbot-danger);
+  background: var(--zoya-danger);
 }
 
 .server-rail-action .server-rail-monogram {
   border-style: dashed;
   background: transparent;
-  color: var(--openbot-accent-text);
-  font-size: var(--openbot-text-2xl);
+  color: var(--zoya-accent-text);
+  font-size: var(--zoya-text-2xl);
   font-weight: 400;
 }
 
@@ -411,7 +411,7 @@
   display: grid;
   place-items: center;
   padding: 28px;
-  background: var(--openbot-bg-overlay);
+  background: var(--zoya-bg-overlay);
   backdrop-filter: blur(10px);
 }
 
@@ -419,12 +419,12 @@
   width: min(520px, 100%);
   max-height: min(760px, calc(100vh - 56px));
   overflow: auto;
-  border: 1px solid var(--openbot-border);
-  border-radius: var(--openbot-radius-lg);
+  border: 1px solid var(--zoya-border);
+  border-radius: var(--zoya-radius-lg);
   padding: 22px;
-  background: var(--openbot-bg-surface);
-  color: var(--openbot-text-primary);
-  box-shadow: 0 28px 90px var(--openbot-shadow-dialog);
+  background: var(--zoya-bg-surface);
+  color: var(--zoya-text-primary);
+  box-shadow: 0 28px 90px var(--zoya-shadow-dialog);
 }
 
 .remote-host-dialog {
@@ -450,17 +450,17 @@
 }
 .remote-dialog h2 {
   margin-top: 3px;
-  font-size: var(--openbot-text-2xl);
+  font-size: var(--zoya-text-2xl);
   letter-spacing: -0.025em;
 }
 .remote-dialog h3 {
-  font-size: var(--openbot-text-md);
+  font-size: var(--zoya-text-md);
 }
 .remote-dialog > p,
 .remote-host-setup > p {
   margin-bottom: 18px;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-md);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-md);
   line-height: 1.55;
 }
 
@@ -468,16 +468,16 @@
   width: 28px;
   height: 28px;
   border: 0;
-  border-radius: var(--openbot-radius-sm);
-  background: var(--openbot-hover);
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-2xl);
+  border-radius: var(--zoya-radius-sm);
+  background: var(--zoya-hover);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-2xl);
   cursor: pointer;
 }
 
 .remote-dialog-eyebrow {
-  color: var(--openbot-accent-text);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-accent-text);
+  font-size: var(--zoya-text-2xs);
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -487,33 +487,33 @@
   display: grid;
   gap: 7px;
   margin: 14px 0;
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-sm);
+  color: var(--zoya-text-primary);
+  font-size: var(--zoya-text-sm);
   font-weight: 600;
 }
 
 .remote-field input,
 .remote-field textarea {
   width: 100%;
-  border: 1px solid var(--openbot-border);
-  border-radius: var(--openbot-radius-md);
+  border: 1px solid var(--zoya-border);
+  border-radius: var(--zoya-radius-md);
   padding: 10px 11px;
   outline: none;
   resize: vertical;
-  background: var(--openbot-bg-surface);
-  color: var(--openbot-text-primary);
+  background: var(--zoya-bg-surface);
+  color: var(--zoya-text-primary);
   font: inherit;
   font-weight: 450;
 }
 
 .remote-field input:focus,
 .remote-field textarea:focus {
-  border-color: var(--openbot-border-focus);
-  background: var(--openbot-bg-surface-raised);
+  border-color: var(--zoya-border-focus);
+  background: var(--zoya-bg-surface-raised);
 }
 .remote-field small {
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-xs);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-xs);
   font-weight: 450;
 }
 
@@ -522,20 +522,20 @@
   align-items: center;
   gap: 11px;
   margin: 16px 0;
-  border: 1px solid var(--openbot-border);
-  border-radius: var(--openbot-radius-md);
+  border: 1px solid var(--zoya-border);
+  border-radius: var(--zoya-radius-md);
   padding: 11px 12px;
-  background: var(--openbot-bg-control-hover);
+  background: var(--zoya-bg-control-hover);
 }
 .remote-account-chip > span {
   display: grid;
   width: 28px;
   height: 28px;
   place-items: center;
-  border-radius: var(--openbot-radius-md);
-  background: var(--openbot-hover);
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-md);
+  border-radius: var(--zoya-radius-md);
+  background: var(--zoya-hover);
+  color: var(--zoya-text-primary);
+  font-size: var(--zoya-text-md);
   font-weight: 700;
 }
 .remote-account-chip > div {
@@ -544,13 +544,13 @@
   min-width: 0;
 }
 .remote-account-chip small {
-  color: var(--openbot-text-readable);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-text-readable);
+  font-size: var(--zoya-text-2xs);
 }
 .remote-account-chip strong {
   overflow: hidden;
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-sm);
+  color: var(--zoya-text-primary);
+  font-size: var(--zoya-text-sm);
   text-overflow: ellipsis;
 }
 
@@ -567,21 +567,21 @@
 .remote-secondary-button {
   min-height: 34px;
   border: 1px solid transparent;
-  border-radius: var(--openbot-radius-md);
+  border-radius: var(--zoya-radius-md);
   padding: 0 13px;
-  font-size: var(--openbot-text-sm);
+  font-size: var(--zoya-text-sm);
   font-weight: 650;
   cursor: pointer;
 }
 
 .remote-primary-button {
-  background: var(--openbot-text-primary);
-  color: var(--openbot-text-on-light);
+  background: var(--zoya-text-primary);
+  color: var(--zoya-text-on-light);
 }
 .remote-secondary-button {
-  border-color: var(--openbot-border-strong);
-  background: var(--openbot-bg-control-hover);
-  color: var(--openbot-text-primary);
+  border-color: var(--zoya-border-strong);
+  background: var(--zoya-bg-control-hover);
+  color: var(--zoya-text-primary);
 }
 .remote-primary-button:disabled,
 .remote-secondary-button:disabled {
@@ -592,65 +592,65 @@
 .remote-dialog-error,
 .remote-invite-result {
   margin-top: 14px;
-  border-radius: var(--openbot-radius-md);
+  border-radius: var(--zoya-radius-md);
   padding: 10px 11px;
-  background: var(--openbot-danger-soft);
-  color: var(--openbot-danger);
-  font-size: var(--openbot-text-sm);
+  background: var(--zoya-danger-soft);
+  color: var(--zoya-danger);
+  font-size: var(--zoya-text-sm);
 }
 
 .remote-invite-composer {
   margin-top: 20px;
-  border: 1px solid var(--openbot-border);
-  border-radius: var(--openbot-radius-lg);
+  border: 1px solid var(--zoya-border);
+  border-radius: var(--zoya-radius-lg);
   padding: 15px;
-  background: var(--openbot-bg-surface);
+  background: var(--zoya-bg-surface);
 }
 
 .remote-desktop-access-card {
   margin-top: 20px;
-  border: 1px solid var(--openbot-success-soft);
-  border-radius: var(--openbot-radius-lg);
+  border: 1px solid var(--zoya-success-soft);
+  border-radius: var(--zoya-radius-lg);
   padding: 15px;
-  background: linear-gradient(135deg, var(--openbot-success-soft), transparent 48%), var(--openbot-bg-surface);
+  background: linear-gradient(135deg, var(--zoya-success-soft), transparent 48%), var(--zoya-bg-surface);
 }
 
 .remote-desktop-access-state {
   flex: 0 0 auto;
-  border: 1px solid var(--openbot-warning-soft);
-  border-radius: var(--openbot-radius-pill);
+  border: 1px solid var(--zoya-warning-soft);
+  border-radius: var(--zoya-radius-pill);
   padding: 4px 8px;
-  background: var(--openbot-warning-soft);
-  color: var(--openbot-warning);
-  font-size: var(--openbot-text-2xs);
+  background: var(--zoya-warning-soft);
+  color: var(--zoya-warning);
+  font-size: var(--zoya-text-2xs);
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
 .remote-desktop-access-state.ready {
-  border-color: var(--openbot-success-soft);
-  background: var(--openbot-success-soft);
-  color: var(--openbot-success);
+  border-color: var(--zoya-success-soft);
+  background: var(--zoya-success-soft);
+  color: var(--zoya-success);
 }
 
 .remote-desktop-access-instructions {
   display: grid;
   gap: 5px;
   margin-top: 14px;
-  border-left: 2px solid var(--openbot-border);
+  border-left: 2px solid var(--zoya-border);
   padding-left: 11px;
 }
 
 .remote-desktop-access-instructions > span {
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-text-primary);
+  font-size: var(--zoya-text-2xs);
   font-weight: 700;
 }
 
 .remote-desktop-access-instructions p {
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-xs);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-xs);
   line-height: 1.5;
 }
 
@@ -669,24 +669,24 @@
 }
 .remote-section-heading p {
   margin-top: 4px;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-xs);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-xs);
 }
 .remote-section-heading label {
   display: grid;
   gap: 4px;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-2xs);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .remote-section-heading select {
-  border: 1px solid var(--openbot-border);
-  border-radius: var(--openbot-radius-sm);
+  border: 1px solid var(--zoya-border);
+  border-radius: var(--zoya-radius-sm);
   padding: 5px 25px 5px 8px;
-  background: var(--openbot-bg-control);
-  color: var(--openbot-text-primary);
+  background: var(--zoya-bg-control);
+  color: var(--zoya-text-primary);
   font: inherit;
   text-transform: none;
 }
@@ -695,25 +695,25 @@
   grid-template-columns: 1fr 1fr;
   gap: 3px;
   margin-top: 14px;
-  border-radius: var(--openbot-radius-md);
+  border-radius: var(--zoya-radius-md);
   padding: 3px;
-  background: var(--openbot-bg-control);
+  background: var(--zoya-bg-control);
 }
 .remote-invite-tabs button {
   min-height: 31px;
   border: 0;
-  border-radius: var(--openbot-radius-sm);
+  border-radius: var(--zoya-radius-sm);
   background: transparent;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-xs);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-xs);
   font-weight: 650;
   cursor: pointer;
 }
 .remote-invite-tabs button.active {
-  border-color: var(--openbot-border-focus);
-  background: var(--openbot-accent-soft);
-  color: var(--openbot-text-primary);
-  box-shadow: 0 1px 4px var(--openbot-shadow-popover-ambient);
+  border-color: var(--zoya-border-focus);
+  background: var(--zoya-accent-soft);
+  color: var(--zoya-text-primary);
+  box-shadow: 0 1px 4px var(--zoya-shadow-popover-ambient);
 }
 .remote-invite-email {
   margin-bottom: 0;
@@ -724,8 +724,8 @@
 }
 
 .remote-invite-result {
-  background: var(--openbot-success-soft);
-  color: var(--openbot-success);
+  background: var(--zoya-success-soft);
+  color: var(--zoya-success);
 }
 .remote-status-grid {
   display: grid;
@@ -737,34 +737,34 @@
   display: grid;
   gap: 6px;
   min-width: 0;
-  border: 1px solid var(--openbot-hover);
-  border-radius: var(--openbot-radius-lg);
+  border: 1px solid var(--zoya-hover);
+  border-radius: var(--zoya-radius-lg);
   padding: 13px;
-  background: var(--openbot-bg-control-hover);
+  background: var(--zoya-bg-control-hover);
 }
 
 .remote-status-card span {
-  color: var(--openbot-text-readable);
-  font-size: var(--openbot-text-xs);
+  color: var(--zoya-text-readable);
+  font-size: var(--zoya-text-xs);
 }
 .remote-status-card i {
   display: inline-block;
   width: 7px;
   height: 7px;
   margin-right: 7px;
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-text-muted);
+  border-radius: var(--zoya-radius-pill);
+  background: var(--zoya-text-muted);
 }
 .remote-status-card i.online {
-  background: var(--openbot-success);
+  background: var(--zoya-success);
 }
 .remote-status-card strong {
-  font-size: var(--openbot-text-md);
+  font-size: var(--zoya-text-md);
 }
 .remote-status-card small {
   overflow: hidden;
-  color: var(--openbot-text-readable);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-text-readable);
+  font-size: var(--zoya-text-2xs);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -775,10 +775,10 @@
   margin-top: 20px;
 }
 .remote-session-list article {
-  border: 1px solid var(--openbot-hover);
-  border-radius: var(--openbot-radius-md);
+  border: 1px solid var(--zoya-hover);
+  border-radius: var(--zoya-radius-md);
   padding: 12px;
-  background: var(--openbot-bg-surface);
+  background: var(--zoya-bg-surface);
 }
 .remote-session-list article > div {
   display: flex;
@@ -788,36 +788,36 @@
 }
 .remote-session-list strong {
   overflow: hidden;
-  font-size: var(--openbot-text-sm);
+  font-size: var(--zoya-text-sm);
   text-overflow: ellipsis;
 }
 .remote-session-list p {
   margin: 8px 0;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-xs);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-xs);
 }
 .remote-session-list small {
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-2xs);
 }
 .remote-session-list button {
   float: right;
 }
 .remote-session-phase {
-  border-radius: var(--openbot-radius-pill);
+  border-radius: var(--zoya-radius-pill);
   padding: 3px 7px;
-  background: var(--openbot-hover);
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-2xs);
+  background: var(--zoya-hover);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-2xs);
   text-transform: capitalize;
 }
 .remote-session-phase-connected {
-  background: var(--openbot-success-soft);
-  color: var(--openbot-success);
+  background: var(--zoya-success-soft);
+  color: var(--zoya-success);
 }
 .remote-session-phase-error {
-  background: var(--openbot-danger-soft);
-  color: var(--openbot-danger);
+  background: var(--zoya-danger-soft);
+  color: var(--zoya-danger);
 }
 
 .remote-host-dialog {
@@ -826,20 +826,20 @@
   max-height: min(780px, calc(100vh - 40px));
   overflow: hidden;
   padding: 0;
-  background: var(--openbot-bg-surface);
+  background: var(--zoya-bg-surface);
 }
 
 .remote-dialog > .remote-admin-header {
   min-height: 70px;
   align-items: center;
   margin: 0;
-  border-bottom: 1px solid var(--openbot-border);
+  border-bottom: 1px solid var(--zoya-border);
   padding: 14px 18px 13px 22px;
-  background: var(--openbot-bg-host-header);
+  background: var(--zoya-bg-host-header);
 }
 
 .remote-admin-header h2 {
-  font-size: var(--openbot-text-2xl);
+  font-size: var(--zoya-text-2xl);
 }
 
 .remote-host-setup {
@@ -859,9 +859,9 @@
   min-width: 0;
   flex-direction: column;
   gap: 4px;
-  border-right: 1px solid var(--openbot-hover);
+  border-right: 1px solid var(--zoya-hover);
   padding: 15px 11px 12px;
-  background: var(--openbot-bg-sidebar);
+  background: var(--zoya-bg-sidebar);
 }
 
 .remote-admin-nav-button {
@@ -870,24 +870,24 @@
   min-height: 39px;
   align-items: center;
   border: 0;
-  border-radius: var(--openbot-radius-md);
+  border-radius: var(--zoya-radius-md);
   background: transparent;
   padding: 0 10px;
   grid-template-columns: 18px minmax(0, 1fr) auto;
   gap: 9px;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-sm);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-sm);
   font-weight: 570;
   text-align: left;
   transition:
-    background-color var(--openbot-duration-fast) ease,
-    color var(--openbot-duration-fast) ease,
-    transform var(--openbot-duration-fast) ease;
+    background-color var(--zoya-duration-fast) ease,
+    color var(--zoya-duration-fast) ease,
+    transform var(--zoya-duration-fast) ease;
 }
 
 .remote-admin-nav-button:hover {
-  background: var(--openbot-hover);
-  color: var(--openbot-text-primary);
+  background: var(--zoya-hover);
+  color: var(--zoya-text-primary);
 }
 
 .remote-admin-nav-button:active {
@@ -895,10 +895,10 @@
 }
 
 .remote-admin-nav-button.active {
-  border-color: var(--openbot-border-focus);
-  background: var(--openbot-accent-soft);
-  color: var(--openbot-text-primary);
-  box-shadow: inset 0 0 0 1px var(--openbot-hover);
+  border-color: var(--zoya-border-focus);
+  background: var(--zoya-accent-soft);
+  color: var(--zoya-text-primary);
+  box-shadow: inset 0 0 0 1px var(--zoya-hover);
 }
 
 .remote-admin-nav-button svg {
@@ -913,16 +913,16 @@
 
 .remote-admin-nav-button small {
   min-width: 18px;
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-hover);
+  border-radius: var(--zoya-radius-pill);
+  background: var(--zoya-hover);
   padding: 2px 5px;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-2xs);
   text-align: center;
 }
 
 .remote-admin-nav-button.active small {
-  color: var(--openbot-text-primary);
+  color: var(--zoya-text-primary);
 }
 
 .remote-admin-nav-state {
@@ -931,21 +931,21 @@
   gap: 8px;
   margin-top: auto;
   padding: 10px;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-2xs);
 }
 
 .remote-admin-nav-state i {
   width: 7px;
   height: 7px;
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-text-dim);
-  box-shadow: 0 0 0 3px var(--openbot-hover);
+  border-radius: var(--zoya-radius-pill);
+  background: var(--zoya-text-dim);
+  box-shadow: 0 0 0 3px var(--zoya-hover);
 }
 
 .remote-admin-nav-state i.online {
-  background: var(--openbot-success);
-  box-shadow: 0 0 0 3px var(--openbot-success-soft);
+  background: var(--zoya-success);
+  box-shadow: 0 0 0 3px var(--zoya-success-soft);
 }
 
 .remote-admin-content {
@@ -953,7 +953,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   background:
-    radial-gradient(circle at 86% -10%, var(--openbot-success-wash), transparent 34%), var(--openbot-bg-host-canvas);
+    radial-gradient(circle at 86% -10%, var(--zoya-success-wash), transparent 34%), var(--zoya-bg-host-canvas);
 }
 
 .remote-admin-view {
@@ -972,22 +972,22 @@
 
 .remote-admin-view-heading h3 {
   margin-top: 3px;
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-2xl);
+  color: var(--zoya-text-primary);
+  font-size: var(--zoya-text-2xl);
   font-weight: 620;
   letter-spacing: -0.025em;
 }
 
 .remote-admin-view-heading p {
   margin-top: 5px;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-xs);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-xs);
   line-height: 1.5;
 }
 
 .remote-admin-kicker {
-  color: var(--openbot-success);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-success);
+  font-size: var(--zoya-text-2xs);
   font-weight: 720;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -995,30 +995,30 @@
 
 .remote-admin-status-pill {
   flex: 0 0 auto;
-  border: 1px solid var(--openbot-border);
-  border-radius: var(--openbot-radius-pill);
+  border: 1px solid var(--zoya-border);
+  border-radius: var(--zoya-radius-pill);
   padding: 5px 9px;
-  background: var(--openbot-hover);
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-2xs);
+  background: var(--zoya-hover);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-2xs);
   font-weight: 680;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .remote-admin-status-pill.online {
-  border-color: var(--openbot-success-soft);
-  background: var(--openbot-success-soft);
-  color: var(--openbot-success);
+  border-color: var(--zoya-success-soft);
+  background: var(--zoya-success-soft);
+  color: var(--zoya-success);
 }
 
 .remote-admin-metrics {
   display: grid;
   min-width: 0;
   margin: 10px 0 0;
-  border: 1px solid var(--openbot-hover);
-  border-radius: var(--openbot-radius-lg);
-  background: var(--openbot-bg-surface);
+  border: 1px solid var(--zoya-hover);
+  border-radius: var(--zoya-radius-lg);
+  background: var(--zoya-bg-surface);
   padding: 0;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -1030,19 +1030,19 @@
 }
 
 .remote-admin-metrics > div + div {
-  border-left: 1px solid var(--openbot-hover);
+  border-left: 1px solid var(--zoya-hover);
 }
 
 .remote-admin-metrics strong {
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-xl);
+  color: var(--zoya-text-primary);
+  font-size: var(--zoya-text-xl);
   font-variant-numeric: tabular-nums;
   font-weight: 620;
 }
 
 .remote-admin-metrics span {
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-2xs);
 }
 
 .remote-admin-control-card {
@@ -1051,21 +1051,21 @@
   justify-content: space-between;
   gap: 20px;
   margin-top: 16px;
-  border: 1px solid var(--openbot-hover);
-  border-radius: var(--openbot-radius-lg);
+  border: 1px solid var(--zoya-hover);
+  border-radius: var(--zoya-radius-lg);
   padding: 15px;
-  background: var(--openbot-bg-surface);
+  background: var(--zoya-bg-surface);
 }
 
 .remote-admin-control-card h3 {
-  color: var(--openbot-text-primary);
+  color: var(--zoya-text-primary);
 }
 
 .remote-admin-control-card p {
   max-width: 340px;
   margin-top: 4px;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-2xs);
   line-height: 1.45;
 }
 
@@ -1076,14 +1076,14 @@
 
 .remote-admin-view .remote-invite-composer {
   margin-top: 0;
-  border-color: var(--openbot-success-soft);
-  background: linear-gradient(135deg, var(--openbot-success-wash), transparent 52%), var(--openbot-bg-host-inset);
+  border-color: var(--zoya-success-soft);
+  background: linear-gradient(135deg, var(--zoya-success-wash), transparent 52%), var(--zoya-bg-host-inset);
 }
 
 .remote-inline-note {
   margin-top: 9px;
-  color: var(--openbot-warning);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-warning);
+  font-size: var(--zoya-text-2xs);
   text-align: center;
 }
 
@@ -1093,11 +1093,11 @@
   justify-content: space-between;
   gap: 12px;
   margin-top: 12px;
-  border: 1px solid var(--openbot-success-soft);
-  border-radius: var(--openbot-radius-md);
+  border: 1px solid var(--zoya-success-soft);
+  border-radius: var(--zoya-radius-md);
   padding: 10px 11px;
-  background: var(--openbot-success-soft);
-  color: var(--openbot-success);
+  background: var(--zoya-success-soft);
+  color: var(--zoya-success);
 }
 
 .remote-invite-result > div {
@@ -1106,23 +1106,23 @@
 }
 
 .remote-invite-result strong {
-  color: var(--openbot-success);
-  font-size: var(--openbot-text-xs);
+  color: var(--zoya-success);
+  font-size: var(--zoya-text-xs);
 }
 
 .remote-invite-result span {
-  color: var(--openbot-success);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-success);
+  font-size: var(--zoya-text-2xs);
 }
 
 .remote-invite-result button {
   flex: 0 0 auto;
   border: 0;
-  border-radius: var(--openbot-radius-sm);
-  background: var(--openbot-success-soft);
+  border-radius: var(--zoya-radius-sm);
+  background: var(--zoya-success-soft);
   padding: 6px 8px;
-  color: var(--openbot-success);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-success);
+  font-size: var(--zoya-text-2xs);
   font-weight: 620;
 }
 
@@ -1139,24 +1139,24 @@
 }
 
 .remote-admin-list > header h3 {
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-xs);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-xs);
   font-weight: 620;
 }
 
 .remote-admin-list > header span {
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-hover);
+  border-radius: var(--zoya-radius-pill);
+  background: var(--zoya-hover);
   padding: 2px 6px;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-2xs);
 }
 
 .remote-admin-list > div {
   overflow: hidden;
-  border: 1px solid var(--openbot-border);
-  border-radius: var(--openbot-radius-lg);
-  background: var(--openbot-bg-host-inset);
+  border: 1px solid var(--zoya-border);
+  border-radius: var(--zoya-radius-lg);
+  background: var(--zoya-bg-host-inset);
 }
 
 .remote-access-row {
@@ -1173,18 +1173,18 @@
   width: 34px;
   height: 34px;
   place-items: center;
-  border: 1px solid var(--openbot-success-soft);
-  border-radius: var(--openbot-radius-md);
-  background: var(--openbot-success-soft);
-  color: var(--openbot-success);
-  font-size: var(--openbot-text-2xs);
+  border: 1px solid var(--zoya-success-soft);
+  border-radius: var(--zoya-radius-md);
+  background: var(--zoya-success-soft);
+  color: var(--zoya-success);
+  font-size: var(--zoya-text-2xs);
   font-weight: 720;
 }
 
 .remote-identity-mark.muted {
-  border-color: var(--openbot-border);
-  background: var(--openbot-hover);
-  color: var(--openbot-text-muted);
+  border-color: var(--zoya-border);
+  background: var(--zoya-hover);
+  color: var(--zoya-text-muted);
 }
 
 .remote-access-copy {
@@ -1201,22 +1201,22 @@
 }
 
 .remote-access-copy strong {
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-xs);
+  color: var(--zoya-text-primary);
+  font-size: var(--zoya-text-xs);
   font-weight: 560;
 }
 
 .remote-access-copy span {
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-2xs);
 }
 
 .remote-member-presence {
   display: flex;
   align-items: center;
   gap: 5px;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-2xs);
   line-height: 11px;
 }
 
@@ -1224,27 +1224,27 @@
   width: 5px;
   height: 5px;
   flex: 0 0 auto;
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-text-muted);
+  border-radius: var(--zoya-radius-pill);
+  background: var(--zoya-text-muted);
 }
 
 .remote-member-presence.online {
-  color: var(--openbot-success);
+  color: var(--zoya-success);
 }
 
 .remote-member-presence.online i {
-  background: var(--openbot-success);
-  box-shadow: 0 0 0 2px var(--openbot-success-soft);
+  background: var(--zoya-success);
+  box-shadow: 0 0 0 2px var(--zoya-success-soft);
 }
 
 .remote-role-select select,
 .remote-role-badge {
-  border: 1px solid var(--openbot-border);
-  border-radius: var(--openbot-radius-sm);
-  background: var(--openbot-hover);
+  border: 1px solid var(--zoya-border);
+  border-radius: var(--zoya-radius-sm);
+  background: var(--zoya-hover);
   padding: 5px 23px 5px 7px;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-2xs);
 }
 
 .remote-role-badge {
@@ -1254,10 +1254,10 @@
 .remote-text-button,
 .remote-more-button {
   border: 0;
-  border-radius: var(--openbot-radius-sm);
+  border-radius: var(--zoya-radius-sm);
   background: transparent;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-2xs);
   font-weight: 590;
 }
 
@@ -1267,19 +1267,19 @@
 
 .remote-text-button:hover:not(:disabled),
 .remote-more-button:hover:not(:disabled) {
-  background: var(--openbot-hover);
-  color: var(--openbot-text-primary);
+  background: var(--zoya-hover);
+  color: var(--zoya-text-primary);
 }
 
 .remote-text-button-danger:hover:not(:disabled) {
-  background: var(--openbot-danger-soft);
-  color: var(--openbot-danger);
+  background: var(--zoya-danger-soft);
+  color: var(--zoya-danger);
 }
 
 .remote-more-button {
   width: 26px;
   height: 26px;
-  color: var(--openbot-text-muted);
+  color: var(--zoya-text-muted);
 }
 
 .remote-more-button svg {
@@ -1303,36 +1303,36 @@
   align-items: center;
   justify-content: flex-end;
   gap: 7px;
-  border-top: 1px solid var(--openbot-danger-soft);
+  border-top: 1px solid var(--zoya-danger-soft);
   padding: 8px 10px;
-  background: var(--openbot-danger-soft);
+  background: var(--zoya-danger-soft);
 }
 
 .remote-remove-confirmation span {
   margin-right: auto;
-  color: var(--openbot-danger);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-danger);
+  font-size: var(--zoya-text-2xs);
 }
 
 .remote-remove-confirmation button {
   border: 0;
-  border-radius: var(--openbot-radius-sm);
-  background: var(--openbot-hover);
+  border-radius: var(--zoya-radius-sm);
+  background: var(--zoya-hover);
   padding: 6px 8px;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-2xs);
   font-weight: 600;
 }
 
 .remote-remove-confirmation button.danger {
-  background: var(--openbot-danger-soft);
-  color: var(--openbot-danger);
+  background: var(--zoya-danger-soft);
+  color: var(--zoya-danger);
 }
 
 .remote-admin-empty {
   padding: 18px;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-2xs);
   text-align: center;
 }
 
@@ -1348,7 +1348,7 @@
   bottom: 14px;
   max-width: 430px;
   margin: 0;
-  box-shadow: 0 10px 35px var(--openbot-shadow-popover-ambient);
+  box-shadow: 0 10px 35px var(--zoya-shadow-popover-ambient);
 }
 
 @media (max-width: 800px) {
@@ -1376,7 +1376,7 @@
   .remote-admin-nav {
     flex-direction: row;
     border-right: 0;
-    border-bottom: 1px solid var(--openbot-hover);
+    border-bottom: 1px solid var(--zoya-hover);
     padding: 7px;
   }
   .remote-admin-nav-button {
@@ -1410,7 +1410,7 @@
 
 .remote-access-row-wrap + .remote-access-row-wrap,
 .remote-admin-list > div > .remote-access-row + .remote-access-row {
-  border-top: 1px solid var(--openbot-hover);
+  border-top: 1px solid var(--zoya-hover);
 }
 
 .remote-access-row-wrap.disabled .remote-identity-mark,
@@ -1444,7 +1444,7 @@
   left: 50%;
   pointer-events: none;
   width: 1px;
-  background: linear-gradient(to bottom, transparent, var(--openbot-text-dim) 50%, transparent);
+  background: linear-gradient(to bottom, transparent, var(--zoya-text-dim) 50%, transparent);
   content: "";
   opacity: 0;
   transform: translateX(-50%);
@@ -1458,7 +1458,7 @@
 
 .panel-resizer:focus-visible {
   outline: 0;
-  box-shadow: inset 0 0 0 1px var(--openbot-border-strong);
+  box-shadow: inset 0 0 0 1px var(--zoya-border-strong);
 }
 
 html.panel-resizing {
@@ -1481,7 +1481,7 @@ html.panel-resizing {
 }
 
 .panel-edge {
-  border-right: clamp(0.5px, 0.05123cqw, 1px) solid var(--openbot-border);
+  border-right: clamp(0.5px, 0.05123cqw, 1px) solid var(--zoya-border);
 }
 
 .window-drag {
@@ -1500,8 +1500,8 @@ textarea {
   min-width: 0;
   overflow: hidden;
   flex-direction: column;
-  background: var(--openbot-sidebar);
-  color: var(--openbot-text-primary);
+  background: var(--zoya-sidebar);
+  color: var(--zoya-text-primary);
 }
 
 .sidebar-topbar {
@@ -1510,8 +1510,8 @@ textarea {
   flex: 0 0 auto;
   align-items: center;
   justify-content: space-between;
-  gap: var(--openbot-space-2);
-  border-bottom: 1px solid var(--openbot-border);
+  gap: var(--zoya-space-2);
+  border-bottom: 1px solid var(--zoya-border);
   padding: 2px 15px 0 10px;
 }
 
@@ -1519,14 +1519,14 @@ textarea {
   min-width: 0;
   overflow: hidden;
   flex: 1;
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-md);
-  font-weight: var(--openbot-weight-semibold);
-  line-height: var(--openbot-leading-md);
+  color: var(--zoya-text-primary);
+  font-size: var(--zoya-text-md);
+  font-weight: var(--zoya-weight-semibold);
+  line-height: var(--zoya-leading-md);
   opacity: 1;
   text-overflow: ellipsis;
   white-space: nowrap;
-  transition: opacity var(--openbot-duration-fast) ease;
+  transition: opacity var(--zoya-duration-fast) ease;
 }
 
 .sidebar-topbar-actions {
@@ -1545,22 +1545,22 @@ textarea {
   flex: 0 0 28px;
   place-items: center;
   border: 0;
-  border-radius: var(--openbot-radius-sm);
+  border-radius: var(--zoya-radius-sm);
   background: transparent;
-  color: var(--openbot-muted);
+  color: var(--zoya-muted);
   pointer-events: auto;
   cursor: pointer;
   -webkit-app-region: no-drag;
   transition:
-    background-color var(--openbot-duration-normal) ease,
-    color var(--openbot-duration-normal) ease,
-    opacity var(--openbot-duration-normal) ease,
-    transform var(--openbot-duration-normal) cubic-bezier(0.23, 1, 0.32, 1);
+    background-color var(--zoya-duration-normal) ease,
+    color var(--zoya-duration-normal) ease,
+    opacity var(--zoya-duration-normal) ease,
+    transform var(--zoya-duration-normal) cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .sidebar-icon-button:hover {
-  background: var(--openbot-border);
-  color: var(--openbot-white);
+  background: var(--zoya-border);
+  color: var(--zoya-white);
 }
 
 .sidebar-icon-button:active {
@@ -1568,7 +1568,7 @@ textarea {
 }
 
 .sidebar-icon-button:focus-visible {
-  outline: 1px solid var(--openbot-text-muted);
+  outline: 1px solid var(--zoya-text-muted);
   outline-offset: 1px;
 }
 
@@ -1581,32 +1581,32 @@ textarea {
   flex: 0 0 24px;
   place-items: center;
   border: 1px solid transparent;
-  border-radius: var(--openbot-radius-sm);
+  border-radius: var(--zoya-radius-sm);
   background: transparent;
-  color: var(--openbot-text-secondary);
+  color: var(--zoya-text-secondary);
   pointer-events: auto;
   cursor: pointer;
   -webkit-app-region: no-drag;
   transition:
-    border-color var(--openbot-duration-normal) ease,
-    background-color var(--openbot-duration-normal) ease,
-    color var(--openbot-duration-normal) ease,
-    transform var(--openbot-duration-fast) cubic-bezier(0.23, 1, 0.32, 1);
+    border-color var(--zoya-duration-normal) ease,
+    background-color var(--zoya-duration-normal) ease,
+    color var(--zoya-duration-normal) ease,
+    transform var(--zoya-duration-fast) cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .header-panel-toggle:hover {
-  border-color: var(--openbot-line-strong);
-  background: var(--openbot-hover);
-  color: var(--openbot-white);
+  border-color: var(--zoya-line-strong);
+  background: var(--zoya-hover);
+  color: var(--zoya-white);
 }
 
 .header-panel-toggle:active {
   transform: scale(0.92);
-  transition-duration: var(--openbot-duration-fast);
+  transition-duration: var(--zoya-duration-fast);
 }
 
 .header-panel-toggle:focus-visible {
-  outline: 1px solid var(--openbot-text-muted);
+  outline: 1px solid var(--zoya-text-muted);
   outline-offset: 1px;
 }
 
@@ -1632,23 +1632,23 @@ textarea {
   height: 32px;
   place-items: center;
   border: 0;
-  border-radius: var(--openbot-radius-sm);
+  border-radius: var(--zoya-radius-sm);
   background: transparent;
-  color: var(--openbot-muted);
+  color: var(--zoya-muted);
   opacity: 0;
   pointer-events: none;
   transform: translateX(6px) scale(0.96);
   cursor: pointer;
   transition:
-    background-color var(--openbot-duration-normal) ease,
-    color var(--openbot-duration-normal) ease,
-    opacity var(--openbot-duration-fast) ease,
-    transform var(--openbot-duration-slow) cubic-bezier(0.32, 0.72, 0, 1);
+    background-color var(--zoya-duration-normal) ease,
+    color var(--zoya-duration-normal) ease,
+    opacity var(--zoya-duration-fast) ease,
+    transform var(--zoya-duration-slow) cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .sidebar-compact-search:hover {
-  background: var(--openbot-hover);
-  color: var(--openbot-white);
+  background: var(--zoya-hover);
+  color: var(--zoya-white);
 }
 
 .sidebar-compact-search:active {
@@ -1660,23 +1660,23 @@ textarea {
   height: 32px;
   align-items: center;
   gap: 8px;
-  border: 0.5px solid var(--openbot-border);
-  border-radius: var(--openbot-radius-sm);
-  background: var(--openbot-hover);
+  border: 0.5px solid var(--zoya-border);
+  border-radius: var(--zoya-radius-sm);
+  background: var(--zoya-hover);
   padding: 0 9px;
-  color: var(--openbot-text-dim);
+  color: var(--zoya-text-dim);
   opacity: 1;
   transform: translateX(0);
   transition:
-    border-color var(--openbot-duration-normal) ease,
-    background-color var(--openbot-duration-normal) ease,
-    opacity var(--openbot-duration-fast) ease,
-    transform var(--openbot-duration-slow) cubic-bezier(0.32, 0.72, 0, 1);
+    border-color var(--zoya-duration-normal) ease,
+    background-color var(--zoya-duration-normal) ease,
+    opacity var(--zoya-duration-fast) ease,
+    transform var(--zoya-duration-slow) cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .search-field:focus-within {
-  border-color: var(--openbot-text-dim);
-  background: var(--openbot-bg-surface);
+  border-color: var(--zoya-text-dim);
+  background: var(--zoya-bg-surface);
 }
 
 .search-field input {
@@ -1685,13 +1685,13 @@ textarea {
   border: 0;
   outline: 0;
   background: transparent;
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-md);
+  color: var(--zoya-text-primary);
+  font-size: var(--zoya-text-md);
   line-height: 18px;
 }
 
 .search-field input::placeholder {
-  color: var(--openbot-text-muted);
+  color: var(--zoya-text-muted);
 }
 
 .bot-list {
@@ -1704,7 +1704,7 @@ textarea {
 
 .sidebar-chat-group + .sidebar-chat-group {
   margin-top: 12px;
-  transition: margin-top var(--panel-resize-duration, var(--openbot-duration-overlay)) cubic-bezier(0.32, 0.72, 0, 1);
+  transition: margin-top var(--panel-resize-duration, var(--zoya-duration-overlay)) cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .sidebar-chat-group > header {
@@ -1717,16 +1717,16 @@ textarea {
   opacity: 1;
   transform: translateY(0);
   transition:
-    height var(--panel-resize-duration, var(--openbot-duration-overlay)) cubic-bezier(0.32, 0.72, 0, 1),
-    opacity var(--openbot-duration-fast) ease,
-    transform var(--openbot-duration-slow) cubic-bezier(0.32, 0.72, 0, 1);
+    height var(--panel-resize-duration, var(--zoya-duration-overlay)) cubic-bezier(0.32, 0.72, 0, 1),
+    opacity var(--zoya-duration-fast) ease,
+    transform var(--zoya-duration-slow) cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .sidebar-chat-group > header h2,
 .sidebar-chat-group > header span {
   margin: 0;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-2xs);
   font-weight: 560;
   line-height: 14px;
 }
@@ -1737,7 +1737,7 @@ textarea {
 }
 
 .sidebar-chat-group > header span {
-  font-size: var(--openbot-text-2xs);
+  font-size: var(--zoya-text-2xs);
   font-weight: 450;
   text-transform: none;
 }
@@ -1749,9 +1749,9 @@ textarea {
   height: 32px;
   flex: 0 0 auto;
   place-items: center;
-  border-radius: var(--openbot-radius-md);
-  color: var(--openbot-success);
-  font-size: var(--openbot-text-2xs);
+  border-radius: var(--zoya-radius-md);
+  color: var(--zoya-success);
+  font-size: var(--zoya-text-2xs);
   font-weight: 680;
   letter-spacing: 0.02em;
 }
@@ -1775,20 +1775,20 @@ textarea {
   bottom: -2px;
   width: 8px;
   height: 8px;
-  border: 2px solid var(--openbot-bg-sidebar);
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-bg-control-hover);
+  border: 2px solid var(--zoya-bg-sidebar);
+  border-radius: var(--zoya-radius-pill);
+  background: var(--zoya-bg-control-hover);
 }
 
 .person-avatar.online > i {
-  background: var(--openbot-success);
+  background: var(--zoya-success);
 }
 
 .person-avatar.large {
   width: 48px;
   height: 48px;
-  border-radius: var(--openbot-radius-lg);
-  font-size: var(--openbot-text-md);
+  border-radius: var(--zoya-radius-lg);
+  font-size: var(--zoya-text-md);
 }
 
 .person-row .person-avatar {
@@ -1805,12 +1805,12 @@ textarea {
   min-width: 17px;
   height: 17px;
   place-items: center;
-  border: 2px solid var(--openbot-bg-sidebar);
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-text-primary);
+  border: 2px solid var(--zoya-bg-sidebar);
+  border-radius: var(--zoya-radius-pill);
+  background: var(--zoya-text-primary);
   padding: 0 3px;
-  color: var(--openbot-bg-sidebar);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-bg-sidebar);
+  font-size: var(--zoya-text-2xs);
   font-weight: 680;
 }
 
@@ -1822,15 +1822,15 @@ textarea {
   align-items: center;
   gap: 8px;
   border: 0;
-  border-radius: var(--openbot-radius-md);
+  border-radius: var(--zoya-radius-md);
   background: transparent;
   padding: 8px;
   color: inherit;
   text-align: left;
   transition:
-    background-color var(--openbot-duration-normal) ease,
-    border-color var(--openbot-duration-normal) ease,
-    transform var(--openbot-duration-normal) ease;
+    background-color var(--zoya-duration-normal) ease,
+    border-color var(--zoya-duration-normal) ease,
+    transform var(--zoya-duration-normal) ease;
 }
 
 .bot-row + .bot-row {
@@ -1838,7 +1838,7 @@ textarea {
 }
 
 .bot-row:hover {
-  background: var(--openbot-hover);
+  background: var(--zoya-hover);
 }
 
 .bot-row:active {
@@ -1846,11 +1846,11 @@ textarea {
 }
 
 .bot-row-active {
-  background: var(--openbot-active);
+  background: var(--zoya-active);
 }
 
 .bot-row-menu-open {
-  background: var(--openbot-border);
+  background: var(--zoya-border);
 }
 
 .bot-row-avatar {
@@ -1861,7 +1861,7 @@ textarea {
   flex: 0 0 36px;
   place-items: center;
   transform: translateX(0);
-  transition: transform var(--panel-resize-duration, var(--openbot-duration-overlay)) cubic-bezier(0.32, 0.72, 0, 1);
+  transition: transform var(--panel-resize-duration, var(--zoya-duration-overlay)) cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .bot-row-agent-status {
@@ -1872,21 +1872,21 @@ textarea {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--openbot-bg-sidebar);
-  box-shadow: 0 1px 3px var(--openbot-shadow-popover-ambient);
+  border: 2px solid var(--zoya-bg-sidebar);
+  box-shadow: 0 1px 3px var(--zoya-shadow-popover-ambient);
   pointer-events: none;
 }
 
 .bot-row-active .bot-row-agent-status {
-  border-color: var(--openbot-bg-control);
+  border-color: var(--zoya-bg-control);
 }
 
 .bot-row-agent-status-working {
   width: 24px;
   height: 16px;
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-bg-surface);
-  color: var(--openbot-text-secondary);
+  border-radius: var(--zoya-radius-pill);
+  background: var(--zoya-bg-surface);
+  color: var(--zoya-text-secondary);
 }
 
 .bot-row-thinking-dots {
@@ -1898,27 +1898,27 @@ textarea {
 .bot-row-thinking-dots i {
   width: 3px;
   height: 3px;
-  border-radius: var(--openbot-radius-pill);
+  border-radius: var(--zoya-radius-pill);
   background: currentColor;
   --typing-dot-travel: -1px;
   animation: typing-dot-pulse 900ms ease-in-out infinite;
 }
 
 .bot-row-thinking-dots i:nth-child(2) {
-  animation-delay: var(--openbot-duration-fast);
+  animation-delay: var(--zoya-duration-fast);
 }
 
 .bot-row-thinking-dots i:nth-child(3) {
-  animation-delay: var(--openbot-duration-overlay);
+  animation-delay: var(--zoya-duration-overlay);
 }
 
 .bot-row-agent-status-responded {
   width: 16px;
   height: 16px;
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-teal);
-  color: var(--openbot-success);
-  animation: sidebar-reply-in var(--openbot-duration-overlay) cubic-bezier(0.22, 1, 0.36, 1) both;
+  border-radius: var(--zoya-radius-pill);
+  background: var(--zoya-teal);
+  color: var(--zoya-success);
+  animation: sidebar-reply-in var(--zoya-duration-overlay) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .bot-row-agent-status-responded svg {
@@ -1934,14 +1934,14 @@ textarea {
 .bot-row-agent-status-unread {
   min-width: 16px;
   height: 16px;
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-text-primary);
+  border-radius: var(--zoya-radius-pill);
+  background: var(--zoya-text-primary);
   padding: 0 3px;
-  color: var(--openbot-bg-sidebar);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-bg-sidebar);
+  font-size: var(--zoya-text-2xs);
   font-weight: 650;
   line-height: 12px;
-  animation: sidebar-reply-in var(--openbot-duration-overlay) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: sidebar-reply-in var(--zoya-duration-overlay) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes typing-dot-pulse {
@@ -1970,15 +1970,15 @@ textarea {
   z-index: 90;
   width: 200px;
   border: 0;
-  border-radius: var(--openbot-radius-md);
-  background: var(--openbot-bg-surface);
-  padding: var(--openbot-space-1);
+  border-radius: var(--zoya-radius-md);
+  background: var(--zoya-bg-surface);
+  padding: var(--zoya-space-1);
   outline: 0;
   box-shadow:
-    inset 0 0 0 0.5px var(--openbot-border),
-    0 10px 20px -3px var(--openbot-shadow-popover-ambient),
-    0 4px 6px -4px var(--openbot-shadow-popover-key),
-    0 0 0 1px var(--openbot-shadow-ring);
+    inset 0 0 0 0.5px var(--zoya-border),
+    0 10px 20px -3px var(--zoya-shadow-popover-ambient),
+    0 4px 6px -4px var(--zoya-shadow-popover-key),
+    0 0 0 1px var(--zoya-shadow-ring);
   transform-origin: var(--kb-menu-content-transform-origin);
 }
 
@@ -1987,26 +1987,26 @@ textarea {
   width: 100%;
   min-height: 26px;
   align-items: center;
-  gap: var(--openbot-space-2);
+  gap: var(--zoya-space-2);
   border: 0;
-  border-radius: var(--openbot-radius-xs);
+  border-radius: var(--zoya-radius-xs);
   background: transparent;
-  padding: var(--openbot-space-1) var(--openbot-space-2);
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-md);
-  font-weight: var(--openbot-weight-regular);
-  line-height: var(--openbot-leading-md);
+  padding: var(--zoya-space-1) var(--zoya-space-2);
+  color: var(--zoya-text-primary);
+  font-size: var(--zoya-text-md);
+  font-weight: var(--zoya-weight-regular);
+  line-height: var(--zoya-leading-md);
   text-align: left;
   transition:
-    background-color var(--openbot-duration-fast) ease,
-    color var(--openbot-duration-fast) ease,
-    transform var(--openbot-duration-fast) ease;
+    background-color var(--zoya-duration-fast) ease,
+    color var(--zoya-duration-fast) ease,
+    transform var(--zoya-duration-fast) ease;
 }
 
 .bot-context-menu [role="menuitem"]:hover,
 .bot-context-menu [role="menuitem"]:focus-visible,
 .bot-context-menu [role="menuitem"][data-highlighted] {
-  background-color: var(--openbot-bg-control-hover);
+  background-color: var(--zoya-bg-control-hover);
   outline: 0;
 }
 
@@ -2014,28 +2014,28 @@ textarea {
   width: 18px;
   height: 18px;
   flex: 0 0 auto;
-  color: var(--openbot-text-secondary);
+  color: var(--zoya-text-secondary);
 }
 
 .bot-context-separator {
   height: 1px;
   margin: 3px -3px 2px;
-  background: var(--openbot-border);
+  background: var(--zoya-border);
 }
 
 .bot-context-menu .bot-context-danger {
-  color: var(--openbot-danger);
+  color: var(--zoya-danger);
 }
 
 .bot-context-danger-icon {
-  color: var(--openbot-danger);
+  color: var(--zoya-danger);
 }
 
 .bot-context-menu .bot-context-danger:hover,
 .bot-context-menu .bot-context-danger:focus-visible,
 .bot-context-menu .bot-context-danger[data-highlighted] {
-  background-color: var(--openbot-bg-control-hover);
-  color: var(--openbot-danger);
+  background-color: var(--zoya-bg-control-hover);
+  color: var(--zoya-danger);
 }
 
 .bot-delete-backdrop {
@@ -2044,9 +2044,9 @@ textarea {
   inset: 0;
   display: grid;
   place-items: center;
-  background: var(--openbot-bg-overlay);
+  background: var(--zoya-bg-overlay);
   backdrop-filter: blur(5px);
-  animation: bot-backdrop-in var(--openbot-duration-normal) ease-out;
+  animation: bot-backdrop-in var(--zoya-duration-normal) ease-out;
 }
 
 .bot-delete-dialog {
@@ -2054,19 +2054,19 @@ textarea {
   width: min(390px, calc(100vw - 40px));
   flex-direction: column;
   align-items: center;
-  border: 0.5px solid var(--openbot-border-strong);
-  border-radius: var(--openbot-radius-lg);
-  background: var(--openbot-bg-control);
+  border: 0.5px solid var(--zoya-border-strong);
+  border-radius: var(--zoya-radius-lg);
+  background: var(--zoya-bg-control);
   padding: 26px 26px 20px;
   text-align: center;
-  box-shadow: 0 26px 80px var(--openbot-bg-overlay);
-  animation: bot-dialog-in var(--openbot-duration-slow) cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: 0 26px 80px var(--zoya-bg-overlay);
+  animation: bot-dialog-in var(--zoya-duration-slow) cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .bot-delete-dialog h2 {
   margin: 0;
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-2xl);
+  color: var(--zoya-text-primary);
+  font-size: var(--zoya-text-2xl);
   line-height: 25px;
   font-weight: 600;
   letter-spacing: -0.25px;
@@ -2075,18 +2075,18 @@ textarea {
 .bot-delete-dialog > p {
   max-width: 310px;
   margin: 8px 0 0;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-md);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-md);
   line-height: 19px;
 }
 
 .bot-delete-dialog .bot-delete-error {
   width: 100%;
   margin-top: 14px;
-  border-radius: var(--openbot-radius-md);
-  background: var(--openbot-danger-soft);
+  border-radius: var(--zoya-radius-md);
+  background: var(--zoya-danger-soft);
   padding: 8px 10px;
-  color: var(--openbot-danger);
+  color: var(--zoya-danger);
 }
 
 .bot-delete-actions {
@@ -2099,19 +2099,19 @@ textarea {
 
 .bot-delete-actions button {
   height: 38px;
-  border: 0.5px solid var(--openbot-border);
-  border-radius: var(--openbot-radius-md);
-  background: var(--openbot-hover);
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-md);
+  border: 0.5px solid var(--zoya-border);
+  border-radius: var(--zoya-radius-md);
+  background: var(--zoya-hover);
+  color: var(--zoya-text-secondary);
+  font-size: var(--zoya-text-md);
   font-weight: 500;
   transition:
-    background var(--openbot-duration-fast) ease,
-    opacity var(--openbot-duration-fast) ease;
+    background var(--zoya-duration-fast) ease,
+    opacity var(--zoya-duration-fast) ease;
 }
 
 .bot-delete-actions button:hover {
-  background: var(--openbot-border);
+  background: var(--zoya-border);
 }
 
 .bot-delete-actions button:disabled {
@@ -2120,13 +2120,13 @@ textarea {
 }
 
 .bot-delete-actions .bot-delete-confirm {
-  border-color: var(--openbot-danger);
-  background: var(--openbot-danger);
-  color: var(--openbot-text-primary);
+  border-color: var(--zoya-danger);
+  background: var(--zoya-danger);
+  color: var(--zoya-text-primary);
 }
 
 .bot-delete-actions .bot-delete-confirm:hover {
-  background: var(--openbot-danger);
+  background: var(--zoya-danger);
 }
 
 @keyframes bot-context-in {
@@ -2156,7 +2156,7 @@ textarea {
   flex: 0 0 auto;
   place-items: center;
   border: 0;
-  border-radius: var(--openbot-radius-pill);
+  border-radius: var(--zoya-radius-pill);
   color: currentColor;
   overflow: visible;
 }
@@ -2170,8 +2170,8 @@ textarea {
 
 .bot-avatar-custom {
   overflow: hidden;
-  background: var(--openbot-hover);
-  box-shadow: inset 0 0 0 1px var(--openbot-border);
+  background: var(--zoya-hover);
+  box-shadow: inset 0 0 0 1px var(--zoya-border);
 }
 
 .bot-avatar-custom > img,
@@ -2213,16 +2213,16 @@ textarea {
   max-width: calc(100vw - 24px);
   margin: 0;
   overflow: hidden;
-  border: 1px solid var(--openbot-border);
-  border-radius: var(--openbot-radius-lg);
-  background: var(--openbot-bg-overlay);
+  border: 1px solid var(--zoya-border);
+  border-radius: var(--zoya-radius-lg);
+  background: var(--zoya-bg-overlay);
   box-shadow:
-    0 22px 60px var(--openbot-bg-overlay),
-    0 3px 12px var(--openbot-shadow-popover-ambient),
-    inset 0 1px var(--openbot-hover);
+    0 22px 60px var(--zoya-bg-overlay),
+    0 3px 12px var(--zoya-shadow-popover-ambient),
+    inset 0 1px var(--zoya-hover);
   backdrop-filter: blur(18px);
   transform-origin: var(--kb-popover-content-transform-origin);
-  animation: avatar-editor-in var(--openbot-duration-normal) cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation: avatar-editor-in var(--zoya-duration-normal) cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
 @keyframes avatar-editor-in {
@@ -2238,7 +2238,7 @@ textarea {
 
 .avatar-editor-divider {
   height: 1px;
-  background: var(--openbot-border);
+  background: var(--zoya-border);
 }
 
 .avatar-editor-heading {
@@ -2248,8 +2248,8 @@ textarea {
   justify-content: space-between;
   gap: 10px;
   padding: 7px 10px 3px 13px;
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-xs);
+  color: var(--zoya-text-secondary);
+  font-size: var(--zoya-text-xs);
   font-weight: 590;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -2264,20 +2264,20 @@ textarea {
 .avatar-editor-actions button {
   min-height: 40px;
   border: 0;
-  border-radius: var(--openbot-radius-md);
+  border-radius: var(--zoya-radius-md);
   background: transparent;
   padding: 0 9px;
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-xs);
+  color: var(--zoya-text-secondary);
+  font-size: var(--zoya-text-xs);
   font-weight: 540;
   transition-property: scale, background-color, color;
-  transition-duration: var(--openbot-duration-normal);
+  transition-duration: var(--zoya-duration-normal);
   transition-timing-function: ease-out;
 }
 
 .avatar-editor-actions button:hover {
-  background: var(--openbot-hover);
-  color: var(--openbot-white);
+  background: var(--zoya-hover);
+  color: var(--zoya-white);
 }
 
 .avatar-editor-actions button:disabled,
@@ -2292,23 +2292,23 @@ textarea {
   min-height: 64px;
   align-items: center;
   margin: 4px 10px 12px;
-  border: 1px dashed var(--openbot-border-strong);
-  border-radius: var(--openbot-radius-lg);
-  background: var(--openbot-hover);
+  border: 1px dashed var(--zoya-border-strong);
+  border-radius: var(--zoya-radius-lg);
+  background: var(--zoya-hover);
   padding: 9px;
   grid-template-columns: 42px minmax(0, 1fr);
   gap: 11px;
-  color: var(--openbot-text-primary);
+  color: var(--zoya-text-primary);
   text-align: left;
   transition:
-    border-color var(--openbot-duration-normal) ease,
-    background-color var(--openbot-duration-normal) ease,
-    transform var(--openbot-duration-normal) ease;
+    border-color var(--zoya-duration-normal) ease,
+    background-color var(--zoya-duration-normal) ease,
+    transform var(--zoya-duration-normal) ease;
 }
 
 .avatar-image-upload:hover:not(:disabled) {
-  border-color: var(--openbot-success);
-  background: var(--openbot-success-soft);
+  border-color: var(--zoya-success);
+  background: var(--zoya-success-soft);
 }
 
 .avatar-image-upload:active:not(:disabled) {
@@ -2317,7 +2317,7 @@ textarea {
 
 .avatar-image-upload-active {
   border-style: solid;
-  border-color: var(--openbot-border-strong);
+  border-color: var(--zoya-border-strong);
 }
 
 .avatar-image-upload-preview {
@@ -2326,9 +2326,9 @@ textarea {
   height: 42px;
   place-items: center;
   overflow: hidden;
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-hover);
-  color: var(--openbot-text-muted);
+  border-radius: var(--zoya-radius-pill);
+  background: var(--zoya-hover);
+  color: var(--zoya-text-muted);
 }
 
 .avatar-image-upload-preview > svg {
@@ -2352,13 +2352,13 @@ textarea {
 
 .avatar-image-upload strong {
   margin-bottom: 3px;
-  font-size: var(--openbot-text-sm);
+  font-size: var(--zoya-text-sm);
   font-weight: 580;
 }
 
 .avatar-image-upload small {
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-2xs);
   line-height: 14px;
 }
 
@@ -2383,11 +2383,11 @@ textarea {
   display: grid;
   place-items: center;
   border: 1px solid transparent;
-  border-radius: var(--openbot-radius-md);
+  border-radius: var(--zoya-radius-md);
   background: transparent;
-  color: var(--openbot-text-secondary);
+  color: var(--zoya-text-secondary);
   transition-property: scale, background-color, box-shadow;
-  transition-duration: var(--openbot-duration-normal);
+  transition-duration: var(--zoya-duration-normal);
   transition-timing-function: ease-out;
 }
 
@@ -2398,14 +2398,14 @@ textarea {
 
 .avatar-face-choice:hover,
 .avatar-color-choice:hover {
-  background: var(--openbot-hover);
+  background: var(--zoya-hover);
 }
 
 .avatar-choice-selected {
-  background: var(--openbot-border);
+  background: var(--zoya-border);
   box-shadow:
-    inset 0 0 0 1px var(--openbot-text-muted),
-    0 1px 3px var(--openbot-shadow-popover-ambient);
+    inset 0 0 0 1px var(--zoya-text-muted),
+    0 1px 3px var(--zoya-shadow-popover-ambient);
 }
 
 .avatar-face-choice .bot-avatar {
@@ -2432,18 +2432,18 @@ textarea {
   display: block;
   width: 18px;
   height: 18px;
-  border-radius: var(--openbot-radius-pill);
-  box-shadow: inset 0 0 0 1px var(--openbot-border-strong);
+  border-radius: var(--zoya-radius-pill);
+  box-shadow: inset 0 0 0 1px var(--zoya-border-strong);
 }
 
 .avatar-color-swatch-auto {
   display: grid;
   place-items: center;
-  border: 1px dashed var(--openbot-text-muted);
+  border: 1px dashed var(--zoya-text-muted);
   background: transparent;
   box-shadow: none;
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-text-secondary);
+  font-size: var(--zoya-text-2xs);
   font-weight: 650;
 }
 
@@ -2458,8 +2458,8 @@ textarea {
   opacity: 1;
   transform: translateX(0);
   transition:
-    opacity var(--openbot-duration-fast) ease,
-    transform var(--openbot-duration-slow) cubic-bezier(0.32, 0.72, 0, 1);
+    opacity var(--zoya-duration-fast) ease,
+    transform var(--zoya-duration-slow) cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .bot-row-heading {
@@ -2482,8 +2482,8 @@ textarea {
 .person-row .bot-row-heading strong {
   min-width: 0;
   overflow: hidden;
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-lg);
+  color: var(--zoya-text-primary);
+  font-size: var(--zoya-text-lg);
   line-height: 20px;
   font-weight: 500;
   text-overflow: ellipsis;
@@ -2494,12 +2494,12 @@ textarea {
   min-width: 0;
   overflow: hidden;
   flex: 0 1 auto;
-  border: 0.5px solid var(--openbot-border);
-  border-radius: var(--openbot-radius-xs);
-  background: var(--openbot-hover);
+  border: 0.5px solid var(--zoya-border);
+  border-radius: var(--zoya-radius-xs);
+  background: var(--zoya-hover);
   padding: 2px 4px;
-  color: var(--openbot-text-readable);
-  font-size: var(--openbot-text-xs);
+  color: var(--zoya-text-readable);
+  font-size: var(--zoya-text-xs);
   font-weight: 400;
   line-height: 16px;
   text-overflow: ellipsis;
@@ -2512,8 +2512,8 @@ textarea {
   max-width: 54px;
   overflow: hidden;
   flex: 0 0 auto;
-  color: var(--openbot-text-readable);
-  font-size: var(--openbot-text-sm);
+  color: var(--zoya-text-readable);
+  font-size: var(--zoya-text-sm);
   line-height: 16px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2523,8 +2523,8 @@ textarea {
   display: block;
   margin-top: 0;
   overflow: hidden;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-md);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-md);
   line-height: 18px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2533,14 +2533,14 @@ textarea {
 /* The reference list extends agent tiles beyond the chat-list inset while the
    shared row anatomy supplies its 54px row and 36px avatar proportions. */
 .sidebar:not(.sidebar-compact) .agent-row {
-  width: calc(100% + var(--openbot-space-2));
-  margin-inline: calc(var(--openbot-space-1) * -1);
+  width: calc(100% + var(--zoya-space-2));
+  margin-inline: calc(var(--zoya-space-1) * -1);
 }
 
 .empty-search {
   margin: 32px 0;
-  color: var(--openbot-text-readable);
-  font-size: var(--openbot-text-md);
+  color: var(--zoya-text-readable);
+  font-size: var(--zoya-text-md);
   text-align: center;
 }
 
@@ -2558,19 +2558,19 @@ textarea {
   gap: 8px;
   margin: 0 8px 7px;
   border: 0;
-  border-radius: var(--openbot-radius-md);
+  border-radius: var(--zoya-radius-md);
   background: transparent;
   padding: 8px 7px;
   color: inherit;
   text-align: left;
   transition:
-    background-color var(--openbot-duration-normal) ease,
-    transform var(--openbot-duration-normal) ease;
+    background-color var(--zoya-duration-normal) ease,
+    transform var(--zoya-duration-normal) ease;
 }
 
 .sidebar-footer:hover,
 .sidebar-footer[aria-expanded="true"] {
-  background: var(--openbot-bg-control-hover);
+  background: var(--zoya-bg-control-hover);
 }
 
 .sidebar-footer:active {
@@ -2662,10 +2662,10 @@ textarea {
   height: 28px;
   flex: 0 0 auto;
   place-items: center;
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-bg-control);
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-lg);
+  border-radius: var(--zoya-radius-pill);
+  background: var(--zoya-bg-control);
+  color: var(--zoya-text-secondary);
+  font-size: var(--zoya-text-lg);
 }
 
 .profile-dot > img {
@@ -2677,20 +2677,20 @@ textarea {
 
 .footer-count {
   margin-left: auto;
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-success-soft);
+  border-radius: var(--zoya-radius-pill);
+  background: var(--zoya-success-soft);
   padding: 2px 7px;
-  color: var(--openbot-success);
+  color: var(--zoya-success);
   font-family: "SFMono-Regular", Consolas, monospace;
-  font-size: var(--openbot-text-2xs);
+  font-size: var(--zoya-text-2xs);
 }
 
 .profile-dot {
-  background: var(--openbot-bg-control);
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-xs);
+  background: var(--zoya-bg-control);
+  color: var(--zoya-text-secondary);
+  font-size: var(--zoya-text-xs);
   transform: translateX(0);
-  transition: transform var(--panel-resize-duration, var(--openbot-duration-overlay)) cubic-bezier(0.32, 0.72, 0, 1);
+  transition: transform var(--panel-resize-duration, var(--zoya-duration-overlay)) cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .profile-copy {
@@ -2699,8 +2699,8 @@ textarea {
   opacity: 1;
   transform: translateX(0);
   transition:
-    opacity var(--openbot-duration-fast) ease,
-    transform var(--openbot-duration-slow) cubic-bezier(0.32, 0.72, 0, 1);
+    opacity var(--zoya-duration-fast) ease,
+    transform var(--zoya-duration-slow) cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .profile-copy strong {
@@ -2708,8 +2708,8 @@ textarea {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-md);
+  color: var(--zoya-text-primary);
+  font-size: var(--zoya-text-md);
   line-height: 18px;
   letter-spacing: -0.08px;
   font-weight: 500;
@@ -2717,19 +2717,19 @@ textarea {
 
 .sidebar-update-pill {
   flex: 0 0 auto;
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-success-soft);
+  border-radius: var(--zoya-radius-pill);
+  background: var(--zoya-success-soft);
   padding: 2px 7px;
-  color: var(--openbot-success);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-success);
+  font-size: var(--zoya-text-2xs);
   line-height: 16px;
   letter-spacing: 0.01em;
   font-weight: 600;
   opacity: 1;
   transform: translateX(0);
   transition:
-    opacity var(--openbot-duration-fast) ease,
-    transform var(--openbot-duration-slow) cubic-bezier(0.32, 0.72, 0, 1);
+    opacity var(--zoya-duration-fast) ease,
+    transform var(--zoya-duration-slow) cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .sidebar-compact .profile-dot {
@@ -2748,14 +2748,14 @@ textarea {
   width: min(218px, calc(100vw - 16px));
   z-index: 80;
   overflow: hidden;
-  border: 1px solid var(--openbot-border-strong);
-  border-radius: var(--openbot-radius-md);
-  background: var(--openbot-bg-surface);
+  border: 1px solid var(--zoya-border-strong);
+  border-radius: var(--zoya-radius-md);
+  background: var(--zoya-bg-surface);
   padding: 5px;
   box-shadow:
-    0 20px 48px var(--openbot-bg-overlay),
-    0 4px 12px var(--openbot-bg-overlay);
-  color: var(--openbot-text-primary);
+    0 20px 48px var(--zoya-bg-overlay),
+    0 4px 12px var(--zoya-bg-overlay);
+  color: var(--zoya-text-primary);
   transform-origin: var(--kb-popover-content-transform-origin);
 }
 
@@ -2774,11 +2774,11 @@ textarea {
   height: 46px;
   place-items: center;
   overflow: hidden;
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-bg-control-hover);
-  box-shadow: inset 0 0 0 1px var(--openbot-border-strong);
-  color: var(--openbot-success);
-  font-size: var(--openbot-text-md);
+  border-radius: var(--zoya-radius-pill);
+  background: var(--zoya-bg-control-hover);
+  box-shadow: inset 0 0 0 1px var(--zoya-border-strong);
+  color: var(--zoya-success);
+  font-size: var(--zoya-text-md);
   font-weight: 620;
 }
 
@@ -2801,16 +2801,16 @@ textarea {
 }
 
 .account-profile-copy > strong {
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-lg);
+  color: var(--zoya-text-primary);
+  font-size: var(--zoya-text-lg);
   letter-spacing: -0.01em;
   font-weight: 560;
 }
 
 .account-profile-copy > span {
   margin-top: 1px;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-xs);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-xs);
 }
 
 .account-profile-actions {
@@ -2824,14 +2824,14 @@ textarea {
   border: 0;
   background: transparent;
   padding: 0;
-  color: var(--openbot-success);
-  font-size: var(--openbot-text-xs);
+  color: var(--zoya-success);
+  font-size: var(--zoya-text-xs);
   line-height: 14px;
   font-weight: 560;
 }
 
 .account-profile-actions button:hover:not(:disabled) {
-  color: var(--openbot-success);
+  color: var(--zoya-success);
 }
 
 .account-profile-actions button:disabled {
@@ -2840,11 +2840,11 @@ textarea {
 }
 
 .account-profile-actions .account-profile-remove {
-  color: var(--openbot-text-muted);
+  color: var(--zoya-text-muted);
 }
 
 .account-profile-actions .account-profile-remove:hover:not(:disabled) {
-  color: var(--openbot-text-secondary);
+  color: var(--zoya-text-secondary);
 }
 
 .account-menu-row {
@@ -2853,23 +2853,23 @@ textarea {
   height: 38px;
   align-items: center;
   border: 0;
-  border-radius: var(--openbot-radius-md);
+  border-radius: var(--zoya-radius-md);
   background: transparent;
   padding: 0 10px;
   grid-template-columns: 19px minmax(0, 1fr) auto;
   gap: 10px;
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-lg);
+  color: var(--zoya-text-secondary);
+  font-size: var(--zoya-text-lg);
   letter-spacing: -0.01em;
   text-align: left;
   transition:
-    background-color var(--openbot-duration-fast) ease,
-    color var(--openbot-duration-fast) ease;
+    background-color var(--zoya-duration-fast) ease,
+    color var(--zoya-duration-fast) ease;
 }
 
 .account-menu-row:hover:not(:disabled) {
-  background: var(--openbot-bg-control-hover);
-  color: var(--openbot-text-primary);
+  background: var(--zoya-bg-control-hover);
+  color: var(--zoya-text-primary);
 }
 
 .account-menu-row:disabled {
@@ -2881,32 +2881,32 @@ textarea {
 }
 
 .account-menu-row:focus-visible {
-  outline: 2px solid var(--openbot-border-focus);
+  outline: 2px solid var(--zoya-border-focus);
   outline-offset: -2px;
 }
 
 .account-update-row {
-  color: var(--openbot-text-primary);
+  color: var(--zoya-text-primary);
 }
 
 .account-menu-danger {
-  color: var(--openbot-danger);
+  color: var(--zoya-danger);
 }
 
 .account-menu-danger:hover:not(:disabled) {
-  background: var(--openbot-danger-soft);
-  color: var(--openbot-danger);
+  background: var(--zoya-danger-soft);
+  color: var(--zoya-danger);
 }
 
 .account-menu-separator {
   height: 1px;
   margin: 5px 8px;
-  background: var(--openbot-border);
+  background: var(--zoya-border);
 }
 
 .account-menu-row small {
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-md);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-md);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -2938,8 +2938,8 @@ textarea {
 
 .account-popover-error {
   margin: 3px 7px 5px;
-  color: var(--openbot-danger);
-  font-size: var(--openbot-text-2xs);
+  color: var(--zoya-danger);
+  font-size: var(--zoya-text-2xs);
   line-height: 14px;
 }
 
@@ -2958,21 +2958,21 @@ textarea {
 
 .server-rail,
 .sidebar {
-  background: var(--openbot-bg-sidebar);
+  background: var(--zoya-bg-sidebar);
 }
 
 .server-rail-monogram,
 .server-rail-local,
 .server-rail-action .server-rail-monogram {
-  border-color: var(--openbot-border);
-  background: var(--openbot-bg-surface);
-  color: var(--openbot-text-secondary);
+  border-color: var(--zoya-border);
+  background: var(--zoya-bg-surface);
+  color: var(--zoya-text-secondary);
 }
 
 .server-rail-button-active .server-rail-local,
 .server-rail-button-active .server-rail-monogram {
-  border-color: var(--openbot-accent);
-  background: var(--openbot-accent-soft);
+  border-color: var(--zoya-accent);
+  background: var(--zoya-accent-soft);
 }
 
 .server-rail-state-online,
@@ -2981,17 +2981,17 @@ textarea {
 .remote-member-presence.online i,
 .remote-desktop-status-connected,
 .person-avatar.online > i {
-  background: var(--openbot-success);
+  background: var(--zoya-success);
 }
 
 .server-rail-state-connecting,
 .remote-desktop-status-connecting {
-  background: var(--openbot-warning);
+  background: var(--zoya-warning);
 }
 
 .server-rail-state-error,
 .remote-desktop-status-error {
-  background: var(--openbot-danger);
+  background: var(--zoya-danger);
 }
 
 .sidebar-icon-button:hover,
@@ -3025,8 +3025,8 @@ textarea {
 .remote-admin-nav-button:hover,
 .remote-primary-button:hover:not(:disabled),
 .remote-secondary-button:hover:not(:disabled) {
-  background: var(--openbot-bg-control-hover);
-  color: var(--openbot-text-primary);
+  background: var(--zoya-bg-control-hover);
+  color: var(--zoya-text-primary);
 }
 
 .sidebar-icon-button:active,
@@ -3043,13 +3043,13 @@ textarea {
 
 .bot-row:hover,
 .bot-row-menu-open {
-  background: var(--openbot-bg-control);
+  background: var(--zoya-bg-control);
 }
 
 .agent-settings-content,
 .remote-admin-content,
 .remote-admin-view {
-  color: var(--openbot-text-primary);
+  color: var(--zoya-text-primary);
 }
 
 .agent-settings-model,
@@ -3069,9 +3069,9 @@ textarea {
 .reaction-picker,
 .message-more-menu,
 .exchange-agent-menu {
-  border-color: var(--openbot-border);
-  background: var(--openbot-bg-surface);
-  color: var(--openbot-text-primary);
+  border-color: var(--zoya-border);
+  background: var(--zoya-bg-surface);
+  color: var(--zoya-text-primary);
 }
 
 .choice-key,
@@ -3081,29 +3081,29 @@ textarea {
 .remote-status-card,
 .remote-session-phase,
 .remote-desktop-empty-mark {
-  background: var(--openbot-bg-control-hover);
-  color: var(--openbot-text-secondary);
+  background: var(--zoya-bg-control-hover);
+  color: var(--zoya-text-secondary);
 }
 
 .remote-dialog-backdrop,
 .bot-delete-backdrop,
 .media-backdrop {
-  background: var(--openbot-bg-overlay);
+  background: var(--zoya-bg-overlay);
 }
 
 .remote-dialog,
 .bot-delete-dialog {
-  border-color: var(--openbot-border-strong);
-  background: var(--openbot-bg-surface);
+  border-color: var(--zoya-border-strong);
+  background: var(--zoya-bg-surface);
 }
 
 .bot-context-menu .bot-context-danger,
 .bot-context-danger-icon {
-  color: var(--openbot-danger);
+  color: var(--zoya-danger);
 }
 
 .bot-context-menu .bot-context-danger:hover,
 .bot-context-menu .bot-context-danger:focus-visible {
-  background: var(--openbot-bg-control-hover);
-  color: var(--openbot-danger);
+  background: var(--zoya-bg-control-hover);
+  color: var(--zoya-danger);
 }

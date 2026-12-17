@@ -1,12 +1,12 @@
-import type { AttachmentSummary, QueueDelivery } from "@openbot/contracts/ipc";
 import { fireEvent, render } from "@solidjs/testing-library";
+import type { AttachmentSummary, QueueDelivery } from "@zoya/contracts/ipc";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import "../../src/renderer/src/styles.css";
 import "../../.storybook/preview.css";
 import { QueuePanel } from "../../src/renderer/src/components/conversation/QueuePanel";
 
-const previewUrl = new URL("../../src/renderer/src/assets/openbot-logo-production.png", import.meta.url).href;
+const previewUrl = new URL("../../src/renderer/src/assets/zoya-logo-production.png", import.meta.url).href;
 const previewAttachment: AttachmentSummary = {
   id: "queue-visual-preview",
   name: "queue-preview.png",
@@ -52,7 +52,7 @@ test("the queue panel matches the dense seven-row reference", async () => {
         height: "337px",
         display: "flex",
         "align-items": "flex-end",
-        background: "var(--openbot-bg-canvas)",
+        background: "var(--zoya-bg-canvas)",
       }}
     >
       <div class="composer-wrap" style={{ width: "100%" }}>

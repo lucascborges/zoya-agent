@@ -1,5 +1,5 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import { isValidHostname as isSharedValidHostname } from "@openbot/contracts/validation";
+import { INPUT_LIMITS } from "@zoya/contracts/input-limits";
+import { isValidHostname as isSharedValidHostname } from "@zoya/contracts/validation";
 
 export interface SmtpEmailConfig {
   host: string;
@@ -60,7 +60,7 @@ export async function sendPrivateEmailCode(
     config,
     {
       email: message.email,
-      subject: "Your OpenBot sign-in code",
+      subject: "Your Zoya sign-in code",
       body: createCodeBody(message),
     },
     connector,
@@ -82,16 +82,16 @@ export function sendPrivateTeamInvite(
     throw new Error("smtp_invalid_server_name");
   }
   const inviteUrl = new URL(message.inviteUrl);
-  if (inviteUrl.protocol !== "openbot:" || inviteUrl.hostname !== "join") {
+  if (inviteUrl.protocol !== "zoya:" || inviteUrl.hostname !== "join") {
     throw new Error("smtp_invalid_invite_url");
   }
   return sendPrivateEmail(
     config,
     {
       email: message.email,
-      subject: `Join ${message.serverName.trim()} on OpenBot`,
+      subject: `Join ${message.serverName.trim()} on Zoya`,
       body: [
-        `${message.inviterEmail} invited you to join ${message.serverName.trim()} on OpenBot.`,
+        `${message.inviterEmail} invited you to join ${message.serverName.trim()} on Zoya.`,
         "",
         `Access: ${message.role}`,
         "",
@@ -169,7 +169,7 @@ async function runSmtpSession(
   const writer = socket.writable.getWriter();
 
   await reader.expect([220], "greeting");
-  await writeCommand(writer, "EHLO openbot.run");
+  await writeCommand(writer, "EHLO zoya.com.ai");
   await reader.expect([250], "ehlo");
   await writeCommand(writer, "AUTH LOGIN");
   await reader.expect([334], "auth_username");
@@ -228,7 +228,7 @@ class SmtpResponseReader {
 function createCodeBody(message: SmtpEmailMessage): string {
   const expiresInMinutes = Math.max(1, Math.ceil((message.expiresAt - Date.now()) / 60_000));
   return [
-    "Use this code to sign in to OpenBot:",
+    "Use this code to sign in to Zoya:",
     "",
     message.code,
     "",
@@ -239,11 +239,11 @@ function createCodeBody(message: SmtpEmailMessage): string {
 
 function createMimeMessage(from: string, message: PreparedEmailMessage): string {
   return [
-    `From: OpenBot <${from}>`,
+    `From: Zoya <${from}>`,
     `To: <${message.email}>`,
     `Subject: ${message.subject}`,
     `Date: ${new Date().toUTCString()}`,
-    `Message-ID: <${crypto.randomUUID()}@openbot.run>`,
+    `Message-ID: <${crypto.randomUUID()}@zoya.com.ai>`,
     "MIME-Version: 1.0",
     'Content-Type: text/plain; charset="UTF-8"',
     "Content-Transfer-Encoding: 8bit",

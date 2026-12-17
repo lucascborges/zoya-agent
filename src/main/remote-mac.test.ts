@@ -2,7 +2,7 @@
 
 import { EventEmitter } from "node:events";
 import { createServer } from "node:net";
-import { isString } from "@openbot/contracts/runtime-values";
+import { isString } from "@zoya/contracts/runtime-values";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   buildCloudflaredAccessArgs,
@@ -27,17 +27,17 @@ describe("Remote Mac helpers", () => {
     ["pty-vacuum.trycloudflare.com/path", false],
     ["PTY.trycloudflare.com", false],
     ["-bad.trycloudflare.com", false],
-    ["vnc-studio-mac-k7m4q2pz-host.openbot.run", true],
-    ["vnc-studio-mac-k7m4q2pz-host.teams.openbot.run", false],
-    ["studio-mac-k7m4q2pz-host.openbot.run", false],
-    ["vnc-h-not-a-server.openbot.run", false],
+    ["vnc-studio-mac-k7m4q2pz-host.zoya.com.ai", true],
+    ["vnc-studio-mac-k7m4q2pz-host.teams.zoya.com.ai", false],
+    ["studio-mac-k7m4q2pz-host.zoya.com.ai", false],
+    ["vnc-h-not-a-server.zoya.com.ai", false],
     ["example.com", false],
   ])("validates %s as %s", (hostname, expected) => {
     expect(isValidTunnelHostname(hostname)).toBe(expected);
   });
 
   it("builds a shell-free argument array", () => {
-    const hostname = "vnc-studio-mac-k7m4q2pz-host.openbot.run";
+    const hostname = "vnc-studio-mac-k7m4q2pz-host.zoya.com.ai";
     expect(buildCloudflaredAccessArgs(hostname, 5907)).toEqual([
       "access",
       "tcp",
@@ -128,7 +128,7 @@ describe("Remote Mac helpers", () => {
       timeoutMs: 2_000,
     });
     const input = {
-      hostname: "vnc-studio-mac-k7m4q2pz-host.openbot.run",
+      hostname: "vnc-studio-mac-k7m4q2pz-host.zoya.com.ai",
       serverId: "host-1",
     };
 
@@ -155,14 +155,14 @@ describe("Remote Mac helpers", () => {
       close: relayClose,
     }));
     const resolveRemoteDesktop = vi.fn(async () => ({
-      url: "wss://studio-mac-k7m4q2pz-host.openbot.run/v1/remote-desktop",
-      protocols: ["openbot-desktop", "openbot-token.team-secret"],
+      url: "wss://studio-mac-k7m4q2pz-host.zoya.com.ai/v1/remote-desktop",
+      protocols: ["zoya-desktop", "zoya-token.team-secret"],
       password: "deskpass",
     }));
     const manager = new RemoteMacManager({ resolveRemoteDesktop, startRelay });
 
     const session = await manager.connect({
-      hostname: "studio-mac-k7m4q2pz-host.openbot.run",
+      hostname: "studio-mac-k7m4q2pz-host.zoya.com.ai",
       serverId: "host-1",
     });
 
@@ -172,8 +172,8 @@ describe("Remote Mac helpers", () => {
       websocketUrl: "ws://127.0.0.1:62001/vnc/local-token",
     });
     expect(startRelay).toHaveBeenCalledWith({
-      url: "wss://studio-mac-k7m4q2pz-host.openbot.run/v1/remote-desktop",
-      protocols: ["openbot-desktop", "openbot-token.team-secret"],
+      url: "wss://studio-mac-k7m4q2pz-host.zoya.com.ai/v1/remote-desktop",
+      protocols: ["zoya-desktop", "zoya-token.team-secret"],
     });
     expect(manager.getCredentials(session.id)).toEqual({
       username: "",

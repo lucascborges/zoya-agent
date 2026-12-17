@@ -13,8 +13,8 @@ body,
 }
 
 body {
-  background: var(--openbot-bg-canvas);
-  color: var(--openbot-white);
+  background: var(--zoya-bg-canvas);
+  color: var(--zoya-white);
   -webkit-font-smoothing: antialiased;
 }
 

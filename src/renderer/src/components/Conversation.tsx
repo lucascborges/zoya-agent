@@ -2,8 +2,8 @@ import {
   attachmentReferenceIds,
   expandAttachmentReferences,
   removeAttachmentReferences,
-} from "@openbot/contracts/attachment-references";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+} from "@zoya/contracts/attachment-references";
+import { INPUT_LIMITS } from "@zoya/contracts/input-limits";
 import type {
   AgentEvent,
   AgentModelId,
@@ -24,8 +24,8 @@ import type {
   ServerSummary,
   TeamPresenceSnapshot,
   UpdateBotInput,
-} from "@openbot/contracts/ipc";
-import { isClaudeModel } from "@openbot/contracts/ipc";
+} from "@zoya/contracts/ipc";
+import { isClaudeModel } from "@zoya/contracts/ipc";
 import { createEffect, createMemo, createSignal, For, onCleanup, onSettled, Show, untrack } from "solid-js";
 import { normalizeAvatarFile } from "../avatar-image";
 import { AVATAR_HUE_OPTIONS, avatarCandidateSeeds, avatarHueSwatch } from "../blobatar";
@@ -159,11 +159,11 @@ const EMPTY_DRAFT: ComposerDraft = {
   replyToMessageId: null,
 };
 const ONBOARDING_CHOICES = ["Work & projects", "Research & writing", "Sales & outreach", "Something else"];
-const SETTINGS_PANEL_STORAGE_KEY = "openbot:settings-panel-width";
+const SETTINGS_PANEL_STORAGE_KEY = "zoya:settings-panel-width";
 const SETTINGS_PANEL_DEFAULT = 296;
 const SETTINGS_PANEL_MIN = 180;
 const SETTINGS_PANEL_MAX = 1600;
-const BROWSER_PANEL_STORAGE_KEY = "openbot:browser-panel-width";
+const BROWSER_PANEL_STORAGE_KEY = "zoya:browser-panel-width";
 const BROWSER_PANEL_DEFAULT = 380;
 const BROWSER_PANEL_MIN = 220;
 const BROWSER_PANEL_MAX = 1600;
@@ -629,7 +629,7 @@ export function Conversation(props: ConversationProps) {
   };
 
   onSettled(() => {
-    const unsubscribeImport = window.openbot.agent.onAttachmentImport((event) => {
+    const unsubscribeImport = window.zoya.agent.onAttachmentImport((event) => {
       if (event.type === "started") {
         const botId = props.bot?.id;
         if (botId) importTargetBots.set(event.requestId, botId);
@@ -647,7 +647,7 @@ export function Conversation(props: ConversationProps) {
           addAttachments(event.attachments, botId);
         } else {
           for (const attachment of event.attachments) {
-            void window.openbot.agent.discardDraftAttachment(attachment.id);
+            void window.zoya.agent.discardDraftAttachment(attachment.id);
           }
         }
       }
@@ -1031,7 +1031,7 @@ export function Conversation(props: ConversationProps) {
       if (browserBoundsFrame !== undefined) cancelAnimationFrame(browserBoundsFrame);
       browserBoundsFrame = undefined;
       if (!visible) {
-        void window.openbot.browser.setVisible({ visible: false });
+        void window.zoya.browser.setVisible({ visible: false });
         return;
       }
       browserVisibilityFrame = requestAnimationFrame(() => {
@@ -1049,7 +1049,7 @@ export function Conversation(props: ConversationProps) {
             return;
           }
           const bounds = browserSurface.getBoundingClientRect();
-          void window.openbot.browser.setVisible({
+          void window.zoya.browser.setVisible({
             visible: true,
             bounds: {
               x: bounds.x,
@@ -1083,7 +1083,7 @@ export function Conversation(props: ConversationProps) {
     if (browserWindowResizeHandler) window.removeEventListener("resize", browserWindowResizeHandler);
     if (typingIdleTimer) clearTimeout(typingIdleTimer);
     if (typingBotId) props.onTypingChange(typingBotId, false);
-    void window.openbot.browser.setVisible({ visible: false });
+    void window.zoya.browser.setVisible({ visible: false });
   });
 
   function updateTeamTyping(text: string): void {
@@ -1113,7 +1113,7 @@ export function Conversation(props: ConversationProps) {
     const available = Math.max(0, 10 - draft.attachments.length);
     const accepted = selected.slice(0, available);
     for (const attachment of selected.slice(available)) {
-      void window.openbot.agent.discardDraftAttachment(attachment.id);
+      void window.zoya.agent.discardDraftAttachment(attachment.id);
     }
     setDrafts((current) => ({
       ...current,
@@ -1132,7 +1132,7 @@ export function Conversation(props: ConversationProps) {
     setAttachmentBusy(true);
     setComposerError(null);
     try {
-      addAttachments(await window.openbot.agent.chooseAttachments());
+      addAttachments(await window.zoya.agent.chooseAttachments());
     } catch (error) {
       setComposerError(error instanceof Error ? error.message : String(error));
     } finally {
@@ -1167,7 +1167,7 @@ export function Conversation(props: ConversationProps) {
     const backupAttachmentIds = new Set(backup?.attachments.map((attachment) => attachment.id));
     for (const attachment of currentDraft().attachments) {
       if (!backupAttachmentIds.has(attachment.id)) {
-        void window.openbot.agent.discardDraftAttachment(attachment.id);
+        void window.zoya.agent.discardDraftAttachment(attachment.id);
       }
     }
     if (botId) {
@@ -1296,7 +1296,7 @@ export function Conversation(props: ConversationProps) {
     setOpenReactionMessageId(null);
     setExpandedEmojiMessageId(null);
     try {
-      await window.openbot.agent.setMessageReaction({
+      await window.zoya.agent.setMessageReaction({
         botId,
         messageId: message.id,
         emoji,
@@ -1337,7 +1337,7 @@ export function Conversation(props: ConversationProps) {
       attachments: currentDraft().attachments.filter((attachment) => attachment.id !== id),
       text: removeAttachmentReferences(currentDraft().text, id),
     });
-    void window.openbot.agent.discardDraftAttachment(id);
+    void window.zoya.agent.discardDraftAttachment(id);
   }
 
   async function openBrowserAddress(address = browserAddress()) {
@@ -1345,7 +1345,7 @@ export function Conversation(props: ConversationProps) {
     if (!value) return;
     const url = /^https?:\/\//i.test(value) ? value : `https://${value}`;
     try {
-      const tab = await window.openbot.browser.open({
+      const tab = await window.zoya.browser.open({
         url,
         ownerThreadId: props.bot?.threadId ?? null,
         ownerBotId: props.bot?.id ?? null,
@@ -1359,7 +1359,7 @@ export function Conversation(props: ConversationProps) {
 
   async function openMessageLink(url: string) {
     try {
-      await window.openbot.openUrl(url);
+      await window.zoya.openUrl(url);
     } catch {
       setComposerError("Could not open the link.");
     }
@@ -1372,7 +1372,7 @@ export function Conversation(props: ConversationProps) {
 
   function hideBrowserPanel() {
     setActiveRightPanel("none");
-    void window.openbot.browser.setVisible({ visible: false });
+    void window.zoya.browser.setVisible({ visible: false });
   }
 
   async function closeBrowserTab(tabId: string) {
@@ -1418,7 +1418,7 @@ export function Conversation(props: ConversationProps) {
   }
 
   function attachmentAction(attachment: AttachmentSummary, action: "open" | "reveal" | "download") {
-    void window.openbot.agent
+    void window.zoya.agent
       .openAttachment({ attachmentId: attachment.id, action })
       .catch((error) => setComposerError(error instanceof Error ? error.message : String(error)));
   }
@@ -1663,7 +1663,7 @@ export function Conversation(props: ConversationProps) {
                     : "Agent CLI setup required"}
                 </strong>
                 <p>
-                  {props.agentStatus.message ?? "Install and sign in to Codex CLI or Claude CLI, then restart OpenBot."}
+                  {props.agentStatus.message ?? "Install and sign in to Codex CLI or Claude CLI, then restart Zoya."}
                 </p>
               </div>
               <Show when={props.agentStatus.phase !== "starting" && props.agentStatus.phase !== "restarting"}>

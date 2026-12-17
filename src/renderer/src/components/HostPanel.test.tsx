@@ -1,5 +1,5 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import { fireEvent, render, screen, waitFor } from "@solidjs/testing-library";
+import { INPUT_LIMITS } from "@zoya/contracts/input-limits";
 import { describe, expect, it, vi } from "vitest";
 import { HostPanel } from "./HostPanel";
 
@@ -64,7 +64,7 @@ describe("HostPanel", () => {
           apiOnline: false,
           vncOnline: false,
           remoteDesktopCredentialConfigured: false,
-          message: "This OpenBot is private.",
+          message: "This Zoya is private.",
         }}
         members={[]}
         invites={[]}
@@ -96,7 +96,7 @@ describe("HostPanel", () => {
       email: "alice@example.com",
       expiresAt: new Date(Date.now() + 60_000).toISOString(),
       usedAt: null,
-      inviteUrl: "openbot://join?invite=token",
+      inviteUrl: "zoya://join?invite=token",
     });
     render(() => (
       <HostPanel
@@ -113,7 +113,7 @@ describe("HostPanel", () => {
           apiOnline: true,
           vncOnline: false,
           remoteDesktopCredentialConfigured: false,
-          message: "This OpenBot is public. Only invited people can sign in.",
+          message: "This Zoya is public. Only invited people can sign in.",
         }}
         members={[]}
         invites={[]}
@@ -164,12 +164,12 @@ describe("HostPanel", () => {
           enabledOnLaunch: true,
           serverId: "server-1",
           serverName: "Studio Mac",
-          apiUrl: "https://studio-mac-k7m4q2pz-host.openbot.run",
+          apiUrl: "https://studio-mac-k7m4q2pz-host.zoya.com.ai",
           vncHostname: null,
           apiOnline: true,
           vncOnline: false,
           remoteDesktopCredentialConfigured: false,
-          message: "This OpenBot is public. Only invited people can sign in.",
+          message: "This Zoya is public. Only invited people can sign in.",
         }}
         members={[
           {
@@ -246,7 +246,7 @@ describe("HostPanel", () => {
       email: null,
       expiresAt: new Date(Date.now() + 60_000).toISOString(),
       usedAt: null,
-      inviteUrl: "openbot://join?invite=private-token",
+      inviteUrl: "zoya://join?invite=private-token",
     });
     render(() => (
       <HostPanel
@@ -258,12 +258,12 @@ describe("HostPanel", () => {
           enabledOnLaunch: true,
           serverId: "server-1",
           serverName: "Studio Mac",
-          apiUrl: "https://studio-mac-k7m4q2pz-host.openbot.run",
+          apiUrl: "https://studio-mac-k7m4q2pz-host.zoya.com.ai",
           vncHostname: null,
           apiOnline: true,
           vncOnline: false,
           remoteDesktopCredentialConfigured: false,
-          message: "This OpenBot is public. Only invited people can sign in.",
+          message: "This Zoya is public. Only invited people can sign in.",
         }}
         members={[]}
         invites={[]}
@@ -290,7 +290,7 @@ describe("HostPanel", () => {
     await fireEvent.click(screen.getByRole("button", { name: "Create invitation link" }));
 
     await waitFor(() => expect(onCreateInvite).toHaveBeenCalledWith({ role: "admin" }));
-    expect(writeText).toHaveBeenCalledWith("openbot://join?invite=private-token");
+    expect(writeText).toHaveBeenCalledWith("zoya://join?invite=private-token");
     expect(await screen.findByText("Link copied")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Copy again" })).toBeInTheDocument();
   });

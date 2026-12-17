@@ -1,5 +1,5 @@
-import type { AttachmentSummary, QueueDelivery } from "@openbot/contracts/ipc";
 import { fireEvent, render, screen, waitFor } from "@solidjs/testing-library";
+import type { AttachmentSummary, QueueDelivery } from "@zoya/contracts/ipc";
 import { describe, expect, it, vi } from "vitest";
 import { QueuePanel } from "./QueuePanel";
 

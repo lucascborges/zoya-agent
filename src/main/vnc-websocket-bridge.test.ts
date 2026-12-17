@@ -4,7 +4,7 @@ import { createServer as createHttpServer } from "node:http";
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
 import { dirname, join } from "node:path";
-import { isString } from "@openbot/contracts/runtime-values";
+import { isString } from "@zoya/contracts/runtime-values";
 import { afterEach, describe, expect, it } from "vitest";
 import type * as Ws from "ws";
 import { startVncWebSocketBridge, startVncWebSocketRelay, type VncWebSocketBridge } from "./vnc-websocket-bridge";
@@ -37,7 +37,7 @@ describe("VNC WebSocket bridge", () => {
     bridges.push(bridge);
     expect(bridge.url).toMatch(/^ws:\/\/127\.0\.0\.1:\d+\/vnc\/[A-Za-z0-9_-]+$/);
 
-    const websocket = new WebSocket(bridge.url, { origin: "openbot-app://app" });
+    const websocket = new WebSocket(bridge.url, { origin: "zoya-app://app" });
     const handshake = await nextMessage(websocket);
     expect(handshake.toString("ascii")).toBe("RFB 003.889\n");
     websocket.send(Buffer.from("hello"));
@@ -54,7 +54,7 @@ describe("VNC WebSocket bridge", () => {
     const bridge = await startVncWebSocketBridge(address.port);
     bridges.push(bridge);
 
-    await expectRejected(`${bridge.url}-wrong`, "openbot-app://app");
+    await expectRejected(`${bridge.url}-wrong`, "zoya-app://app");
     await expectRejected(bridge.url, "https://example.com");
   });
 
@@ -62,10 +62,10 @@ describe("VNC WebSocket bridge", () => {
     const remoteServer = createHttpServer();
     const remoteWebSockets = new WebSocketServer({
       server: remoteServer,
-      handleProtocols: (protocols) => (protocols.has("openbot-desktop") ? "openbot-desktop" : false),
+      handleProtocols: (protocols) => (protocols.has("zoya-desktop") ? "zoya-desktop" : false),
     });
     remoteWebSockets.on("connection", (socket, request) => {
-      expect(request.headers["sec-websocket-protocol"]).toContain("openbot-token.team-token");
+      expect(request.headers["sec-websocket-protocol"]).toContain("zoya-token.team-token");
       socket.send(Buffer.from("RFB 003.889\n"));
       socket.on("message", (data) => {
         const bytes = Buffer.isBuffer(data) ? data : Array.isArray(data) ? Buffer.concat(data) : Buffer.from(data);
@@ -79,10 +79,10 @@ describe("VNC WebSocket bridge", () => {
     try {
       const bridge = await startVncWebSocketRelay({
         url: `ws://127.0.0.1:${address.port}/v1/remote-desktop`,
-        protocols: ["openbot-desktop", "openbot-token.team-token"],
+        protocols: ["zoya-desktop", "zoya-token.team-token"],
       });
       bridges.push(bridge);
-      const local = new WebSocket(bridge.url, { origin: "openbot-app://app" });
+      const local = new WebSocket(bridge.url, { origin: "zoya-app://app" });
       await expect(nextMessage(local)).resolves.toEqual(Buffer.from("RFB 003.889\n"));
       local.send(Buffer.from("hello"));
       await expect(nextMessage(local)).resolves.toEqual(Buffer.from("echo:hello"));

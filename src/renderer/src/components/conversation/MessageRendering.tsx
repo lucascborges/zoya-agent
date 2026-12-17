@@ -1,6 +1,6 @@
-import { attachmentReferenceIds } from "@openbot/contracts/attachment-references";
-import type { AttachmentSummary, MessageReaction } from "@openbot/contracts/ipc";
-import { MESSAGE_REACTIONS, MORE_MESSAGE_REACTIONS } from "@openbot/contracts/ipc";
+import { attachmentReferenceIds } from "@zoya/contracts/attachment-references";
+import type { AttachmentSummary, MessageReaction } from "@zoya/contracts/ipc";
+import { MESSAGE_REACTIONS, MORE_MESSAGE_REACTIONS } from "@zoya/contracts/ipc";
 import { createMemo, For, Show } from "solid-js";
 import { avatarHeadColor } from "../../blobatar";
 import type { BotMessage, BotProfile } from "../../data";

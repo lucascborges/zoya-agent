@@ -18,7 +18,7 @@ import type {
   TeamPresenceSnapshot,
   TeamSessionSummary,
   UpdateStatus,
-} from "@openbot/contracts/ipc";
+} from "@zoya/contracts/ipc";
 import type { BotMessage, BotProfile } from "../src/data";
 
 export const STORY_NOW = "2026-08-19T10:00:00.000Z";
@@ -33,7 +33,7 @@ export const STORY_BOT_SUMMARIES: BotSummary[] = [
     model: "gpt-5.6-luna",
     reasoningEffort: "medium",
     threadId: "thread-chief",
-    workspacePath: "/mock/OpenBot/Bots/chief",
+    workspacePath: "/mock/Zoya/Bots/chief",
     preview: "I pulled together the latest project notes and next steps.",
     updatedAt: STORY_NOW,
     avatarSeed: "chief",
@@ -49,7 +49,7 @@ export const STORY_BOT_SUMMARIES: BotSummary[] = [
     model: "claude-sonnet-5",
     reasoningEffort: "high",
     threadId: "thread-research",
-    workspacePath: "/mock/OpenBot/Bots/research",
+    workspacePath: "/mock/Zoya/Bots/research",
     preview: "Three useful sources are ready for your review.",
     updatedAt: "2026-08-18T16:32:00.000Z",
     avatarSeed: "research",
@@ -65,7 +65,7 @@ export const STORY_BOT_SUMMARIES: BotSummary[] = [
     model: "gpt-5.6-terra",
     reasoningEffort: "medium",
     threadId: "thread-sales",
-    workspacePath: "/mock/OpenBot/Bots/sales",
+    workspacePath: "/mock/Zoya/Bots/sales",
     preview: "The follow-up draft is ready to send.",
     updatedAt: "2026-08-17T09:20:00.000Z",
     avatarSeed: "sales-outbound",
@@ -197,7 +197,7 @@ export const STORY_CONVERSATION_MESSAGES: ConversationMessage[] = [
     id: "message-agent-1",
     author: "assistant",
     source: "assistant",
-    text: "Absolutely. I’ll structure the plan around the launch milestones and ask @Research to verify the supporting sources.\n\nThe first draft is ready here: https://openbot.run/docs",
+    text: "Absolutely. I’ll structure the plan around the launch milestones and ask @Research to verify the supporting sources.\n\nThe first draft is ready here: https://zoya.com.ai/docs",
     createdAt: "2026-08-19T09:43:00.000Z",
     status: "completed",
     attachments: STORY_ATTACHMENTS,
@@ -364,7 +364,7 @@ export const STORY_SERVERS: ServerSummary[] = [
   },
   {
     id: "team",
-    name: "OpenBot team",
+    name: "Zoya team",
     kind: "remote",
     state: "online",
     apiUrl: "https://team.example.com",
@@ -377,8 +377,8 @@ export const STORY_SERVERS: ServerSummary[] = [
 export const STORY_BROWSER_TABS: BrowserTab[] = [
   {
     id: "browser-tab-docs",
-    title: "OpenBot documentation",
-    url: "https://openbot.run/docs",
+    title: "Zoya documentation",
+    url: "https://zoya.com.ai/docs",
     loading: false,
     ownerThreadId: "thread-chief",
     ownerBotId: "chief",
@@ -405,7 +405,7 @@ export const STORY_HOST_STATUS: HostStatus = {
   configured: true,
   enabledOnLaunch: true,
   serverId: "team",
-  serverName: "OpenBot team",
+  serverName: "Zoya team",
   apiUrl: "https://team.example.com",
   vncHostname: "desktop.example.com",
   apiOnline: true,
@@ -466,7 +466,7 @@ export const STORY_UPDATE_STATUS: UpdateStatus = {
 };
 
 export const STORY_APP_INFO = {
-  name: "OpenBot",
+  name: "Zoya",
   version: "0.1.11",
   platform: "darwin" as const,
   variant: "production" as const,

@@ -1,5 +1,5 @@
-import type { CentralAuthState } from "@openbot/contracts/ipc";
 import { fireEvent, render, screen, waitFor } from "@solidjs/testing-library";
+import type { CentralAuthState } from "@zoya/contracts/ipc";
 import { createSignal } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { AccountLogin } from "./AccountLogin";
@@ -37,9 +37,9 @@ describe("AccountLogin", () => {
   it("renders a page-level sign-in form with an interactive brand logo", () => {
     renderLogin();
 
-    expect(screen.getByRole("heading", { name: "Sign in to OpenBot" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Sign in to Zoya" })).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Animate OpenBot logo" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Animate Zoya logo" })).toBeInTheDocument();
   });
 
   it("validates and normalizes an email before requesting a code", async () => {
@@ -263,7 +263,7 @@ describe("AccountLogin", () => {
     renderLogin(
       {
         status: "error",
-        issue: { code: "auth_api_unavailable", message: "OpenBot could not reach the account service." },
+        issue: { code: "auth_api_unavailable", message: "Zoya could not reach the account service." },
       },
       { onRetry },
     );

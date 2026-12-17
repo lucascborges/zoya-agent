@@ -1,6 +1,6 @@
-# OpenBot UI foundation
+# Zoya UI foundation
 
-OpenBot jest dark-first i korzysta z kompaktowej skali kontrolek: 24 px dla elementów pomocniczych, 28 px dla toolbarów, 32 px jako standard oraz 36 px dla ważnych akcji. Paleta i wszystkie globalne tokeny pozostają w `src/renderer/src/styles.css`. Reset i role bazowe są w `styles/base.css`, prymitywy w `styles/primitives.css`, a reguły ekranów w arkuszach feature'ów. Żaden z tych plików nie definiuje własnej palety.
+Zoya jest dark-first i korzysta z kompaktowej skali kontrolek: 24 px dla elementów pomocniczych, 28 px dla toolbarów, 32 px jako standard oraz 36 px dla ważnych akcji. Paleta i wszystkie globalne tokeny pozostają w `src/renderer/src/styles.css`. Reset i role bazowe są w `styles/base.css`, prymitywy w `styles/primitives.css`, a reguły ekranów w arkuszach feature'ów. Żaden z tych plików nie definiuje własnej palety.
 
 ## Publiczne API
 
@@ -17,7 +17,7 @@ Feature’y importują wyłącznie z `components/ui`. Bezpośrednie importy z Ko
 
 ## Zasady implementacji
 
-Kolory muszą pochodzić z semantycznych zmiennych `--openbot-*`. Rozmiary tekstu, promienie i czasy animacji korzystają z tokenów. Hover stosujemy tylko w `@media (hover: hover) and (pointer: fine)`, pressable controls używają `scale(0.97)`, a animacje mieszczą się poniżej 300 ms i respektują `prefers-reduced-motion`.
+Kolory muszą pochodzić z semantycznych zmiennych `--zoya-*`. Rozmiary tekstu, promienie i czasy animacji korzystają z tokenów. Hover stosujemy tylko w `@media (hover: hover) and (pointer: fine)`, pressable controls używają `scale(0.97)`, a animacje mieszczą się poniżej 300 ms i respektują `prefers-reduced-motion`.
 
 `bun run check:ui` blokuje natywne buttony i switche, ręczne dialogi/menu/taby/listboxy, bezpośrednie importy Kobalte/Lucide poza warstwą UI oraz literały kolorów i nietokenizowane rozmiary tekstu, promienie i czasy przejść. Kontrola obejmuje arkusze CSS oraz deklaracje inline w TSX. Sprawdza również, czy złożone namespace’y nie wracają do bezpośrednich aliasów Kobalte. Wszystkie budżety migracyjne wynoszą zero.
 
@@ -35,4 +35,4 @@ Izolowane komponenty sprawdzamy w Storybooku w sekcji `Foundations`. Pełne prze
 
 ## Granice zależności
 
-`@kobalte/core@2.0.0-alpha.0` jest przypięte dokładnie i dostępne wyłącznie przez `components/ui`. Kuratowane adaptery z `components/ui/complex.tsx` zachowują publiczne nazwy niezależnie od struktury upstreamu i kompensują utratę focusu po zamknięciu dialogów, menu oraz popoverów w wersji alpha. Lokalna poprawka kompatybilności z Solid 2 RC jest utrzymywana przez Bun w `patches/`; po przejściu Kobalte na stabilne API należy najpierw usunąć patch i potwierdzić zachowanie wrapperów bez zmiany importów feature'ów. Ikony Lucide również przechodzą przez wspólny eksport `components/ui/icons`; logo, avatary i grafiki produktowe pozostają własnymi assetami OpenBota.
+`@kobalte/core@2.0.0-alpha.0` jest przypięte dokładnie i dostępne wyłącznie przez `components/ui`. Kuratowane adaptery z `components/ui/complex.tsx` zachowują publiczne nazwy niezależnie od struktury upstreamu i kompensują utratę focusu po zamknięciu dialogów, menu oraz popoverów w wersji alpha. Lokalna poprawka kompatybilności z Solid 2 RC jest utrzymywana przez Bun w `patches/`; po przejściu Kobalte na stabilne API należy najpierw usunąć patch i potwierdzić zachowanie wrapperów bez zmiany importów feature'ów. Ikony Lucide również przechodzą przez wspólny eksport `components/ui/icons`; logo, avatary i grafiki produktowe pozostają własnymi assetami Zoyaa.

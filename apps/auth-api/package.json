@@ -1,5 +1,5 @@
 {
-  "name": "@openbot/auth-api",
+  "name": "@zoya/auth-api",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -16,13 +16,13 @@
     "env:validate:dev": "dotenvx validate -f .env.dev -fk ../../.env.keys",
     "env:validate:prod": "dotenvx validate -f .env.production -fk ../../.env.keys",
     "cf:typegen": "wrangler types",
-    "db:migrate:local": "wrangler d1 migrations apply openbot-auth --local",
-    "db:migrate:remote": "wrangler d1 migrations apply openbot-auth --remote",
+    "db:migrate:local": "wrangler d1 migrations apply zoya-auth --local",
+    "db:migrate:remote": "wrangler d1 migrations apply zoya-auth --remote",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run --config vitest.config.ts"
   },
   "dependencies": {
-    "@openbot/contracts": "workspace:*",
+    "@zoya/contracts": "workspace:*",
     "@solidjs/signals": "2.0.0-rc.0",
     "@solidjs/web": "2.0.0-rc.0",
     "@tanstack/solid-router": "2.0.0-rc.0",

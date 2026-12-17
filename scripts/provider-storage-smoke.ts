@@ -2,12 +2,11 @@ import { randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { BotSummary, ConversationMessage } from "@openbot/contracts/ipc";
+import type { BotSummary, ConversationMessage } from "@zoya/contracts/ipc";
 import type { AgentClient, AgentProvider } from "../src/backend/agent-client";
 import { CodexAppServerClient } from "../src/backend/app-server-client";
 import { ClaudeAgentClient } from "../src/backend/claude-client";
 import { resolveClaudeCli, resolveCodexCli } from "../src/backend/cli";
-import { OpenBotDatabase } from "../src/backend/openbot-database";
 import {
   decodeRecordResponse,
   decodeThreadResponse,
@@ -15,12 +14,13 @@ import {
   getRecord,
   getString,
 } from "../src/backend/protocol";
+import { ZoyaDatabase } from "../src/backend/zoya-database";
 
-const EXPECTED = "OPENBOT_SQLITE_SMOKE_OK";
-const root = await mkdtemp(join(tmpdir(), "openbot-provider-storage-smoke-"));
+const EXPECTED = "ZOYA_SQLITE_SMOKE_OK";
+const root = await mkdtemp(join(tmpdir(), "zoya-provider-storage-smoke-"));
 
 try {
-  const database = new OpenBotDatabase(join(root, "user-data"));
+  const database = new ZoyaDatabase(join(root, "user-data"));
   await database.initialize();
   const codex = await resolveCodexCli();
   const claude = await resolveClaudeCli();
@@ -33,13 +33,13 @@ try {
 }
 
 async function runProvider(
-  database: OpenBotDatabase,
+  database: ZoyaDatabase,
   provider: AgentProvider,
   client: AgentClient,
   model: BotSummary["model"],
 ): Promise<void> {
   const botId = `smoke-${provider}`;
-  const threadId = `openbot-thread-${botId}`;
+  const threadId = `zoya-thread-${botId}`;
   const workspace = join(root, "workspace", provider);
   await mkdir(workspace, { recursive: true, mode: 0o700 });
   const bot: BotSummary = {
@@ -107,7 +107,7 @@ async function runProvider(
     await client.request(
       "initialize",
       {
-        clientInfo: { name: "openbot-storage-smoke", version: "1.0.0" },
+        clientInfo: { name: "zoya-storage-smoke", version: "1.0.0" },
         capabilities: { experimentalApi: true },
       },
       decodeRecordResponse,

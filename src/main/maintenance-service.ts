@@ -4,7 +4,7 @@ import { copyFile, mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promise
 import { arch, release as osRelease, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
-import type { BotSummary, ExportResult } from "@openbot/contracts/ipc";
+import type { BotSummary, ExportResult } from "@zoya/contracts/ipc";
 import { app, type BrowserWindow, dialog } from "electron";
 import type { AgentService } from "../backend/agent-service";
 import type { BrowserHost } from "../backend/browser-host";
@@ -21,18 +21,18 @@ interface MaintenanceContext {
   parentWindow: BrowserWindow | null;
 }
 
-export async function exportOpenBotData(
+export async function exportZoyaData(
   context: Pick<MaintenanceContext, "service" | "mailbox" | "parentWindow">,
 ): Promise<ExportResult> {
   const destination = await chooseExportDestination(
     context.parentWindow,
-    `OpenBot-backup-${new Date().toISOString().slice(0, 10)}.zip`,
+    `Zoya-backup-${new Date().toISOString().slice(0, 10)}.zip`,
     [{ name: "ZIP archive", extensions: ["zip"] }],
   );
   if (!destination) return { saved: false };
 
-  const temporaryRoot = await mkdtemp(join(tmpdir(), "openbot-export-"));
-  const exportRoot = join(temporaryRoot, "OpenBot Backup");
+  const temporaryRoot = await mkdtemp(join(tmpdir(), "zoya-export-"));
+  const exportRoot = join(temporaryRoot, "Zoya Backup");
   const archiveCandidate = `${destination}.${randomUUID()}.tmp.zip`;
   try {
     await mkdir(exportRoot, { recursive: true, mode: 0o700 });
@@ -45,7 +45,7 @@ export async function exportOpenBotData(
     const manifest = {
       schemaVersion: 2,
       exportedAt: new Date().toISOString(),
-      application: { name: "OpenBot", version: app.getVersion() },
+      application: { name: "Zoya", version: app.getVersion() },
       scope: {
         includes: ["agent profiles", "conversation snapshots", "queues", "attachments"],
         excludes: ["Codex credentials", "browser cookies", "agent workspace files"],
@@ -54,7 +54,7 @@ export async function exportOpenBotData(
       conversations,
       queues,
     };
-    await writeFile(join(exportRoot, "openbot-data.json"), `${JSON.stringify(manifest, null, 2)}\n`, {
+    await writeFile(join(exportRoot, "zoya-data.json"), `${JSON.stringify(manifest, null, 2)}\n`, {
       encoding: "utf8",
       mode: 0o600,
     });
@@ -89,7 +89,7 @@ export async function exportDiagnostics(
 ): Promise<ExportResult> {
   const destination = await chooseExportDestination(
     context.parentWindow,
-    `OpenBot-diagnostics-${new Date().toISOString().slice(0, 10)}.json`,
+    `Zoya-diagnostics-${new Date().toISOString().slice(0, 10)}.json`,
     [{ name: "JSON document", extensions: ["json"] }],
   );
   if (!destination) return { saved: false };

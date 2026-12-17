@@ -29,7 +29,7 @@ import {
   STORY_SESSIONS,
   STORY_TEAM_MEMBERS,
 } from "../../src/renderer/stories/fixtures";
-import { createMockOpenBot } from "../../src/renderer/stories/mock-openbot";
+import { createMockZoya } from "../../src/renderer/stories/mock-zoya";
 
 afterEach(() => cleanup());
 
@@ -37,7 +37,7 @@ test("foundation gallery is visually stable", async () => {
   render(() => (
     <main class="foundation-story" data-testid="foundation-gallery">
       <Heading as="h1" size="display">
-        OpenBot UI foundation
+        Zoya UI foundation
       </Heading>
 
       <section class="foundation-story-stack">
@@ -100,9 +100,9 @@ test("foundation gallery is visually stable", async () => {
 });
 
 test("representative application screens are visually stable", async () => {
-  const previousApi = window.openbot;
-  const mock = createMockOpenBot();
-  window.openbot = mock.api;
+  const previousApi = window.zoya;
+  const mock = createMockZoya();
+  window.zoya = mock.api;
 
   try {
     render(() => (
@@ -121,7 +121,7 @@ test("representative application screens are visually stable", async () => {
   } finally {
     cleanup();
     mock.dispose();
-    window.openbot = previousApi;
+    window.zoya = previousApi;
   }
 });
 
@@ -145,7 +145,7 @@ test("advanced panels and pickers are visually stable", async () => {
         role: input.role,
         expiresAt: "2026-09-19T10:00:00.000Z",
         usedAt: null,
-        inviteUrl: "openbot://invite/visual",
+        inviteUrl: "zoya://invite/visual",
         email: input.email ?? null,
       })}
       onUpdateMember={async () => undefined}

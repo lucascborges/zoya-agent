@@ -1,6 +1,6 @@
-import { isAvatarMimeType, isValidAvatarImage } from "@openbot/contracts/avatar-images";
-import type { AvatarImageInput } from "@openbot/contracts/ipc";
-import { isString } from "@openbot/contracts/runtime-values";
+import { isAvatarMimeType, isValidAvatarImage } from "@zoya/contracts/avatar-images";
+import type { AvatarImageInput } from "@zoya/contracts/ipc";
+import { isString } from "@zoya/contracts/runtime-values";
 import { isObject } from "./validation";
 
 export function parseAvatarImage(value: unknown): AvatarImageInput | null {

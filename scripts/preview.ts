@@ -11,7 +11,7 @@ const executable = join(
 );
 const child = spawn(executable, ["preview", ...process.argv.slice(2)], {
   cwd: projectRoot,
-  env: { ...process.env, OPENBOT_APP_VARIANT: "preview" },
+  env: { ...process.env, ZOYA_APP_VARIANT: "preview" },
   stdio: "inherit",
   shell: false,
 });

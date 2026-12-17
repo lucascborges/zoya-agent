@@ -27,7 +27,6 @@ import type {
   MacPermissionId,
   MacPermissionsState,
   OpenAttachmentInput,
-  OpenBotDesktopApi,
   QueueDelivery,
   QueueSnapshot,
   RemoteMacConnectInput,
@@ -50,7 +49,8 @@ import type {
   UpdateQueuedMessageInput,
   UpdateStatus,
   UpdateTeamMemberInput,
-} from "@openbot/contracts/ipc";
+  ZoyaDesktopApi,
+} from "@zoya/contracts/ipc";
 import {
   STORY_AGENT_STATUS,
   STORY_APP_INFO,
@@ -74,7 +74,7 @@ import {
 
 type Listener<T> = (value: T) => void;
 
-export interface MockOpenBotOptions {
+export interface MockZoyaOptions {
   appInfo?: AppInfo;
   authState?: CentralAuthState;
   setupState?: AppSetupState;
@@ -96,8 +96,8 @@ export interface MockOpenBotOptions {
   updateStatus?: UpdateStatus;
 }
 
-export interface MockOpenBotControls {
-  api: OpenBotDesktopApi;
+export interface MockZoyaControls {
+  api: ZoyaDesktopApi;
   emitAgentEvent: (event: AgentEvent) => void;
   emitAuthState: (state: CentralAuthState) => void;
   emitPresence: (snapshot: TeamPresenceSnapshot) => void;
@@ -113,7 +113,7 @@ function clone<T>(value: T): T {
   return structuredClone(value);
 }
 
-export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBotControls {
+export function createMockZoya(options: MockZoyaOptions = {}): MockZoyaControls {
   const appInfo = clone(options.appInfo ?? STORY_APP_INFO);
   const defaultAuthState: CentralAuthState = {
     status: "signed_in",
@@ -240,7 +240,7 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
       model: input.model ?? "gpt-5.6-luna",
       reasoningEffort: input.reasoningEffort ?? "medium",
       threadId: input.threadId ?? `thread-${id}`,
-      workspacePath: input.workspacePath ?? `/mock/OpenBot/Bots/${id}`,
+      workspacePath: input.workspacePath ?? `/mock/Zoya/Bots/${id}`,
       preview: input.preview ?? "No messages yet",
       updatedAt: input.updatedAt ?? null,
       avatarSeed: input.avatarSeed ?? id,
@@ -249,7 +249,7 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
     };
   }
 
-  const api: OpenBotDesktopApi = {
+  const api: ZoyaDesktopApi = {
     getAppInfo: async () => clone(appInfo),
     getSetupState: async () => clone(setupState),
     saveSetup: async ({ preferredProvider }) => {
@@ -704,10 +704,10 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
         role: input.role,
         expiresAt: "2026-09-19T10:00:00.000Z",
         usedAt: null,
-        inviteUrl: "openbot://invite/mock-invite",
+        inviteUrl: "zoya://invite/mock-invite",
         email: input.email ?? null,
       }),
-      createAddressUpdate: async () => "openbot://server-update/mock",
+      createAddressUpdate: async () => "zoya://server-update/mock",
       onEvent: (listener) => {
         hostListeners.add(listener);
         return () => hostListeners.delete(listener);

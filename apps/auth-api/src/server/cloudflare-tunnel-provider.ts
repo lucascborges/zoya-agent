@@ -1,4 +1,4 @@
-import { type DynamicRecord, isBoolean, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+import { type DynamicRecord, isBoolean, isDynamicRecord, isString } from "@zoya/contracts/runtime-values";
 import type { TeamTunnelProvider } from "./team-tunnel-service";
 
 interface CloudflareEnvelope {
@@ -111,7 +111,7 @@ export class CloudflareTunnelProvider implements TeamTunnelProvider {
           content: expectedContent,
           proxied: true,
           ttl: 1,
-          comment: "Managed by OpenBot team hosting",
+          comment: "Managed by Zoya team hosting",
         },
       },
       decodeRecordResult,

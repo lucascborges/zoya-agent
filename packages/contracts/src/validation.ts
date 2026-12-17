@@ -5,7 +5,7 @@ const EMAIL_LOCAL_PART_PATTERN = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+$/u;
 export const ONE_TIME_CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 export const ONE_TIME_CODE_LENGTH = 8;
 const UUID_V4_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
-const TEAM_HOST_PATTERN = /^(vnc-)?([a-z0-9](?:[a-z0-9-]*[a-z0-9])?)-([a-z2-7]{8})-host\.openbot\.run$/u;
+const TEAM_HOST_PATTERN = /^(vnc-)?([a-z0-9](?:[a-z0-9-]*[a-z0-9])?)-([a-z2-7]{8})-host\.zoya\.run$/u;
 const TEAM_HOST_SLUG_MIN_LENGTH = 6;
 const TEAM_HOST_SLUG_MAX_LENGTH = 44;
 
@@ -45,12 +45,12 @@ export function isUuidV4(value: string): boolean {
   return UUID_V4_PATTERN.test(value);
 }
 
-export function isOpenBotTeamApiHostname(value: string): boolean {
+export function isZoyaTeamApiHostname(value: string): boolean {
   const match = TEAM_HOST_PATTERN.exec(value);
   return Boolean(match && !match[1] && isValidTeamHostSlug(match[2]));
 }
 
-export function isOpenBotTeamVncHostname(value: string): boolean {
+export function isZoyaTeamVncHostname(value: string): boolean {
   const match = TEAM_HOST_PATTERN.exec(value);
   return Boolean(match && match[1] === "vnc-" && isValidTeamHostSlug(match[2]));
 }

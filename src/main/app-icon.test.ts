@@ -24,17 +24,17 @@ describe("app icon variant", () => {
       resolveAppIconPath({
         variant: "dev",
         isPackaged: false,
-        resourcesPath: "/Applications/OpenBot.app/Contents/Resources",
-        sourceRoot: "/workspace/openbot",
+        resourcesPath: "/Applications/Zoya.app/Contents/Resources",
+        sourceRoot: "/workspace/zoya",
       }),
-    ).toBe("/workspace/openbot/build/icon-dev.png");
+    ).toBe("/workspace/zoya/build/icon-dev.png");
     expect(
       resolveAppIconPath({
         variant: "production",
         isPackaged: true,
-        resourcesPath: "/Applications/OpenBot.app/Contents/Resources",
-        sourceRoot: "/workspace/openbot",
+        resourcesPath: "/Applications/Zoya.app/Contents/Resources",
+        sourceRoot: "/workspace/zoya",
       }),
-    ).toBe("/Applications/OpenBot.app/Contents/Resources/icons/icon-production.png");
+    ).toBe("/Applications/Zoya.app/Contents/Resources/icons/icon-production.png");
   });
 });

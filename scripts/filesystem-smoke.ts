@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { isString } from "@openbot/contracts/runtime-values";
+import { isString } from "@zoya/contracts/runtime-values";
 import { CodexAppServerClient } from "../src/backend/app-server-client";
 import { resolveCodexCli } from "../src/backend/cli";
 import {
@@ -12,7 +12,7 @@ import {
   type RequestId,
 } from "../src/backend/protocol";
 
-const temporaryRoot = await mkdtemp(join(tmpdir(), "openbot-filesystem-smoke-"));
+const temporaryRoot = await mkdtemp(join(tmpdir(), "zoya-filesystem-smoke-"));
 const textPath = join(temporaryRoot, "smoke-note.txt");
 const imagePath = join(temporaryRoot, "smoke-image.png");
 const useImagegen = process.argv.includes("--imagegen");
@@ -27,8 +27,8 @@ try {
     "initialize",
     {
       clientInfo: {
-        name: "openbot_filesystem_smoke",
-        title: "OpenBot Filesystem Smoke",
+        name: "zoya_filesystem_smoke",
+        title: "Zoya Filesystem Smoke",
         version: "0.1.0",
       },
       capabilities: { experimentalApi: true },
@@ -45,7 +45,7 @@ try {
       approvalPolicy: "never",
       sandbox: "danger-full-access",
       ephemeral: true,
-      serviceName: "openbot_filesystem_smoke",
+      serviceName: "zoya_filesystem_smoke",
       developerInstructions: [
         "This is an isolated local filesystem smoke test.",
         `Only create files inside ${temporaryRoot}.`,
@@ -79,7 +79,7 @@ try {
                 "Verify the PNG exists, then finish with a short confirmation.",
               ].join("\n")
             : [
-                `Create ${textPath} containing exactly OPENBOT_FILE_OK followed by one newline.`,
+                `Create ${textPath} containing exactly ZOYA_FILE_OK followed by one newline.`,
                 `Create a valid 256 by 256 PNG at ${imagePath}.`,
                 "The PNG must have a transparent background and a solid red circle in the center.",
                 "Use only local command-line tools or code already available on this Mac.",
@@ -94,7 +94,7 @@ try {
 
   if (!useImagegen) {
     const text = await readFile(textPath, "utf8");
-    if (text !== "OPENBOT_FILE_OK\n") throw new Error("The generated text file has invalid contents.");
+    if (text !== "ZOYA_FILE_OK\n") throw new Error("The generated text file has invalid contents.");
   }
 
   const image = await readFile(imagePath);

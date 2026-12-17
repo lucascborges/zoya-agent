@@ -1,16 +1,16 @@
-# OpenBot
+# Zoya Agent
 
-[![CI](https://github.com/NorbertBodziony/openbot/actions/workflows/ci.yml/badge.svg)](https://github.com/NorbertBodziony/openbot/actions/workflows/ci.yml)
+[![CI](https://github.com/lucascborges/zoya-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/lucascborges/zoya-agent/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-OpenBot is a local-first desktop workspace for persistent AI teammates. It supports the local
+Zoya Agent is a local-first desktop workspace for persistent AI teammates. It supports the local
 [Codex App Server](https://learn.chatgpt.com/docs/app-server) and
 [Claude Code](https://code.claude.com/docs/en/overview). It gives every agent its own workspace and
 conversation, and provides local queues, file transfers, an embedded browser, and agent-to-agent
 messaging in one desktop app.
 
 > [!WARNING]
-> OpenBot is a development preview. Agents currently run with `danger-full-access` and
+> Zoya is a development preview. Agents currently run with `danger-full-access` and
 > `approvalPolicy: never`. They can read and modify files, run commands, use the network, and control
 > the embedded browser without per-action confirmations after the explicit first-launch consent.
 > Run only agents and tasks you trust, keep backups, and review [Security](#security) before use.
@@ -25,24 +25,24 @@ messaging in one desktop app.
 - Optional Computer Use integration for macOS through a locally installed Codex plugin.
 - Per-agent model, reasoning, profile, notification, browser, and panel state.
 - Local data and privacy-safe diagnostics exports from the account menu.
-- Optional OpenBot accounts through one-time email codes. The account API runs on Cloudflare Workers and D1.
+- Optional Zoya accounts through one-time email codes. The account API runs on Cloudflare Workers and D1.
 
-OpenBot is local-first, not offline-only. Codex connects to OpenAI, Claude connects to Anthropic,
+Zoya is local-first, not offline-only. Codex connects to OpenAI, Claude connects to Anthropic,
 visited pages use the network, and installed plugins may connect to their own services.
 
 ## Install
 
-OpenBot supports macOS 12 or newer on Apple Silicon and Windows 10 or newer on x64 systems.
+Zoya supports macOS 12 or newer on Apple Silicon and Windows 10 or newer on x64 systems.
 
 ### macOS
 
-1. Download the latest `OpenBot-*.dmg` from [GitHub Releases](https://github.com/NorbertBodziony/openbot/releases).
-2. Drag OpenBot to Applications and open it.
+1. Download the latest `Zoya-*.dmg` from [GitHub Releases](https://github.com/lucascborges/zoya-agent/releases).
+2. Drag Zoya to Applications and open it.
 
 ### Windows
 
-1. Download the latest `OpenBot-*-x64.exe` from [GitHub Releases](https://github.com/NorbertBodziony/openbot/releases).
-2. Run the installer and open OpenBot.
+1. Download the latest `Zoya-*-x64.exe` from [GitHub Releases](https://github.com/lucascborges/zoya-agent/releases).
+2. Run the installer and open Zoya.
 
 > [!IMPORTANT]
 > The Windows preview is not code-signed. Windows can show an `Unknown publisher` or SmartScreen
@@ -66,16 +66,16 @@ curl -fsSL https://claude.ai/install.sh | bash
 
 On Windows, install the native CLI and make sure `codex` or `claude` is available in PowerShell.
 Claude Code also requires Git for Windows. Then run `codex login` or `claude auth login` and restart
-OpenBot. Each available provider appears in the agent model list.
+Zoya. Each available provider appears in the agent model list.
 
 Bun and Node.js are not required when using an installed release. Screen Recording and Accessibility
 permissions are needed only for the optional Computer Use plugin.
 
-OpenBot uses the existing local CLI login. It does not copy tokens from `~/.codex` or `~/.claude`.
+Zoya uses the existing local CLI login. It does not copy tokens from `~/.codex` or `~/.claude`.
 See the official Codex and Claude authentication documentation for account setup.
 
 For setup problems, data reset, and uninstall instructions, see
-[Troubleshooting](docs/TROUBLESHOOTING.md). OpenBot's data and network behavior is documented in
+[Troubleshooting](docs/TROUBLESHOOTING.md). Zoya's data and network behavior is documented in
 [Privacy](PRIVACY.md).
 
 ## Development
@@ -84,8 +84,8 @@ Development requires [Bun](https://bun.sh/) 1.3.11, Node.js 22.12 or newer, and 
 supported agent CLI.
 
 ```bash
-git clone https://github.com/NorbertBodziony/openbot.git
-cd openbot
+git clone https://github.com/lucascborges/zoya-agent.git
+cd zoya
 bun install --frozen-lockfile
 bun run codex:doctor
 bun run dev
@@ -97,7 +97,7 @@ without starting a model turn.
 To reset only the local development state, quit the dev app and test client, then run
 `bun run dev:reset`.
 The command deletes the app and test-client development profiles plus the legacy host profile,
-including `openbot.db` and its WAL files. It does not change the production profile, agent
+including `zoya.db` and its WAL files. It does not change the production profile, agent
 workspaces, `~/.codex`, or `~/.claude`.
 
 ## Commands
@@ -130,15 +130,15 @@ workspaces, `~/.codex`, or `~/.claude`.
 | `bun run test:imagegen` | **Online/manual:** run a real full-access image-generation turn. |
 | `bun run test:storage-live` | **Online/manual:** verify isolated Codex and Claude turns in a temporary SQLite database. |
 
-Publishing never creates a second OpenBot instance. The publishing controls start an authenticated
+Publishing never creates a second Zoya instance. The publishing controls start an authenticated
 local Team API and expose it through a Cloudflare Tunnel; agents, conversations, files, and browser
 state continue to come from the same local app. Only invited people can sign in through the public
 address. A public instance is republished automatically on its next launch until the owner makes it
 private.
 
 For manual team testing, `bun run dev:test-client` starts a complete two-client harness. The second
-client uses the isolated `OpenBot Dev Test Client` profile and renderer port 5174. `dev:reset` also
-removes that profile and the legacy `OpenBot Dev Host` profile. Press `Ctrl+C` in the runner terminal
+client uses the isolated `Zoya Dev Test Client` profile and renderer port 5174. `dev:reset` also
+removes that profile and the legacy `Zoya Dev Host` profile. Press `Ctrl+C` in the runner terminal
 to stop only the processes started by that runner.
 
 The normal `check` command is offline and uses a fake App Server. Manual smoke scripts may use the
@@ -163,7 +163,7 @@ Cloudflare Workers
 
 - `src/main` owns the Electron lifecycle, window security, local protocol, and IPC registration.
 - `src/backend` owns provider adapters, persistence, message scheduling, transfers, and the browser host.
-- `src/preload` exposes only the typed `window.openbot` API.
+- `src/preload` exposes only the typed `window.zoya` API.
 - `src/renderer` contains the SolidJS interface.
 - `apps/auth-api` contains the TanStack Start account API, one-time email codes, rate limits, and D1 migrations.
 - `packages/contracts` contains process-boundary contracts, shared limits, and pure validation.
@@ -173,25 +173,25 @@ rules for new modules.
 
 ## Local data and network boundaries
 
-- `~/OpenBot/Bots/<bot-id>` — one working directory per agent.
-- `~/OpenBot/Shared` — files intentionally shared between agents.
-- `~/OpenBot/Downloads` — embedded-browser downloads.
-- Electron `userData/openbot.db` — the canonical OpenBot event log and projections for agents,
+- `~/Zoya/Bots/<bot-id>` — one working directory per agent.
+- `~/Zoya/Shared` — files intentionally shared between agents.
+- `~/Zoya/Downloads` — embedded-browser downloads.
+- Electron `userData/zoya.db` — the canonical Zoya event log and projections for agents,
   conversations, provider session bindings, queues, reactions, and attachment indexes.
 - Electron `userData/legacy-backup-v1` — unchanged copies of imported `bots.json` and
   `mailbox.json` files, when these files existed before the SQLite migration.
 - `~/.codex` — login and thread history managed exclusively by Codex CLI.
 - `~/.claude` — login and session history managed exclusively by Claude CLI.
 
-OpenBot keeps one stable local conversation when an agent changes between Codex and Claude. Native
+Zoya keeps one stable local conversation when an agent changes between Codex and Claude. Native
 provider session identifiers stay private and are used only to resume provider runtime state.
 
 The Electron renderer is never exposed as a public website. It communicates with local CLI processes
-over stdio. When the owner publishes OpenBot, its authenticated Team API binds to localhost and a
+over stdio. When the owner publishes Zoya, its authenticated Team API binds to localhost and a
 Cloudflare Tunnel exposes only that API. The optional account flow connects to the configured HTTPS
-account API. The client stores only an encrypted OpenBot session token. One-time codes expire after
+account API. The client stores only an encrypted Zoya session token. One-time codes expire after
 10 minutes and are stored only as hashes. The embedded browser uses a separate sandboxed Electron
-session and cannot access `window.openbot` or managed local attachments.
+session and cannot access `window.zoya` or managed local attachments.
 
 ## Security
 
@@ -224,6 +224,10 @@ Copyright 2026 Norbert Bodziony.
 Licensed under the [Apache License 2.0](LICENSE). You may use, modify, and distribute the code under
 that license, provided its license and attribution notices are preserved. See [NOTICE](NOTICE).
 
-OpenBot is an independent open-source project and is not affiliated with, endorsed by, or
+Zoya is an independent open-source project and is not affiliated with, endorsed by, or
 sponsored by OpenAI. OpenAI, ChatGPT, and Codex are used only to describe compatibility with their
 respective products and services.
+
+## Acknowledgments / Attribution
+
+Zoya Agent is derived from OpenBot, originally developed by Norbert Bodziony and released under the Apache License 2.0. This distribution preserves the original license and attribution notices. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

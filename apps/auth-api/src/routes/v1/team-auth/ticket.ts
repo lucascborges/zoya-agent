@@ -1,5 +1,5 @@
-import { isString } from "@openbot/contracts/runtime-values";
 import { createFileRoute } from "@tanstack/solid-router";
+import { isString } from "@zoya/contracts/runtime-values";
 import { readJsonObject } from "../../../server/json-body";
 import {
   apiError,

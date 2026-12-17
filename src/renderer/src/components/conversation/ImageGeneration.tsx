@@ -1,4 +1,4 @@
-import type { AttachmentSummary, ImageGenerationAspectRatio } from "@openbot/contracts/ipc";
+import type { AttachmentSummary, ImageGenerationAspectRatio } from "@zoya/contracts/ipc";
 import { createEffect, createSignal, Show } from "solid-js";
 import { Button } from "../ui";
 import { DownloadIcon } from "./ConversationIcons";

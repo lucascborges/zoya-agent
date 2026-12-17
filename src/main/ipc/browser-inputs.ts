@@ -1,6 +1,6 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { BrowserBounds, BrowserOpenInput, BrowserVisibilityInput } from "@openbot/contracts/ipc";
-import { isBoolean, isNumber } from "@openbot/contracts/runtime-values";
+import { INPUT_LIMITS } from "@zoya/contracts/input-limits";
+import type { BrowserBounds, BrowserOpenInput, BrowserVisibilityInput } from "@zoya/contracts/ipc";
+import { isBoolean, isNumber } from "@zoya/contracts/runtime-values";
 import { isObject, requireString } from "./validation";
 
 export function parseBrowserOpen(value: unknown): BrowserOpenInput {

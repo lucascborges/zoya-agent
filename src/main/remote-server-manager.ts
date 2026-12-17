@@ -1,7 +1,7 @@
 import { randomBytes, verify } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { readFile, rename, writeFile } from "node:fs/promises";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@zoya/contracts/input-limits";
 import type {
   AccountUsage,
   AgentEvent,
@@ -32,7 +32,7 @@ import type {
   SetTeamTypingInput,
   TeamPresenceSnapshot,
   TeamRole,
-} from "@openbot/contracts/ipc";
+} from "@zoya/contracts/ipc";
 import {
   isAgentEvent,
   isAgentModel,
@@ -40,7 +40,7 @@ import {
   isAvatarSeed,
   isReasoningEffort,
   isTeamRealtimeEvent,
-} from "@openbot/contracts/ipc";
+} from "@zoya/contracts/ipc";
 import {
   type DynamicRecord,
   isBoolean,
@@ -48,8 +48,8 @@ import {
   isNumber,
   isOneOf,
   isString,
-} from "@openbot/contracts/runtime-values";
-import { isOpenBotTeamApiHostname, isOpenBotTeamVncHostname } from "@openbot/contracts/validation";
+} from "@zoya/contracts/runtime-values";
+import { isZoyaTeamApiHostname, isZoyaTeamVncHostname } from "@zoya/contracts/validation";
 import { addressUpdatePayload, fingerprint } from "./team-store";
 
 interface StoredRemoteServer {
@@ -373,7 +373,7 @@ export class RemoteServerManager extends EventEmitter<RemoteServerEvents> {
     url.protocol = "wss:";
     return {
       url: url.toString(),
-      protocols: ["openbot-desktop", `openbot-token.${token}`],
+      protocols: ["zoya-desktop", `zoya-token.${token}`],
       password: access.password,
     };
   }
@@ -506,7 +506,7 @@ export class RemoteServerManager extends EventEmitter<RemoteServerEvents> {
     try {
       const eventsUrl = new URL("/v1/events", server.apiUrl);
       eventsUrl.protocol = "wss:";
-      const socket = new WebSocket(eventsUrl, ["openbot-events", `openbot-token.${this.#token(server)}`]);
+      const socket = new WebSocket(eventsUrl, ["zoya-events", `zoya-token.${this.#token(server)}`]);
       controller.signal.addEventListener("abort", () => socket.close(1000, "Client stopped"), {
         once: true,
       });
@@ -622,7 +622,7 @@ export function isValidRemoteApiUrl(value: string): boolean {
       url.search === "" &&
       url.hash === "" &&
       (/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.trycloudflare\.com$/.test(url.hostname) ||
-        isOpenBotTeamApiHostname(url.hostname))
+        isZoyaTeamApiHostname(url.hostname))
     );
   } catch {
     return false;
@@ -639,21 +639,21 @@ export function parseJoinUrl(value: string): {
   try {
     url = new URL(value);
   } catch {
-    throw new Error("Enter a valid OpenBot invitation link.");
+    throw new Error("Enter a valid Zoya invitation link.");
   }
   const apiUrl = url.searchParams.get("api") ?? "";
   const serverId = url.searchParams.get("server") ?? "";
   const expectedFingerprint = url.searchParams.get("fingerprint") ?? "";
   const token = url.searchParams.get("invite") ?? "";
   if (
-    url.protocol !== "openbot:" ||
+    url.protocol !== "zoya:" ||
     url.hostname !== "join" ||
     !isValidRemoteApiUrl(apiUrl) ||
     !/^[0-9a-f-]{36}$/i.test(serverId) ||
     !/^[A-Za-z0-9_-]{32,64}$/.test(expectedFingerprint) ||
     !/^[A-Za-z0-9_-]{32,64}$/.test(token)
   ) {
-    throw new Error("The OpenBot invitation link is invalid.");
+    throw new Error("The Zoya invitation link is invalid.");
   }
   return { apiUrl, serverId, fingerprint: expectedFingerprint, token };
 }
@@ -669,7 +669,7 @@ export function parseAddressUpdateUrl(value: string): {
   try {
     url = new URL(value);
   } catch {
-    throw new Error("Enter a valid OpenBot address update link.");
+    throw new Error("Enter a valid Zoya address update link.");
   }
   const apiUrl = url.searchParams.get("api") ?? "";
   const serverId = url.searchParams.get("server") ?? "";
@@ -677,7 +677,7 @@ export function parseAddressUpdateUrl(value: string): {
   const publicKey = url.searchParams.get("key") ?? "";
   const signature = url.searchParams.get("signature") ?? "";
   if (
-    url.protocol !== "openbot:" ||
+    url.protocol !== "zoya:" ||
     url.hostname !== "update" ||
     !isValidRemoteApiUrl(apiUrl) ||
     !/^[0-9a-f-]{36}$/i.test(serverId) ||
@@ -685,13 +685,13 @@ export function parseAddressUpdateUrl(value: string): {
     !/^[A-Za-z0-9_-]{64,2048}$/.test(publicKey) ||
     !/^[A-Za-z0-9_-]{64,128}$/.test(signature)
   ) {
-    throw new Error("The OpenBot address update link is invalid.");
+    throw new Error("The Zoya address update link is invalid.");
   }
   return { apiUrl, serverId, vncHostname, publicKey, signature };
 }
 
 function isValidRemoteVncHostname(value: string): boolean {
-  return /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.trycloudflare\.com$/.test(value) || isOpenBotTeamVncHostname(value);
+  return /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.trycloudflare\.com$/.test(value) || isZoyaTeamVncHostname(value);
 }
 
 export function verifyAddressUpdate(
@@ -1134,7 +1134,7 @@ function addRemotePreviewUrls<T>(value: T, serverId: string): T {
   if ("previewUrl" in record && isString(record.id)) {
     Reflect.set(record, "previewUrl", remoteAttachmentPreviewUrl(serverId, record.id));
   }
-  if (isString(record.avatarUrl) && record.avatarUrl.startsWith("openbot-avatar:") && isString(record.id)) {
+  if (isString(record.avatarUrl) && record.avatarUrl.startsWith("zoya-avatar:") && isString(record.id)) {
     Reflect.set(record, "avatarUrl", remoteAgentAvatarUrl(serverId, record.id, record.avatarUrl));
   }
   for (const item of Object.values(record)) addRemotePreviewUrls(item, serverId);
@@ -1142,12 +1142,12 @@ function addRemotePreviewUrls<T>(value: T, serverId: string): T {
 }
 
 export function remoteAttachmentPreviewUrl(serverId: string, attachmentId: string): string {
-  return `openbot-remote-attachment://${encodeURIComponent(serverId)}/${encodeURIComponent(attachmentId)}`;
+  return `zoya-remote-attachment://${encodeURIComponent(serverId)}/${encodeURIComponent(attachmentId)}`;
 }
 
 export function remoteAgentAvatarUrl(serverId: string, botId: string, sourceUrl: string): string {
   const source = new URL(sourceUrl);
-  const target = new URL(`openbot-remote-avatar://${encodeURIComponent(serverId)}/${encodeURIComponent(botId)}`);
+  const target = new URL(`zoya-remote-avatar://${encodeURIComponent(serverId)}/${encodeURIComponent(botId)}`);
   target.search = source.search;
   return target.toString();
 }

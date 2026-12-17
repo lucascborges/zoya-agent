@@ -5,9 +5,9 @@ import { EventEmitter } from "node:events";
 import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { serializeAttachmentReference } from "@openbot/contracts/attachment-references";
-import type { AgentEvent, BrowserControlState, BrowserTab } from "@openbot/contracts/ipc";
-import { type DynamicRecord, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+import { serializeAttachmentReference } from "@zoya/contracts/attachment-references";
+import type { AgentEvent, BrowserControlState, BrowserTab } from "@zoya/contracts/ipc";
+import { type DynamicRecord, isDynamicRecord, isString } from "@zoya/contracts/runtime-values";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { AgentClient, AgentProvider } from "./agent-client";
 import { AgentService } from "./agent-service";
@@ -18,40 +18,40 @@ import { type AppServerNotification, getString, type RequestId, type ResponseDec
 let root: string;
 let logPath: string;
 let service: AgentService | null = null;
-const originalCodexPath = process.env.OPENBOT_CODEX_PATH;
-const originalClaudePath = process.env.OPENBOT_CLAUDE_PATH;
+const originalCodexPath = process.env.ZOYA_CODEX_PATH;
+const originalClaudePath = process.env.ZOYA_CLAUDE_PATH;
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), "openbot-agent-test-"));
+  root = await mkdtemp(join(tmpdir(), "zoya-agent-test-"));
   logPath = join(root, "protocol.jsonl");
-  process.env.OPENBOT_FAKE_CODEX_LOG = logPath;
-  process.env.OPENBOT_CODEX_PATH = await createFakeCodex(root);
-  process.env.OPENBOT_CLAUDE_PATH = join(root, "missing-claude");
+  process.env.ZOYA_FAKE_CODEX_LOG = logPath;
+  process.env.ZOYA_CODEX_PATH = await createFakeCodex(root);
+  process.env.ZOYA_CLAUDE_PATH = join(root, "missing-claude");
 });
 
 afterEach(async () => {
   await service?.stop();
   service = null;
-  if (originalCodexPath === undefined) delete process.env.OPENBOT_CODEX_PATH;
-  else process.env.OPENBOT_CODEX_PATH = originalCodexPath;
-  if (originalClaudePath === undefined) delete process.env.OPENBOT_CLAUDE_PATH;
-  else process.env.OPENBOT_CLAUDE_PATH = originalClaudePath;
-  delete process.env.OPENBOT_FAKE_CODEX_LOG;
-  delete process.env.OPENBOT_FAKE_AGENT_TOOL;
-  delete process.env.OPENBOT_FAKE_AGENT_TOOL_PATHS;
-  delete process.env.OPENBOT_FAKE_THREAD_READ_DELAY;
-  delete process.env.OPENBOT_FAKE_AUTO_COMPLETE;
-  delete process.env.OPENBOT_FAKE_CONTEXT_USAGE;
-  delete process.env.OPENBOT_FAKE_COMPACTION_ERROR;
-  delete process.env.OPENBOT_FAKE_ARCHIVED_THREAD;
-  delete process.env.OPENBOT_FAKE_TURN_START_RESPONSE_DELAY;
-  delete process.env.OPENBOT_FAKE_WARNING;
+  if (originalCodexPath === undefined) delete process.env.ZOYA_CODEX_PATH;
+  else process.env.ZOYA_CODEX_PATH = originalCodexPath;
+  if (originalClaudePath === undefined) delete process.env.ZOYA_CLAUDE_PATH;
+  else process.env.ZOYA_CLAUDE_PATH = originalClaudePath;
+  delete process.env.ZOYA_FAKE_CODEX_LOG;
+  delete process.env.ZOYA_FAKE_AGENT_TOOL;
+  delete process.env.ZOYA_FAKE_AGENT_TOOL_PATHS;
+  delete process.env.ZOYA_FAKE_THREAD_READ_DELAY;
+  delete process.env.ZOYA_FAKE_AUTO_COMPLETE;
+  delete process.env.ZOYA_FAKE_CONTEXT_USAGE;
+  delete process.env.ZOYA_FAKE_COMPACTION_ERROR;
+  delete process.env.ZOYA_FAKE_ARCHIVED_THREAD;
+  delete process.env.ZOYA_FAKE_TURN_START_RESPONSE_DELAY;
+  delete process.env.ZOYA_FAKE_WARNING;
   await rm(root, { recursive: true, force: true });
 });
 
 describe.sequential("AgentService", () => {
   it("does not surface the skills context-budget notice as an agent error", async () => {
-    process.env.OPENBOT_FAKE_WARNING = "Skill descriptions were shortened to fit the skills context budget.";
+    process.env.ZOYA_FAKE_WARNING = "Skill descriptions were shortened to fit the skills context budget.";
     const { store, mailbox } = stores();
     service = new AgentService(store, mailbox, fakeBrowser());
     const events: AgentEvent[] = [];
@@ -97,7 +97,7 @@ describe.sequential("AgentService", () => {
     expect(inputText).not.toContain("attachment:");
   });
 
-  it("creates independent full-access threads with browser and OpenBot tools", async () => {
+  it("creates independent full-access threads with browser and Zoya tools", async () => {
     const { store, mailbox } = stores();
     service = new AgentService(store, mailbox, fakeBrowser(), () => ({
       screenRecording: true,
@@ -143,14 +143,14 @@ describe.sequential("AgentService", () => {
         approvalPolicy: "on-request",
         sandbox: "danger-full-access",
         ephemeral: false,
-        serviceName: "openbot",
+        serviceName: "zoya",
       });
       expect(params.dynamicTools).toEqual(
         expect.arrayContaining([
-          expect.objectContaining({ type: "namespace", name: "openbot_browser" }),
+          expect.objectContaining({ type: "namespace", name: "zoya_browser" }),
           expect.objectContaining({
             type: "namespace",
-            name: "openbot",
+            name: "zoya",
             tools: expect.arrayContaining([expect.objectContaining({ name: "ask_user" })]),
           }),
         ]),
@@ -190,7 +190,7 @@ describe.sequential("AgentService", () => {
         threadId: externalId,
         turnId,
         command: ["npm", "test"],
-        cwd: "/tmp/openbot",
+        cwd: "/tmp/zoya",
         reason: "Run tests.",
       },
     });
@@ -204,7 +204,7 @@ describe.sequential("AgentService", () => {
           botId: "chief",
           kind: "command",
           command: "npm test",
-          cwd: "/tmp/openbot",
+          cwd: "/tmp/zoya",
         }),
       }),
     );
@@ -219,7 +219,7 @@ describe.sequential("AgentService", () => {
         threadId: externalId,
         turnId,
         permissions: {
-          fileSystem: { read: ["/tmp/openbot"], write: ["/tmp/openbot/out"] },
+          fileSystem: { read: ["/tmp/zoya"], write: ["/tmp/zoya/out"] },
           network: { enabled: true },
         },
       },
@@ -259,7 +259,7 @@ describe.sequential("AgentService", () => {
         threadId,
         turnId,
         callId: "question-call",
-        namespace: "openbot",
+        namespace: "zoya",
         tool: "ask_user",
         arguments: {
           questions: [
@@ -336,7 +336,7 @@ describe.sequential("AgentService", () => {
   });
 
   it("updates the active account and new-agent defaults with the preferred provider", async () => {
-    process.env.OPENBOT_CLAUDE_PATH = await createFakeClaude(root);
+    process.env.ZOYA_CLAUDE_PATH = await createFakeClaude(root);
     const { store, mailbox } = stores();
     service = new AgentService(store, mailbox, fakeBrowser(), null, 30_000, "claude");
 
@@ -388,7 +388,7 @@ describe.sequential("AgentService", () => {
   });
 
   it("starts the second provider when an agent selects its model", async () => {
-    process.env.OPENBOT_CLAUDE_PATH = await createFakeClaude(root);
+    process.env.ZOYA_CLAUDE_PATH = await createFakeClaude(root);
     const { store, mailbox } = stores();
     service = new AgentService(store, mailbox, fakeBrowser());
     await service.initialize();
@@ -406,7 +406,7 @@ describe.sequential("AgentService", () => {
   });
 
   it("hands one SQLite conversation across Codex, Claude, and a new Codex session", async () => {
-    process.env.OPENBOT_CLAUDE_PATH = await createFakeClaude(root);
+    process.env.ZOYA_CLAUDE_PATH = await createFakeClaude(root);
     const clients = new Map<AgentProvider, FakeAgentClient>();
     const { store, mailbox } = stores();
     service = new AgentService(store, mailbox, fakeBrowser(), null, 30_000, "codex", (provider) => {
@@ -452,7 +452,7 @@ describe.sequential("AgentService", () => {
   });
 
   it("stores a visible summary when a provider handoff exceeds its budget", async () => {
-    process.env.OPENBOT_CLAUDE_PATH = await createFakeClaude(root);
+    process.env.ZOYA_CLAUDE_PATH = await createFakeClaude(root);
     const clients = new Map<AgentProvider, FakeAgentClient>();
     const { store, mailbox } = stores();
     service = new AgentService(store, mailbox, fakeBrowser(), null, 30_000, "codex", (provider) => {
@@ -500,7 +500,7 @@ describe.sequential("AgentService", () => {
     const instructions = getString(start?.params, "developerInstructions") ?? "";
     expect(instructions).toContain('"title": "Research & writing"');
     expect(instructions).toContain('"description": "Researches topics and turns findings into clear writing."');
-    expect(instructions).toContain("openbot.ask_user");
+    expect(instructions).toContain("zoya.ask_user");
     expect(instructions).toContain("GitHub-flavored Markdown tables");
     expect(instructions).toContain("at least three dashes per column");
     expect(instructions).toContain("put exactly ✓ or — in every option cell");
@@ -888,7 +888,7 @@ describe.sequential("AgentService", () => {
   });
 
   it("waits for active queue drains before shutdown completes", async () => {
-    process.env.OPENBOT_FAKE_TURN_START_RESPONSE_DELAY = "2000";
+    process.env.ZOYA_FAKE_TURN_START_RESPONSE_DELAY = "2000";
     const { store, mailbox } = stores();
     service = new AgentService(store, mailbox, fakeBrowser());
     await service.initialize();
@@ -901,8 +901,8 @@ describe.sequential("AgentService", () => {
   });
 
   it("compacts a pressured agent context before draining its next queued message", async () => {
-    process.env.OPENBOT_FAKE_AUTO_COMPLETE = "DONE";
-    process.env.OPENBOT_FAKE_CONTEXT_USAGE = "82000";
+    process.env.ZOYA_FAKE_AUTO_COMPLETE = "DONE";
+    process.env.ZOYA_FAKE_CONTEXT_USAGE = "82000";
     const { store, mailbox } = stores();
     service = new AgentService(store, mailbox, fakeBrowser());
     const events: AgentEvent[] = [];
@@ -925,8 +925,8 @@ describe.sequential("AgentService", () => {
   });
 
   it("does not compact context below the safety threshold", async () => {
-    process.env.OPENBOT_FAKE_AUTO_COMPLETE = "DONE";
-    process.env.OPENBOT_FAKE_CONTEXT_USAGE = "79000";
+    process.env.ZOYA_FAKE_AUTO_COMPLETE = "DONE";
+    process.env.ZOYA_FAKE_CONTEXT_USAGE = "79000";
     const { store, mailbox } = stores();
     service = new AgentService(store, mailbox, fakeBrowser());
     await service.initialize();
@@ -937,9 +937,9 @@ describe.sequential("AgentService", () => {
   });
 
   it("continues queued work when context compaction is unavailable", async () => {
-    process.env.OPENBOT_FAKE_AUTO_COMPLETE = "DONE";
-    process.env.OPENBOT_FAKE_CONTEXT_USAGE = "82000";
-    process.env.OPENBOT_FAKE_COMPACTION_ERROR = "1";
+    process.env.ZOYA_FAKE_AUTO_COMPLETE = "DONE";
+    process.env.ZOYA_FAKE_CONTEXT_USAGE = "82000";
+    process.env.ZOYA_FAKE_COMPACTION_ERROR = "1";
     const { store, mailbox } = stores();
     service = new AgentService(store, mailbox, fakeBrowser());
     const events: AgentEvent[] = [];
@@ -959,14 +959,14 @@ describe.sequential("AgentService", () => {
   });
 
   it("fans out an idempotent agent tool message with referenced files", async () => {
-    process.env.OPENBOT_FAKE_AGENT_TOOL = "1";
+    process.env.ZOYA_FAKE_AGENT_TOOL = "1";
     const notePath = join(root, "generated-note.txt");
     const imagePath = join(root, "generated-image.png");
     await Promise.all([
-      writeFile(notePath, "OPENBOT_SHARED_FILE_OK\n"),
+      writeFile(notePath, "ZOYA_SHARED_FILE_OK\n"),
       writeFile(imagePath, Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])),
     ]);
-    process.env.OPENBOT_FAKE_AGENT_TOOL_PATHS = JSON.stringify([notePath, imagePath]);
+    process.env.ZOYA_FAKE_AGENT_TOOL_PATHS = JSON.stringify([notePath, imagePath]);
     const { store, mailbox } = stores();
     service = new AgentService(store, mailbox, fakeBrowser());
     await service.initialize();
@@ -990,7 +990,7 @@ describe.sequential("AgentService", () => {
     const managedImage = await mailbox.resolveAttachment(sales.attachments[1]?.id ?? "");
     expect(managedNote?.path).not.toBe(notePath);
     expect(managedImage?.path).not.toBe(imagePath);
-    await expect(readFile(managedNote?.path ?? "", "utf8")).resolves.toBe("OPENBOT_SHARED_FILE_OK\n");
+    await expect(readFile(managedNote?.path ?? "", "utf8")).resolves.toBe("ZOYA_SHARED_FILE_OK\n");
 
     const chiefMessages = (await service.readConversation("chief")).messages;
     expect(chiefMessages).toEqual(
@@ -1038,7 +1038,7 @@ describe.sequential("AgentService", () => {
   });
 
   it("reliably relays a completed teammate result back through a reply chain without loops", async () => {
-    process.env.OPENBOT_FAKE_AUTO_COMPLETE = "AUTO_WEATHER_RESULT";
+    process.env.ZOYA_FAKE_AUTO_COMPLETE = "AUTO_WEATHER_RESULT";
     const { store, mailbox } = stores();
     service = new AgentService(store, mailbox, fakeBrowser());
     await service.initialize();
@@ -1114,8 +1114,8 @@ describe.sequential("AgentService", () => {
   });
 
   it("does not fail or replay a turn whose start response times out after lifecycle events", async () => {
-    process.env.OPENBOT_FAKE_AUTO_COMPLETE = "Finished despite the late response";
-    process.env.OPENBOT_FAKE_TURN_START_RESPONSE_DELAY = "2000";
+    process.env.ZOYA_FAKE_AUTO_COMPLETE = "Finished despite the late response";
+    process.env.ZOYA_FAKE_TURN_START_RESPONSE_DELAY = "2000";
     const { store, mailbox } = stores();
     service = new AgentService(store, mailbox, fakeBrowser(), null, 1000);
     const events: AgentEvent[] = [];
@@ -1151,15 +1151,15 @@ describe.sequential("AgentService", () => {
     const resume = (await protocolMessages()).find((message) => message.method === "thread/resume");
     expect(resume?.params).toMatchObject({
       dynamicTools: expect.arrayContaining([
-        expect.objectContaining({ type: "namespace", name: "openbot_browser" }),
-        expect.objectContaining({ type: "namespace", name: "openbot" }),
+        expect.objectContaining({ type: "namespace", name: "zoya_browser" }),
+        expect.objectContaining({ type: "namespace", name: "zoya" }),
       ]),
     });
     expect((await store.getOrCreate("chief")).threadId).toBe(threadId);
   });
 
   it("unarchives a stored Codex thread and resumes the queued delivery", async () => {
-    process.env.OPENBOT_FAKE_ARCHIVED_THREAD = "1";
+    process.env.ZOYA_FAKE_ARCHIVED_THREAD = "1";
     const { store, mailbox } = stores();
     service = new AgentService(store, mailbox, fakeBrowser());
     const events: AgentEvent[] = [];
@@ -1418,12 +1418,12 @@ if (process.argv.includes("--version")) {
   process.stdout.write("codex-cli 0.144.1\\n");
   process.exit(0);
 }
-const log = process.env.OPENBOT_FAKE_CODEX_LOG;
+const log = process.env.ZOYA_FAKE_CODEX_LOG;
 let buffer = "";
 let threadCounter = 0;
 let turnCounter = 0;
 const turns = new Map();
-let archivedThread = process.env.OPENBOT_FAKE_ARCHIVED_THREAD === "1";
+let archivedThread = process.env.ZOYA_FAKE_ARCHIVED_THREAD === "1";
 const write = (message) => process.stdout.write(JSON.stringify(message) + "\\n");
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (chunk) => {
@@ -1459,7 +1459,7 @@ process.stdin.on("data", (chunk) => {
       if (message.method === "thread/read") {
         const capturedTurns = JSON.parse(JSON.stringify([...turns.values()]));
         const respond = () => write({ id: message.id, result: { thread: { id: message.params.threadId, turns: capturedTurns } } });
-        const delay = Number(process.env.OPENBOT_FAKE_THREAD_READ_DELAY || 0);
+        const delay = Number(process.env.ZOYA_FAKE_THREAD_READ_DELAY || 0);
         if (delay > 0) setTimeout(respond, delay);
         else respond();
       }
@@ -1467,24 +1467,24 @@ process.stdin.on("data", (chunk) => {
         const turnId = "turn-" + (++turnCounter);
         turns.set(turnId, { id: turnId, status: "inProgress", items: [] });
         const respondToStart = () => write({ id: message.id, result: { turn: { id: turnId, status: "inProgress", items: [] } } });
-        const startResponseDelay = Number(process.env.OPENBOT_FAKE_TURN_START_RESPONSE_DELAY || 0);
+        const startResponseDelay = Number(process.env.ZOYA_FAKE_TURN_START_RESPONSE_DELAY || 0);
         if (startResponseDelay > 0) setTimeout(respondToStart, startResponseDelay);
         else respondToStart();
         write({ method: "turn/started", params: { threadId: message.params.threadId, turn: { id: turnId } } });
-        if (process.env.OPENBOT_FAKE_WARNING) {
-          write({ method: "warning", params: { threadId: message.params.threadId, message: process.env.OPENBOT_FAKE_WARNING } });
+        if (process.env.ZOYA_FAKE_WARNING) {
+          write({ method: "warning", params: { threadId: message.params.threadId, message: process.env.ZOYA_FAKE_WARNING } });
         }
-        if (process.env.OPENBOT_FAKE_CONTEXT_USAGE) {
-          const totalTokens = Number(process.env.OPENBOT_FAKE_CONTEXT_USAGE);
+        if (process.env.ZOYA_FAKE_CONTEXT_USAGE) {
+          const totalTokens = Number(process.env.ZOYA_FAKE_CONTEXT_USAGE);
           write({ method: "thread/tokenUsage/updated", params: { threadId: message.params.threadId, turnId, tokenUsage: { total: { totalTokens }, last: { totalTokens }, modelContextWindow: 100000 } } });
         }
         write({ method: "item/agentMessage/delta", params: { threadId: message.params.threadId, turnId, itemId: "message-" + turnId, delta: "Streaming" } });
-        if (process.env.OPENBOT_FAKE_AGENT_TOOL === "1" && turnCounter === 1) {
-          setTimeout(() => write({ id: "agent-tool-1", method: "item/tool/call", params: { threadId: message.params.threadId, turnId, callId: "call-1", namespace: "openbot", tool: "send_message", arguments: { recipientBotIds: ["sales-outbound", "inbox-manager"], text: "Please prepare your reports.", paths: JSON.parse(process.env.OPENBOT_FAKE_AGENT_TOOL_PATHS || "[]") } } }), 30);
+        if (process.env.ZOYA_FAKE_AGENT_TOOL === "1" && turnCounter === 1) {
+          setTimeout(() => write({ id: "agent-tool-1", method: "item/tool/call", params: { threadId: message.params.threadId, turnId, callId: "call-1", namespace: "zoya", tool: "send_message", arguments: { recipientBotIds: ["sales-outbound", "inbox-manager"], text: "Please prepare your reports.", paths: JSON.parse(process.env.ZOYA_FAKE_AGENT_TOOL_PATHS || "[]") } } }), 30);
         }
-        if (process.env.OPENBOT_FAKE_AUTO_COMPLETE) {
+        if (process.env.ZOYA_FAKE_AUTO_COMPLETE) {
           setTimeout(() => {
-            const text = process.env.OPENBOT_FAKE_AUTO_COMPLETE;
+            const text = process.env.ZOYA_FAKE_AUTO_COMPLETE;
             const item = { type: "agentMessage", id: "message-" + turnId, text, phase: "final_answer" };
             const turn = turns.get(turnId);
             if (turn) {
@@ -1497,7 +1497,7 @@ process.stdin.on("data", (chunk) => {
         }
       }
       if (message.method === "thread/compact/start") {
-        if (process.env.OPENBOT_FAKE_COMPACTION_ERROR === "1") {
+        if (process.env.ZOYA_FAKE_COMPACTION_ERROR === "1") {
           write({ id: message.id, error: { code: -32601, message: "Compaction unavailable" } });
           newline = buffer.indexOf("\\n");
           continue;

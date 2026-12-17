@@ -1,7 +1,7 @@
 {
-  "name": "openbot",
-  "productName": "OpenBot",
-  "version": "0.1.11",
+  "name": "zoya-agent",
+  "productName": "Zoya Agent",
+  "version": "0.1.12",
   "description": "A local-first multi-agent desktop workspace for Codex and Claude.",
   "author": {
     "name": "Norbert Bodziony",
@@ -10,12 +10,12 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/NorbertBodziony/openbot.git"
+    "url": "git+https://github.com/lucascborges/zoya-agent.git"
   },
   "bugs": {
-    "url": "https://github.com/NorbertBodziony/openbot/issues"
+    "url": "https://github.com/lucascborges/zoya-agent/issues"
   },
-  "homepage": "https://github.com/NorbertBodziony/openbot#readme",
+  "homepage": "https://github.com/lucascborges/zoya-agent#readme",
   "keywords": [
     "ai-agents",
     "bun",
@@ -104,7 +104,7 @@
     "@kobalte/core": "2.0.0-alpha.0",
     "@modelcontextprotocol/sdk": "1.30.0",
     "@novnc/novnc": "1.7.0",
-    "@openbot/contracts": "workspace:*",
+    "@zoya/contracts": "workspace:*",
     "@solidjs/signals": "2.0.0-rc.0",
     "@solidjs/web": "2.0.0-rc.0",
     "blobatar": "2.0.0",

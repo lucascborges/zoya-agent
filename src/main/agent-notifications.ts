@@ -1,4 +1,4 @@
-import type { AgentEvent, BotSummary } from "@openbot/contracts/ipc";
+import type { AgentEvent, BotSummary } from "@zoya/contracts/ipc";
 
 export interface AgentNotificationContent {
   title: string;

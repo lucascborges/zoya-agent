@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, extname, isAbsolute, join, relative, resolve } from "node:path";
-import { ATTACHMENT_LIMITS, INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { ATTACHMENT_LIMITS, INPUT_LIMITS } from "@zoya/contracts/input-limits";
 import {
   type AgentEvent,
   type AppInfo,
@@ -15,7 +15,7 @@ import {
   type MacPermissionsState,
   type SendMessageInput,
   type UpdateBotInput,
-} from "@openbot/contracts/ipc";
+} from "@zoya/contracts/ipc";
 import {
   app,
   BrowserWindow,
@@ -78,7 +78,7 @@ import {
   parseUpdateTeamMember,
 } from "./ipc/server-inputs";
 import { isObject, requireString } from "./ipc/validation";
-import { exportDiagnostics, exportOpenBotData } from "./maintenance-service";
+import { exportDiagnostics, exportZoyaData } from "./maintenance-service";
 import { RemoteDesktopCredentialStore } from "./remote-desktop-credential-store";
 import { RemoteMacManager } from "./remote-mac";
 import {
@@ -101,13 +101,13 @@ import { isTrustedRendererUrl } from "./trusted-renderer";
 import { supportsInstalledUpdates, UpdateService } from "./update-service";
 
 if (!app.isPackaged) {
-  const profile = readDevelopmentProfile(process.env.OPENBOT_DEV_PROFILE);
+  const profile = readDevelopmentProfile(process.env.ZOYA_DEV_PROFILE);
   app.setPath("userData", join(app.getPath("appData"), developmentUserDataName(profile)));
 }
 app.enableSandbox();
-if (process.platform === "win32") app.setAppUserModelId("app.openbot.desktop");
+if (process.platform === "win32") app.setAppUserModelId("app.zoya.desktop");
 const hasSingleInstanceLock = app.requestSingleInstanceLock();
-const appVariant = readAppVariant(process.env.OPENBOT_APP_VARIANT, app.isPackaged);
+const appVariant = readAppVariant(process.env.ZOYA_APP_VARIANT, app.isPackaged);
 const appIconPath = resolveAppIconPath({
   variant: appVariant,
   isPackaged: app.isPackaged,
@@ -116,23 +116,23 @@ const appIconPath = resolveAppIconPath({
 });
 protocol.registerSchemesAsPrivileged([
   {
-    scheme: "openbot-app",
+    scheme: "zoya-app",
     privileges: { standard: true, secure: true, supportFetchAPI: true },
   },
   {
-    scheme: "openbot-attachment",
+    scheme: "zoya-attachment",
     privileges: { standard: true, secure: true, supportFetchAPI: true },
   },
   {
-    scheme: "openbot-remote-attachment",
+    scheme: "zoya-remote-attachment",
     privileges: { standard: true, secure: true, supportFetchAPI: true },
   },
   {
-    scheme: "openbot-avatar",
+    scheme: "zoya-avatar",
     privileges: { standard: true, secure: true, supportFetchAPI: true },
   },
   {
-    scheme: "openbot-remote-avatar",
+    scheme: "zoya-remote-avatar",
     privileges: { standard: true, secure: true, supportFetchAPI: true },
   },
 ]);
@@ -151,16 +151,16 @@ let shutdownStarted = false;
 let pendingInviteUrl: string | null = null;
 let pendingAddressUpdateUrl: string | null = null;
 
-const SETUP_FILE = "openbot-setup-v2.json";
-const BROWSER_STATE_FILE = "openbot-browser-state-v1.json";
-const TEAM_FILE = "openbot-team-server-v1.json";
-const REMOTE_SERVERS_FILE = "openbot-remote-servers-v1.json";
-const CENTRAL_AUTH_FILE = "openbot-central-auth-v1.bin";
-const REMOTE_DESKTOP_CREDENTIAL_FILE = "openbot-remote-desktop-credential-v1.json";
+const SETUP_FILE = "zoya-setup-v2.json";
+const BROWSER_STATE_FILE = "zoya-browser-state-v1.json";
+const TEAM_FILE = "zoya-team-server-v1.json";
+const REMOTE_SERVERS_FILE = "zoya-remote-servers-v1.json";
+const CENTRAL_AUTH_FILE = "zoya-central-auth-v1.bin";
+const REMOTE_DESKTOP_CREDENTIAL_FILE = "zoya-remote-desktop-credential-v1.json";
 
 const EXTERNAL_DESTINATIONS: Record<ExternalDestination, string> = {
-  "agent-setup": "https://github.com/NorbertBodziony/openbot/blob/main/docs/TROUBLESHOOTING.md",
-  feedback: "https://x.com/intent/post?text=Feedback%20for%20OpenBot%20%40norbertbodziony%3A%20",
+  "agent-setup": "https://github.com/lucascborges/zoya-agent/blob/main/docs/TROUBLESHOOTING.md",
+  feedback: "https://x.com/intent/post?text=Feedback%20for%20Zoya%20%40norbertbodziony%3A%20",
   message: "https://x.com/norbertbodziony",
 };
 
@@ -171,11 +171,11 @@ function configureContentSecurityPolicy(): void {
     "default-src 'self'",
     "script-src 'self'",
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: openbot-attachment: openbot-remote-attachment: openbot-avatar: openbot-remote-avatar: https:${developmentImageSources}`,
+    `img-src 'self' data: zoya-attachment: zoya-remote-attachment: zoya-avatar: zoya-remote-avatar: https:${developmentImageSources}`,
     "font-src 'self' data:",
     `connect-src 'self' ws://127.0.0.1:*${developmentSources}`,
     "object-src 'none'",
-    "frame-src 'self' openbot-attachment: openbot-remote-attachment:",
+    "frame-src 'self' zoya-attachment: zoya-remote-attachment:",
     "base-uri 'none'",
   ].join("; ");
 
@@ -252,7 +252,7 @@ function registerIpcHandlers(
   handleTrusted(IPC_CHANNELS.updateDownload, () => updater.downloadUpdate());
   handleTrusted(IPC_CHANNELS.updateInstall, () => updater.installUpdate());
   handleTrusted(IPC_CHANNELS.maintenanceExportData, () =>
-    exportOpenBotData({ service, mailbox, parentWindow: mainWindow }),
+    exportZoyaData({ service, mailbox, parentWindow: mainWindow }),
   );
   handleTrusted(IPC_CHANNELS.maintenanceExportDiagnostics, () =>
     exportDiagnostics({ service, browser, updater, parentWindow: mainWindow }),
@@ -667,7 +667,7 @@ function createWindow(): BrowserWindow {
     minHeight: 640,
     show: false,
     backgroundColor: "#0b0d0e",
-    title: "OpenBot",
+    title: "Zoya",
     icon: appIconPath,
     ...(process.platform === "darwin"
       ? { titleBarStyle: "hidden" as const, trafficLightPosition: { x: 8, y: 14 } }
@@ -708,7 +708,7 @@ function createWindow(): BrowserWindow {
 
 function loadRenderer(window: BrowserWindow): Promise<void> {
   const developmentUrl = process.env.ELECTRON_RENDERER_URL;
-  return developmentUrl ? window.loadURL(developmentUrl) : window.loadURL("openbot-app://app/index.html");
+  return developmentUrl ? window.loadURL(developmentUrl) : window.loadURL("zoya-app://app/index.html");
 }
 
 function configureApplicationMenu(service: AgentService, updater: UpdateService): void {
@@ -759,43 +759,37 @@ function forwardAgentEvent(serverId: string, event: AgentEvent): void {
   notification.show();
 }
 
-function forwardUpdateStatus(status: import("@openbot/contracts/ipc").UpdateStatus): void {
+function forwardUpdateStatus(status: import("@zoya/contracts/ipc").UpdateStatus): void {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   mainWindow.webContents.send(IPC_CHANNELS.updateEvent, status);
 }
 
-function forwardHostStatus(status: import("@openbot/contracts/ipc").HostStatus): void {
+function forwardHostStatus(status: import("@zoya/contracts/ipc").HostStatus): void {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   mainWindow.webContents.send(IPC_CHANNELS.hostEvent, status);
 }
 
-function forwardRemoteMacSessions(sessions: import("@openbot/contracts/ipc").RemoteMacSession[]): void {
+function forwardRemoteMacSessions(sessions: import("@zoya/contracts/ipc").RemoteMacSession[]): void {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   mainWindow.webContents.send(IPC_CHANNELS.remoteMacEvent, sessions);
 }
 
-function forwardServers(servers: import("@openbot/contracts/ipc").ServerSummary[]): void {
+function forwardServers(servers: import("@zoya/contracts/ipc").ServerSummary[]): void {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   mainWindow.webContents.send(IPC_CHANNELS.serversEvent, servers);
 }
 
-function forwardTeamPresence(serverId: string, snapshot: import("@openbot/contracts/ipc").TeamPresenceSnapshot): void {
+function forwardTeamPresence(serverId: string, snapshot: import("@zoya/contracts/ipc").TeamPresenceSnapshot): void {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   mainWindow.webContents.send(IPC_CHANNELS.serversPresence, { serverId, snapshot });
 }
 
-function forwardDirectMessage(
-  serverId: string,
-  event: import("@openbot/contracts/ipc").DirectMessageRealtimeEvent,
-): void {
+function forwardDirectMessage(serverId: string, event: import("@zoya/contracts/ipc").DirectMessageRealtimeEvent): void {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   mainWindow.webContents.send(IPC_CHANNELS.serversDirectMessage, { serverId, event });
 }
 
-function forwardDirectTyping(
-  serverId: string,
-  event: import("@openbot/contracts/ipc").DirectTypingRealtimeEvent,
-): void {
+function forwardDirectTyping(serverId: string, event: import("@zoya/contracts/ipc").DirectTypingRealtimeEvent): void {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   mainWindow.webContents.send(IPC_CHANNELS.serversDirectTyping, { serverId, event });
 }
@@ -811,7 +805,7 @@ function forwardCentralAuth(state: CentralAuthState): void {
 }
 
 function acceptInviteUrl(value: string): void {
-  if (!value.startsWith("openbot://join?")) return;
+  if (!value.startsWith("zoya://join?")) return;
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.show();
     mainWindow.focus();
@@ -822,33 +816,33 @@ function acceptInviteUrl(value: string): void {
 }
 
 function acceptAddressUpdateUrl(value: string): void {
-  if (!value.startsWith("openbot://update?")) return;
+  if (!value.startsWith("zoya://update?")) return;
   if (!remoteServerManager) {
     pendingAddressUpdateUrl = value;
     return;
   }
   void remoteServerManager.updateAddress(value).catch((error) => {
     const message = error instanceof Error ? error.message : "The server address was not updated.";
-    dialog.showErrorBox("OpenBot server update failed", message);
+    dialog.showErrorBox("Zoya server update failed", message);
   });
 }
 
-function acceptOpenbotUrl(value: string): void {
-  if (value.startsWith("openbot://join?")) acceptInviteUrl(value);
-  else if (value.startsWith("openbot://update?")) acceptAddressUpdateUrl(value);
+function acceptZoyaUrl(value: string): void {
+  if (value.startsWith("zoya://join?")) acceptInviteUrl(value);
+  else if (value.startsWith("zoya://update?")) acceptAddressUpdateUrl(value);
 }
 
 app.on("open-url", (event, url) => {
   event.preventDefault();
-  acceptOpenbotUrl(url);
+  acceptZoyaUrl(url);
 });
 
 if (!hasSingleInstanceLock) {
   app.quit();
 } else {
   app.on("second-instance", (_event, argv) => {
-    const deepLink = argv.find((value) => value.startsWith("openbot://join?") || value.startsWith("openbot://update?"));
-    if (deepLink) acceptOpenbotUrl(deepLink);
+    const deepLink = argv.find((value) => value.startsWith("zoya://join?") || value.startsWith("zoya://update?"));
+    if (deepLink) acceptZoyaUrl(deepLink);
     if (!mainWindow || mainWindow.isDestroyed()) return;
     if (mainWindow.isMinimized()) mainWindow.restore();
     mainWindow.show();
@@ -858,12 +852,12 @@ if (!hasSingleInstanceLock) {
   void app
     .whenReady()
     .then(async () => {
-      if (process.platform === "darwin") app.setAsDefaultProtocolClient("openbot");
+      if (process.platform === "darwin") app.setAsDefaultProtocolClient("zoya");
       if (process.platform === "darwin") app.dock?.setIcon(appIconPath);
       configureContentSecurityPolicy();
       mainWindow = createWindow();
       centralAuthManager = new CentralAuthManager({
-        apiUrl: readCentralAuthApiUrl(process.env.OPENBOT_AUTH_API_URL),
+        apiUrl: readCentralAuthApiUrl(process.env.ZOYA_AUTH_API_URL),
         storagePath: join(app.getPath("userData"), CENTRAL_AUTH_FILE),
         encrypt: (value) => {
           if (!safeStorage.isEncryptionAvailable()) {
@@ -975,7 +969,7 @@ if (!hasSingleInstanceLock) {
         pendingAddressUpdateUrl = null;
         void remoteServerManager.updateAddress(updateUrl).catch((error) => {
           const message = error instanceof Error ? error.message : "The server address was not updated.";
-          dialog.showErrorBox("OpenBot server update failed", message);
+          dialog.showErrorBox("Zoya server update failed", message);
         });
       }
       const host = hostService;
@@ -1031,7 +1025,7 @@ if (!hasSingleInstanceLock) {
           enabledOnLaunch: teamIdentity?.enabledOnLaunch ?? false,
         })
       ) {
-        void host.start().catch((error) => console.error("Unable to republish this OpenBot:", error));
+        void host.start().catch((error) => console.error("Unable to republish this Zoya:", error));
       }
       void agentInitialization.start().catch((error) => {
         console.error("Unable to initialize the local agent backend:", error);
@@ -1048,9 +1042,9 @@ if (!hasSingleInstanceLock) {
     })
     .catch((error) => {
       const message = error instanceof Error ? error.message : String(error);
-      console.error("OpenBot failed to start:", error);
+      console.error("Zoya failed to start:", error);
       dialog.showErrorBox(
-        "OpenBot couldn’t start",
+        "Zoya couldn’t start",
         `${message}\n\nYour local data was not reset or overwritten. See the troubleshooting guide for recovery steps.`,
       );
       app.quit();
@@ -1253,7 +1247,7 @@ function mimeTypeForName(
 }
 
 function configureAttachmentProtocol(mailbox: MailboxStore, agents: AgentService): void {
-  session.defaultSession.protocol.handle("openbot-attachment", async (request) => {
+  session.defaultSession.protocol.handle("zoya-attachment", async (request) => {
     try {
       const url = new URL(request.url);
       const id = url.pathname.split("/").filter(Boolean).at(-1);
@@ -1271,7 +1265,7 @@ function configureAttachmentProtocol(mailbox: MailboxStore, agents: AgentService
       return new Response("Not found", { status: 404 });
     }
   });
-  session.defaultSession.protocol.handle("openbot-remote-attachment", async (request) => {
+  session.defaultSession.protocol.handle("zoya-remote-attachment", async (request) => {
     try {
       const url = new URL(request.url);
       const serverId = decodeURIComponent(url.hostname);
@@ -1292,7 +1286,7 @@ function configureAttachmentProtocol(mailbox: MailboxStore, agents: AgentService
       return new Response("Not found", { status: 404 });
     }
   });
-  session.defaultSession.protocol.handle("openbot-avatar", async (request) => {
+  session.defaultSession.protocol.handle("zoya-avatar", async (request) => {
     try {
       const url = new URL(request.url);
       if (url.hostname !== "agent") return new Response("Not found", { status: 404 });
@@ -1312,7 +1306,7 @@ function configureAttachmentProtocol(mailbox: MailboxStore, agents: AgentService
       return new Response("Not found", { status: 404 });
     }
   });
-  session.defaultSession.protocol.handle("openbot-remote-avatar", async (request) => {
+  session.defaultSession.protocol.handle("zoya-remote-avatar", async (request) => {
     try {
       const url = new URL(request.url);
       const serverId = decodeURIComponent(url.hostname);
@@ -1338,7 +1332,7 @@ function configureAttachmentProtocol(mailbox: MailboxStore, agents: AgentService
 
 function configureApplicationProtocol(): void {
   const rendererRoot = resolve(__dirname, "../renderer");
-  session.defaultSession.protocol.handle("openbot-app", async (request) => {
+  session.defaultSession.protocol.handle("zoya-app", async (request) => {
     try {
       const url = new URL(request.url);
       if (url.host !== "app") return new Response("Not found", { status: 404 });

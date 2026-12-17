@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { isString } from "@openbot/contracts/runtime-values";
+import { isString } from "@zoya/contracts/runtime-values";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CentralAuthManager, readCentralAuthApiUrl } from "./central-auth-manager";
 
@@ -47,9 +47,9 @@ describe("CentralAuthManager", () => {
       if (url.pathname === "/v1/team-tunnels/provision") {
         return Response.json({
           tunnelId: "11111111-1111-4111-8111-111111111111",
-          tunnelName: "openbot-00000000000040008000000000000000",
-          apiUrl: "https://studio-mac-k7m4q2pz-host.openbot.run",
-          vncHostname: "vnc-studio-mac-k7m4q2pz-host.openbot.run",
+          tunnelName: "zoya-00000000000040008000000000000000",
+          apiUrl: "https://studio-mac-k7m4q2pz-host.zoya.com.ai",
+          vncHostname: "vnc-studio-mac-k7m4q2pz-host.zoya.com.ai",
           token: "x".repeat(40),
         });
       }
@@ -85,7 +85,7 @@ describe("CentralAuthManager", () => {
     await manager.sendTeamInviteEmail({
       email: "alice@example.com",
       serverName: "Studio Mac",
-      inviteUrl: "openbot://join?invite=token",
+      inviteUrl: "zoya://join?invite=token",
       role: "member",
     });
     await expect(
@@ -96,7 +96,7 @@ describe("CentralAuthManager", () => {
         vncEnabled: true,
       }),
     ).resolves.toMatchObject({
-      apiUrl: "https://studio-mac-k7m4q2pz-host.openbot.run",
+      apiUrl: "https://studio-mac-k7m4q2pz-host.zoya.com.ai",
     });
     expect(requests[0]).toMatchObject({ path: "/health/live", authorization: null });
     expect(requests[2]?.body).toEqual({ challengeId: "challenge-1", code: "ABCD-EFGH" });
@@ -242,7 +242,7 @@ describe("CentralAuthManager", () => {
         attempts.push(Date.now() - startedAt);
         expect(new URL(input.toString()).pathname).toBe("/health/live");
         if (attempts.length < 3) throw new TypeError("fetch failed");
-        return Response.json({ service: "openbot-auth-api", status: "ok" });
+        return Response.json({ service: "zoya-auth-api", status: "ok" });
       })
       .mockName("health fetch");
     const manager = new CentralAuthManager({
@@ -347,7 +347,7 @@ describe("CentralAuthManager", () => {
       },
     });
 
-    fetchMock.mockResolvedValueOnce(Response.json({ service: "openbot-auth-api", status: "ok" }));
+    fetchMock.mockResolvedValueOnce(Response.json({ service: "zoya-auth-api", status: "ok" }));
     await expect(manager.retry()).resolves.toEqual({ status: "signed_out" });
   });
 
@@ -355,7 +355,7 @@ describe("CentralAuthManager", () => {
     const root = await createRoot();
     const requests: Request[] = [];
     const manager = new CentralAuthManager({
-      apiUrl: "https://api.openbot.run",
+      apiUrl: "https://api.zoya.com.ai",
       storagePath: join(root, "session.bin"),
       encrypt: (value) => Buffer.from(value),
       decrypt: (value) => value.toString(),
@@ -389,7 +389,7 @@ describe("CentralAuthManager", () => {
       }),
     ).resolves.toMatchObject({
       status: "signed_in",
-      user: { avatarUrl: "https://api.openbot.run/v1/avatars/user-1?v=image-1" },
+      user: { avatarUrl: "https://api.zoya.com.ai/v1/avatars/user-1?v=image-1" },
     });
     expect(requests.at(-1)?.method).toBe("PUT");
     expect(requests.at(-1)?.headers.get("Content-Type")).toBe("image/png");
@@ -413,7 +413,7 @@ describe("CentralAuthManager", () => {
       finishLogout = resolve;
     });
     const manager = new CentralAuthManager({
-      apiUrl: "https://api.openbot.run",
+      apiUrl: "https://api.zoya.com.ai",
       storagePath: join(root, "session.bin"),
       encrypt: (value) => Buffer.from(value),
       decrypt: (value) => value.toString(),
@@ -468,7 +468,7 @@ describe("CentralAuthManager", () => {
 });
 
 async function createRoot(): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), "openbot-central-auth-"));
+  const root = await mkdtemp(join(tmpdir(), "zoya-central-auth-"));
   roots.push(root);
   return root;
 }

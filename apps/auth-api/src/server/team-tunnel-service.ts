@@ -1,5 +1,5 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import { isUuidV4, isValidHostname, slugifyTeamServerName } from "@openbot/contracts/validation";
+import { INPUT_LIMITS } from "@zoya/contracts/input-limits";
+import { isUuidV4, isValidHostname, slugifyTeamServerName } from "@zoya/contracts/validation";
 
 import type { AuthUser } from "./types";
 
@@ -95,7 +95,7 @@ export class TeamTunnelService {
         claimed = await this.#repository.claim({
           serverId,
           userId: input.user.id,
-          tunnelName: `openbot-${compactId}`,
+          tunnelName: `zoya-${compactId}`,
           apiHostname: hostnames.apiHostname,
           vncHostname: hostnames.vncHostname,
           now,
@@ -107,7 +107,7 @@ export class TeamTunnelService {
             ? new TeamTunnelServiceError(
                 503,
                 "team_tunnel_hostname_unavailable",
-                "A unique OpenBot host address could not be reserved.",
+                "A unique Zoya host address could not be reserved.",
               )
             : error;
         }
@@ -118,14 +118,14 @@ export class TeamTunnelService {
       throw new TeamTunnelServiceError(
         403,
         "team_tunnel_owner_mismatch",
-        "This team server belongs to a different OpenBot account.",
+        "This team server belongs to a different Zoya account.",
       );
     }
     if (claimed.serverId !== input.serverId.toLowerCase()) {
       throw new TeamTunnelServiceError(
         409,
         "team_server_limit_reached",
-        "This OpenBot account already owns a team server.",
+        "This Zoya account already owns a team server.",
       );
     }
 
@@ -173,7 +173,7 @@ export class TeamTunnelService {
       throw new TeamTunnelServiceError(
         403,
         "team_tunnel_owner_mismatch",
-        "This team server belongs to a different OpenBot account.",
+        "This team server belongs to a different Zoya account.",
       );
     }
     await Promise.all([this.#provider.deleteDns(record.apiHostname), this.#provider.deleteDns(record.vncHostname)]);

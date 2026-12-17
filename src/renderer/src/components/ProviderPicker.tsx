@@ -1,4 +1,4 @@
-import type { AgentProviderId, AgentProviderState } from "@openbot/contracts/ipc";
+import type { AgentProviderId, AgentProviderState } from "@zoya/contracts/ipc";
 import { createEffect, For, Show } from "solid-js";
 import { Badge, Input } from "./ui";
 

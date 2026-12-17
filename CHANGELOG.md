@@ -1,9 +1,16 @@
 # Changelog
 
-All notable changes to OpenBot will be documented here. The project follows
+All notable changes to Zoya Agent will be documented here. The project follows
 [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.1.12] - 2026-12-17
+
+### Changed
+
+- Publish the independent Zoya Agent desktop build under its own product identity.
+- Publish the Windows x64 installer from the Zoya Agent GitHub repository.
 
 ## [0.1.11] - 2026-08-16
 

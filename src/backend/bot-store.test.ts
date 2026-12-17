@@ -3,7 +3,7 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@zoya/contracts/input-limits";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BotStore } from "./bot-store";
 
@@ -15,7 +15,7 @@ afterEach(async () => {
 
 describe("BotStore", () => {
   it("starts a new user with no agents", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-store-"));
+    const root = await mkdtemp(join(tmpdir(), "zoya-store-"));
     temporaryRoots.push(root);
     const store = new BotStore(join(root, "user-data"), join(root, "home"));
 
@@ -25,7 +25,7 @@ describe("BotStore", () => {
   });
 
   it("creates separate bot workspaces and a shared directory", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-store-"));
+    const root = await mkdtemp(join(tmpdir(), "zoya-store-"));
     temporaryRoots.push(root);
     const userData = join(root, "user-data");
     const home = join(root, "home");
@@ -35,18 +35,18 @@ describe("BotStore", () => {
     const chief = await store.getOrCreate("chief");
     const sales = await store.getOrCreate("sales-outbound");
 
-    expect(chief.workspacePath).toBe(join(home, "OpenBot", "Bots", "chief"));
+    expect(chief.workspacePath).toBe(join(home, "Zoya", "Bots", "chief"));
     expect(chief.description).toBe("");
     expect(chief.preview).toBe("No messages yet");
     expect(chief.model).toBe("gpt-5.6-luna");
     expect(chief.reasoningEffort).toBe("medium");
-    expect(sales.workspacePath).toBe(join(home, "OpenBot", "Bots", "sales-outbound"));
-    expect(store.sharedRoot).toBe(join(home, "OpenBot", "Shared"));
+    expect(sales.workspacePath).toBe(join(home, "Zoya", "Bots", "sales-outbound"));
+    expect(store.sharedRoot).toBe(join(home, "Zoya", "Shared"));
     expect(chief.workspacePath).not.toBe(sales.workspacePath);
   });
 
-  it("persists stable OpenBot thread ids in SQLite", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-store-"));
+  it("persists stable Zoya thread ids in SQLite", async () => {
+    const root = await mkdtemp(join(tmpdir(), "zoya-store-"));
     temporaryRoots.push(root);
     const userData = join(root, "user-data");
     const store = new BotStore(userData, join(root, "home"));
@@ -63,7 +63,7 @@ describe("BotStore", () => {
   });
 
   it("migrates version 1 avatars to stable id seeds", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-store-"));
+    const root = await mkdtemp(join(tmpdir(), "zoya-store-"));
     temporaryRoots.push(root);
     const userData = join(root, "user-data");
     const statePath = join(userData, "bots.json");
@@ -81,7 +81,7 @@ describe("BotStore", () => {
           model: "gpt-5.6-luna",
           reasoningEffort: "medium",
           threadId: "native-codex-thread",
-          workspacePath: join(root, "home", "OpenBot", "Bots", "chief"),
+          workspacePath: join(root, "home", "Zoya", "Bots", "chief"),
           preview: "Hello",
           updatedAt: "2026-01-01T00:00:00.000Z",
           avatarShape: "cloud",
@@ -98,14 +98,14 @@ describe("BotStore", () => {
       avatarSeed: "chief",
       avatarHue: null,
     });
-    expect(restored.list()[0]?.threadId).toBe("openbot-thread-chief");
+    expect(restored.list()[0]?.threadId).toBe("zoya-thread-chief");
     expect(restored.activeProviderSession("chief")?.externalSessionId).toBe("native-codex-thread");
     await expect(readFile(statePath, "utf8")).resolves.toContain('"version": 1');
     await expect(readFile(join(userData, "legacy-backup-v1", "bots.json"), "utf8")).resolves.toContain('"version": 1');
   });
 
   it("imports a version 2 agent file without changing the legacy source", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-store-"));
+    const root = await mkdtemp(join(tmpdir(), "zoya-store-"));
     temporaryRoots.push(root);
     const userData = join(root, "user-data");
     const statePath = join(userData, "bots.json");
@@ -123,7 +123,7 @@ describe("BotStore", () => {
           model: "claude-sonnet-5",
           reasoningEffort: "high",
           threadId: null,
-          workspacePath: join(root, "home", "OpenBot", "Bots", "writer"),
+          workspacePath: join(root, "home", "Zoya", "Bots", "writer"),
           preview: "No messages yet",
           updatedAt: null,
           avatarSeed: "writer",
@@ -142,7 +142,7 @@ describe("BotStore", () => {
   });
 
   it("creates unique new agents at the top of the persistent list", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-store-"));
+    const root = await mkdtemp(join(tmpdir(), "zoya-store-"));
     temporaryRoots.push(root);
     const userData = join(root, "user-data");
     const store = new BotStore(userData, join(root, "home"));
@@ -172,7 +172,7 @@ describe("BotStore", () => {
   });
 
   it("rejects path traversal bot ids", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-store-"));
+    const root = await mkdtemp(join(tmpdir(), "zoya-store-"));
     temporaryRoots.push(root);
     const store = new BotStore(join(root, "data"), join(root, "home"));
     await store.initialize();
@@ -181,7 +181,7 @@ describe("BotStore", () => {
   });
 
   it("fails closed instead of overwriting agent state from a newer version", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-store-"));
+    const root = await mkdtemp(join(tmpdir(), "zoya-store-"));
     temporaryRoots.push(root);
     const userData = join(root, "user-data");
     const statePath = join(userData, "bots.json");
@@ -195,7 +195,7 @@ describe("BotStore", () => {
   });
 
   it("persists editable agent settings", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-store-"));
+    const root = await mkdtemp(join(tmpdir(), "zoya-store-"));
     temporaryRoots.push(root);
     const userData = join(root, "user-data");
     const store = new BotStore(userData, join(root, "home"));
@@ -228,7 +228,7 @@ describe("BotStore", () => {
   });
 
   it("stores, restores, and removes managed agent avatar files", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-store-"));
+    const root = await mkdtemp(join(tmpdir(), "zoya-store-"));
     temporaryRoots.push(root);
     const userData = join(root, "user-data");
     const store = new BotStore(userData, join(root, "home"));
@@ -237,7 +237,7 @@ describe("BotStore", () => {
     const image = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
     const updated = await store.setAvatar("chief", { mimeType: "image/png", bytes: image });
-    expect(updated.avatarUrl).toMatch(/^openbot-avatar:\/\/agent\/chief\?v=/u);
+    expect(updated.avatarUrl).toMatch(/^zoya-avatar:\/\/agent\/chief\?v=/u);
     const storedAvatar = store.resolveAvatar("chief");
     expect(storedAvatar?.mimeType).toBe("image/png");
     await expect(readFile(storedAvatar?.path ?? "")).resolves.toEqual(Buffer.from(image));
@@ -252,7 +252,7 @@ describe("BotStore", () => {
   });
 
   it("restores the previous avatar when SQLite persistence fails", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-store-"));
+    const root = await mkdtemp(join(tmpdir(), "zoya-store-"));
     temporaryRoots.push(root);
     const store = new BotStore(join(root, "user-data"), join(root, "home"));
     await store.initialize();
@@ -279,7 +279,7 @@ describe("BotStore", () => {
   });
 
   it("rejects agent fields above their limits without truncating stored values", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-store-"));
+    const root = await mkdtemp(join(tmpdir(), "zoya-store-"));
     temporaryRoots.push(root);
     const store = new BotStore(join(root, "user-data"), join(root, "home"));
     await store.initialize();
@@ -300,8 +300,8 @@ describe("BotStore", () => {
     });
   });
 
-  it("keeps the OpenBot thread when the model changes provider", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-store-"));
+  it("keeps the Zoya thread when the model changes provider", async () => {
+    const root = await mkdtemp(join(tmpdir(), "zoya-store-"));
     temporaryRoots.push(root);
     const store = new BotStore(join(root, "user-data"), join(root, "home"));
     await store.initialize();
@@ -316,7 +316,7 @@ describe("BotStore", () => {
   });
 
   it("keeps provider sessions private and creates a new session when returning", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-store-"));
+    const root = await mkdtemp(join(tmpdir(), "zoya-store-"));
     temporaryRoots.push(root);
     const store = new BotStore(join(root, "user-data"), join(root, "home"));
     await store.initialize();
@@ -342,7 +342,7 @@ describe("BotStore", () => {
   });
 
   it("deletes agents persistently without reseeding examples", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-store-"));
+    const root = await mkdtemp(join(tmpdir(), "zoya-store-"));
     temporaryRoots.push(root);
     const userData = join(root, "user-data");
     const home = join(root, "home");

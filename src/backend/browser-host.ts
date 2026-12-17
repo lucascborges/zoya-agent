@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@zoya/contracts/input-limits";
 import type {
   BrowserBounds,
   BrowserControlAction,
@@ -10,8 +10,8 @@ import type {
   BrowserControlState,
   BrowserTab,
   BrowserVisibilityInput,
-} from "@openbot/contracts/ipc";
-import { type DynamicRecord, isBoolean, isNumber, isString } from "@openbot/contracts/runtime-values";
+} from "@zoya/contracts/ipc";
+import { type DynamicRecord, isBoolean, isNumber, isString } from "@zoya/contracts/runtime-values";
 import { app, type BrowserWindow, type Session, session, type WebContents, WebContentsView } from "electron";
 import { isCloseBrowserTabShortcut, isGlobalSearchShortcut } from "./browser-shortcuts";
 import { persistentBrowserUrl, xLoginUrlForLanding } from "./browser-state";
@@ -69,13 +69,13 @@ type BrowserAction =
   | { type: "forward" }
   | { type: "reload" };
 
-export const OPENBOT_BROWSER_NAMESPACE = "openbot_browser";
+export const ZOYA_BROWSER_NAMESPACE = "zoya_browser";
 
 export const BROWSER_DYNAMIC_TOOLS = [
   {
     type: "namespace",
-    name: OPENBOT_BROWSER_NAMESPACE,
-    description: "Operate OpenBot's private, persistent local browser.",
+    name: ZOYA_BROWSER_NAMESPACE,
+    description: "Operate Zoya's private, persistent local browser.",
     tools: [
       functionTool("open", "Open an HTTP(S) URL in a new tab.", {
         type: "object",
@@ -154,7 +154,7 @@ export class BrowserHost {
     this.#window = window;
     this.#downloadsRoot = downloadsRoot;
     this.#statePath = statePath;
-    this.#session = session.fromPartition("persist:openbot-browser", { cache: true });
+    this.#session = session.fromPartition("persist:zoya-browser", { cache: true });
     this.#configureSession();
   }
 
@@ -845,10 +845,10 @@ function snapshotScript(revision: number): string {
         return style.visibility !== 'hidden' && style.display !== 'none' && rect.width > 0 && rect.height > 0;
       })
       .slice(0, 500);
-    document.querySelectorAll('[data-openbot-ref]').forEach((node) => node.removeAttribute('data-openbot-ref'));
+    document.querySelectorAll('[data-zoya-ref]').forEach((node) => node.removeAttribute('data-zoya-ref'));
     const elements = nodes.map((node, index) => {
       const ref = revision + ':' + index;
-      node.setAttribute('data-openbot-ref', ref);
+      node.setAttribute('data-zoya-ref', ref);
       const name = (node.getAttribute('aria-label') || node.getAttribute('title') || node.getAttribute('placeholder') || node.innerText || node.value || '').trim().slice(0, 500);
       return {
         ref,
@@ -872,7 +872,7 @@ async function performAction(contents: WebContents, action: BrowserAction): Prom
     case "click": {
       const point = await contents.executeJavaScript(
         `(() => {
-          const node = document.querySelector('[data-openbot-ref=${JSON.stringify(action.ref)}]');
+          const node = document.querySelector('[data-zoya-ref=${JSON.stringify(action.ref)}]');
           if (!(node instanceof HTMLElement)) throw new Error('Element reference is no longer available.');
           node.scrollIntoView({ block: 'center', inline: 'center' });
           node.focus();
@@ -888,7 +888,7 @@ async function performAction(contents: WebContents, action: BrowserAction): Prom
       if (!isInputPoint(point)) throw new Error("Element does not have a clickable position.");
       if (point.direct === true) {
         await contents.executeJavaScript(
-          `document.querySelector('[data-openbot-ref=${JSON.stringify(action.ref)}]')?.click()`,
+          `document.querySelector('[data-zoya-ref=${JSON.stringify(action.ref)}]')?.click()`,
           true,
         );
         return;
@@ -919,7 +919,7 @@ async function performAction(contents: WebContents, action: BrowserAction): Prom
     case "type": {
       await contents.executeJavaScript(
         `(() => {
-          const node = document.querySelector('[data-openbot-ref=${JSON.stringify(action.ref)}]');
+          const node = document.querySelector('[data-zoya-ref=${JSON.stringify(action.ref)}]');
           if (!(node instanceof HTMLElement)) throw new Error('Element reference is no longer available.');
           node.focus();
           if ('value' in node) {
@@ -974,7 +974,7 @@ async function withDevToolsDebugger<T>(contents: WebContents, operation: () => P
   const attachedHere = !contents.debugger.isAttached();
   if (attachedHere) {
     contents.debugger.attach("1.3");
-    // Native input must also work while OpenBot is not the foreground application.
+    // Native input must also work while Zoya is not the foreground application.
     await contents.debugger.sendCommand("Emulation.setFocusEmulationEnabled", { enabled: true });
   }
   try {

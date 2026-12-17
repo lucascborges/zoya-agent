@@ -3,8 +3,8 @@ import { createEmailCodeDelivery } from "../src/server/email-delivery";
 import { type SmtpConnector, sendPrivateEmailCode, sendPrivateTeamInvite } from "../src/server/smtp-email-delivery";
 
 const SUCCESS_RESPONSES = [
-  "220 mail.privateemail.com ready",
-  "250-mail.privateemail.com",
+  "220 smtp.resend.com ready",
+  "250-smtp.resend.com",
   "250 AUTH LOGIN",
   "334 VXNlcm5hbWU6",
   "334 UGFzc3dvcmQ6",
@@ -37,26 +37,26 @@ describe("Private Email SMTP delivery", () => {
 
     await sendPrivateTeamInvite(
       {
-        host: "mail.privateemail.com",
+        host: "smtp.resend.com",
         port: 465,
-        username: "hello@openbot.run",
+        username: "resend",
         password: "app-password-value",
-        from: "hello@openbot.run",
+        from: "hello@zoya.com.ai",
       },
       {
         email: "alice@example.com",
         inviterEmail: "owner@example.com",
         serverName: "Studio Mac",
-        inviteUrl: "openbot://join?invite=one-time-token",
+        inviteUrl: "zoya://join?invite=one-time-token",
         role: "member",
       },
       connector,
     );
 
     expect(writes).toContain("RCPT TO:<alice@example.com>\r\n");
-    expect(writes[7]).toContain("Subject: Join Studio Mac on OpenBot");
+    expect(writes[7]).toContain("Subject: Join Studio Mac on Zoya");
     expect(writes[7]).toContain("owner@example.com invited you");
-    expect(writes[7]).toContain("openbot://join?invite=one-time-token");
+    expect(writes[7]).toContain("zoya://join?invite=one-time-token");
   });
 
   it("uses TLS on port 465 and sends the code without SMTP injection", async () => {
@@ -86,11 +86,11 @@ describe("Private Email SMTP delivery", () => {
 
     await sendPrivateEmailCode(
       {
-        host: "mail.privateemail.com",
+        host: "smtp.resend.com",
         port: 465,
-        username: "hello@openbot.run",
+        username: "resend",
         password: "app-password-value",
-        from: "hello@openbot.run",
+        from: "hello@zoya.com.ai",
       },
       {
         email: "person@example.com",
@@ -101,20 +101,20 @@ describe("Private Email SMTP delivery", () => {
     );
 
     expect(addresses).toEqual([
-      { hostname: "mail.privateemail.com", port: 465 },
+      { hostname: "smtp.resend.com", port: 465 },
       { secureTransport: "on", allowHalfOpen: false },
     ]);
     expect(writes.slice(0, 8)).toEqual([
-      "EHLO openbot.run\r\n",
+      "EHLO zoya.com.ai\r\n",
       "AUTH LOGIN\r\n",
-      `${btoa("hello@openbot.run")}\r\n`,
+      `${btoa("resend")}\r\n`,
       `${btoa("app-password-value")}\r\n`,
-      "MAIL FROM:<hello@openbot.run>\r\n",
+      "MAIL FROM:<hello@zoya.com.ai>\r\n",
       "RCPT TO:<person@example.com>\r\n",
       "DATA\r\n",
       expect.stringContaining("ABCD-EFGH"),
     ]);
-    expect(writes[7]).toContain("Subject: Your OpenBot sign-in code");
+    expect(writes[7]).toContain("Subject: Your Zoya sign-in code");
     expect(writes[7]?.endsWith("\r\n.\r\n")).toBe(true);
     expect(writes[8]).toBe("QUIT\r\n");
     expect(closed).toBe(true);
@@ -125,11 +125,11 @@ describe("Private Email SMTP delivery", () => {
     await expect(
       sendPrivateEmailCode(
         {
-          host: "mail.privateemail.com",
+          host: "smtp.resend.com",
           port: 465,
-          username: "hello@openbot.run",
+          username: "resend",
           password: "secret",
-          from: "hello@openbot.run",
+          from: "hello@zoya.com.ai",
         },
         {
           email: "person@example.com\r\nBcc: attacker@example.com",
@@ -160,11 +160,11 @@ describe("Private Email SMTP delivery", () => {
     const password = "private-app-password";
     const error = await sendPrivateEmailCode(
       {
-        host: "mail.privateemail.com",
+        host: "smtp.resend.com",
         port: 465,
-        username: "hello@openbot.run",
+        username: "resend",
         password,
-        from: "hello@openbot.run",
+        from: "hello@zoya.com.ai",
       },
       {
         email: "person@example.com",
@@ -212,11 +212,11 @@ describe("Private Email SMTP delivery", () => {
 
     await sendPrivateEmailCode(
       {
-        host: "mail.privateemail.com",
+        host: "smtp.resend.com",
         port: 465,
-        username: "hello@openbot.run",
+        username: "resend",
         password: "app-password-value",
-        from: "hello@openbot.run",
+        from: "hello@zoya.com.ai",
       },
       {
         email: "person@example.com",
@@ -233,7 +233,7 @@ describe("Private Email SMTP delivery", () => {
   it("rejects partial SMTP configuration", () => {
     expect(() =>
       createEmailCodeDelivery({
-        EMAIL_SMTP_HOST: "mail.privateemail.com",
+        EMAIL_SMTP_HOST: "smtp.resend.com",
       }),
     ).toThrow("SMTP email delivery configuration is incomplete.");
   });

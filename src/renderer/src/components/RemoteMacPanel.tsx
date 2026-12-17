@@ -1,10 +1,10 @@
 import RFB from "@novnc/novnc";
-import type { RemoteMacSession, ServerSummary } from "@openbot/contracts/ipc";
+import type { RemoteMacSession, ServerSummary } from "@zoya/contracts/ipc";
 import { createEffect, createMemo, createSignal, onCleanup, Show } from "solid-js";
 import { PanelResizer } from "./PanelResizer";
 import { Button } from "./ui";
 
-export const REMOTE_DESKTOP_PANEL_STORAGE_KEY = "openbot:remote-desktop-panel-width";
+export const REMOTE_DESKTOP_PANEL_STORAGE_KEY = "zoya:remote-desktop-panel-width";
 export const REMOTE_DESKTOP_PANEL_DEFAULT = 520;
 export const REMOTE_DESKTOP_PANEL_MIN = 320;
 export const REMOTE_DESKTOP_PANEL_MAX = 1800;
@@ -83,7 +83,7 @@ export function RemoteMacPanel(props: RemoteMacPanelProps) {
       client.resizeSession = false;
       client.focusOnClick = true;
       client.showDotCursor = true;
-      const paletteBackground = getComputedStyle(targetElement).getPropertyValue("--openbot-vnc-background").trim();
+      const paletteBackground = getComputedStyle(targetElement).getPropertyValue("--zoya-vnc-background").trim();
       if (paletteBackground) client.background = paletteBackground;
       client.qualityLevel = 7;
       client.compressionLevel = 2;
@@ -108,7 +108,7 @@ export function RemoteMacPanel(props: RemoteMacPanelProps) {
           setViewerError("The Remote Desktop session is unavailable.");
           return;
         }
-        void window.openbot.remoteMac
+        void window.zoya.remoteMac
           .getCredentials(sessionId)
           .then((credentials) => {
             if (rfb !== client) return;
@@ -122,9 +122,7 @@ export function RemoteMacPanel(props: RemoteMacPanelProps) {
           .catch((error) => {
             if (rfb !== client) return;
             setViewerState("error");
-            setViewerError(
-              error instanceof Error ? error.message : "OpenBot could not authorize Remote Desktop access.",
-            );
+            setViewerError(error instanceof Error ? error.message : "Zoya could not authorize Remote Desktop access.");
           });
       };
       const handleSecurityFailure = (event: CustomEvent<{ reason?: string }>) => {

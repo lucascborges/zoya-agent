@@ -1,7 +1,7 @@
 import { chmod, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
+import { INPUT_LIMITS } from "@zoya/contracts/input-limits";
+import { isDynamicRecord, isNumber, isString } from "@zoya/contracts/runtime-values";
 
 interface CredentialCipher {
   encrypt: (value: string) => Buffer;

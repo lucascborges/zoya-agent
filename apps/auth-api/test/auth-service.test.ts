@@ -145,7 +145,7 @@ describe("email one-time codes", () => {
     }
   });
 
-  it("signs in once and stores an OpenBot session", async () => {
+  it("signs in once and stores an Zoya session", async () => {
     const repository = new MemoryAuthRepository();
     let deliveredCode = "";
     const service = new AuthService({

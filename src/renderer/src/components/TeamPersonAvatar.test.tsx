@@ -1,5 +1,5 @@
-import type { TeamPresenceMember } from "@openbot/contracts/ipc";
 import { fireEvent, render } from "@solidjs/testing-library";
+import type { TeamPresenceMember } from "@zoya/contracts/ipc";
 import { describe, expect, it } from "vitest";
 import { TeamPersonAvatar } from "./TeamPersonAvatar";
 
@@ -8,7 +8,7 @@ const member: TeamPresenceMember = {
   username: "alice@example.com",
   email: "alice@example.com",
   name: "Alice",
-  avatarUrl: "https://api.openbot.run/v1/avatars/member-1?v=image-1",
+  avatarUrl: "https://api.zoya.com.ai/v1/avatars/member-1?v=image-1",
   role: "member",
   createdAt: "2026-08-19T08:00:00.000Z",
   disabled: false,

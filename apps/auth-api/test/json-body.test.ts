@@ -3,7 +3,7 @@ import { JSON_BODY_LIMIT, readJsonObject } from "../src/server/json-body";
 
 describe("readJsonObject", () => {
   it("reads a JSON object within the request limit", async () => {
-    const request = new Request("https://openbot.run/test", {
+    const request = new Request("https://zoya.com.ai/test", {
       method: "POST",
       body: JSON.stringify({ email: "owner@example.com" }),
     });
@@ -12,7 +12,7 @@ describe("readJsonObject", () => {
   });
 
   it("rejects non-object JSON", async () => {
-    const request = new Request("https://openbot.run/test", {
+    const request = new Request("https://zoya.com.ai/test", {
       method: "POST",
       body: "[]",
     });
@@ -24,7 +24,7 @@ describe("readJsonObject", () => {
   });
 
   it("rejects a streamed body above the request limit", async () => {
-    const request = new Request("https://openbot.run/test", {
+    const request = new Request("https://zoya.com.ai/test", {
       method: "POST",
       body: JSON.stringify({ value: "x".repeat(JSON_BODY_LIMIT) }),
     });

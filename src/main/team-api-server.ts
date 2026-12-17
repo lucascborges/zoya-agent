@@ -3,8 +3,8 @@ import { createServer, type Server, type ServerResponse } from "node:http";
 import { createRequire } from "node:module";
 import { createConnection, type Socket } from "node:net";
 import { basename, dirname, join } from "node:path";
-import { isAvatarMimeType } from "@openbot/contracts/avatar-images";
-import { ATTACHMENT_LIMITS, AVATAR_IMAGE_LIMITS, INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { isAvatarMimeType } from "@zoya/contracts/avatar-images";
+import { ATTACHMENT_LIMITS, AVATAR_IMAGE_LIMITS, INPUT_LIMITS } from "@zoya/contracts/input-limits";
 import {
   type AgentEvent,
   type CentralAuthUser,
@@ -26,8 +26,8 @@ import {
   type TeamRealtimeEvent,
   type UpdateBotInput,
   type UpdateQueuedMessageInput,
-} from "@openbot/contracts/ipc";
-import { type DynamicRecord, isBoolean, isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
+} from "@zoya/contracts/ipc";
+import { type DynamicRecord, isBoolean, isDynamicRecord, isNumber, isString } from "@zoya/contracts/runtime-values";
 import type * as Ws from "ws";
 import type { AgentService } from "../backend/agent-service";
 import type { BrowserHost } from "../backend/browser-host";
@@ -113,11 +113,11 @@ export class TeamApiServer {
   readonly #desktopClients = new Map<Ws.WebSocket, { token: string; target: Socket }>();
   readonly #webSockets = new webSockets.WebSocketServer({
     noServer: true,
-    handleProtocols: (protocols) => (protocols.has("openbot-events") ? "openbot-events" : false),
+    handleProtocols: (protocols) => (protocols.has("zoya-events") ? "zoya-events" : false),
   });
   readonly #desktopWebSockets = new webSockets.WebSocketServer({
     noServer: true,
-    handleProtocols: (protocols) => (protocols.has("openbot-desktop") ? "openbot-desktop" : false),
+    handleProtocols: (protocols) => (protocols.has("zoya-desktop") ? "zoya-desktop" : false),
   });
   #server: Server | null = null;
   #port: number | null = null;
@@ -139,21 +139,21 @@ export class TeamApiServer {
     this.#server.on("upgrade", (request, socket, head) => {
       const url = new URL(request.url ?? "/", "http://127.0.0.1");
       const protocols = (request.headers["sec-websocket-protocol"] ?? "").split(",").map((value) => value.trim());
-      const encodedToken = protocols.find((value) => value.startsWith("openbot-token."));
-      const token = encodedToken?.slice("openbot-token.".length) ?? "";
+      const encodedToken = protocols.find((value) => value.startsWith("zoya-token."));
+      const token = encodedToken?.slice("zoya-token.".length) ?? "";
       const member = token.length <= 512 ? this.#options.store.authenticate(token) : null;
       if (!member) {
         socket.write("HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n");
         socket.destroy();
         return;
       }
-      if (url.pathname === "/v1/events" && protocols.includes("openbot-events")) {
+      if (url.pathname === "/v1/events" && protocols.includes("zoya-events")) {
         this.#webSockets.handleUpgrade(request, socket, head, (client) => {
           this.#connectEvents(client, token, member.id);
         });
         return;
       }
-      if (url.pathname === "/v1/remote-desktop" && protocols.includes("openbot-desktop")) {
+      if (url.pathname === "/v1/remote-desktop" && protocols.includes("zoya-desktop")) {
         if (!this.#options.getRemoteMac().online || !this.#options.getRemoteDesktopPassword?.()) {
           socket.write("HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n");
           socket.destroy();
@@ -326,7 +326,7 @@ export class TeamApiServer {
               identity.serverId,
             )
           : null;
-        if (!user) return this.#json(response, 401, { error: "OpenBot sign-in is required." });
+        if (!user) return this.#json(response, 401, { error: "Zoya sign-in is required." });
         this.#checkRate(request, user.email);
         const result = await this.#options.store.acceptInviteWithAccount(
           stringField(body, "inviteToken", false, INPUT_LIMITS.identifier),
@@ -352,7 +352,7 @@ export class TeamApiServer {
               identity.serverId,
             )
           : null;
-        if (!user) return this.#json(response, 401, { error: "OpenBot sign-in is required." });
+        if (!user) return this.#json(response, 401, { error: "Zoya sign-in is required." });
         this.#checkRate(request, user.email);
         return this.#json(response, 200, await this.#options.store.loginWithAccount(user));
       }

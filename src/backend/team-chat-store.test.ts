@@ -4,8 +4,8 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { OpenBotDatabase } from "./openbot-database";
 import { directThreadId, TeamChatStore } from "./team-chat-store";
+import { ZoyaDatabase } from "./zoya-database";
 
 const roots: string[] = [];
 
@@ -15,9 +15,9 @@ afterEach(async () => {
 
 describe("TeamChatStore", () => {
   it("stores one durable and idempotent direct thread per member pair", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-direct-chat-"));
+    const root = await mkdtemp(join(tmpdir(), "zoya-direct-chat-"));
     roots.push(root);
-    const database = new OpenBotDatabase(root);
+    const database = new ZoyaDatabase(root);
     await database.initialize();
     const chat = new TeamChatStore(database);
 
@@ -59,7 +59,7 @@ describe("TeamChatStore", () => {
     });
     database.close();
 
-    const restoredDatabase = new OpenBotDatabase(root);
+    const restoredDatabase = new ZoyaDatabase(root);
     await restoredDatabase.initialize();
     const restored = new TeamChatStore(restoredDatabase);
     expect(restored.readConversation("member-alice", "member-bob").messages).toHaveLength(2);

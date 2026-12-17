@@ -1,53 +1,55 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "openbot-auth-api",
+  "name": "zoya-auth-api",
+  "workers_dev": false,
+  "routes": [{ "pattern": "api.zoya.com.ai/*", "zone_name": "zoya.com.ai" }],
   "compatibility_date": "2026-08-18",
   "compatibility_flags": ["nodejs_compat"],
   "main": "@tanstack/solid-start/server-entry",
   "vars": {
     "AUTH_EXPOSE_DEVELOPMENT_CODE": "false",
-    "EMAIL_SMTP_HOST": "mail.privateemail.com",
+    "EMAIL_SMTP_HOST": "smtp.resend.com",
     "EMAIL_SMTP_PORT": "465",
-    "EMAIL_SMTP_USERNAME": "hello@openbot.run",
-    "EMAIL_FROM": "hello@openbot.run",
-    "CLOUDFLARE_ACCOUNT_ID": "1727745925da016ed083b7537389c98e",
-    "CLOUDFLARE_ZONE_ID": "bac5e044ba951c390229f0e93673ebd3",
-    "CLOUDFLARE_TUNNEL_DOMAIN": "openbot.run"
+    "EMAIL_SMTP_USERNAME": "resend",
+    "EMAIL_FROM": "hello@zoya.com.ai",
+    "CLOUDFLARE_ACCOUNT_ID": "f8dc251e4033ad771e6bbe0316bd65a8",
+    "CLOUDFLARE_ZONE_ID": "2c08b05de51c4cf7c76a7fa47b5f8fd2",
+    "CLOUDFLARE_TUNNEL_DOMAIN": "zoya.com.ai"
   },
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "openbot-auth",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_name": "zoya-auth",
+      "database_id": "4ec98728-17f8-4ef6-bb43-d965bd626f3b",
       "migrations_dir": "migrations"
     }
   ],
   "r2_buckets": [
     {
       "binding": "AVATARS",
-      "bucket_name": "openbot-avatars",
-      "preview_bucket_name": "openbot-avatars-test"
+      "bucket_name": "zoya-avatars",
+      "preview_bucket_name": "zoya-avatars-test"
     }
   ],
   "env": {
     "test": {
-      "name": "openbot-auth-api-test",
+      "name": "zoya-auth-api-test",
       "workers_dev": true,
       "preview_urls": false,
       "vars": {
         "AUTH_EXPOSE_DEVELOPMENT_CODE": "false",
-        "EMAIL_SMTP_HOST": "mail.privateemail.com",
+        "EMAIL_SMTP_HOST": "smtp.resend.com",
         "EMAIL_SMTP_PORT": "465",
-        "EMAIL_SMTP_USERNAME": "hello@openbot.run",
-        "EMAIL_FROM": "hello@openbot.run",
-        "CLOUDFLARE_ACCOUNT_ID": "1727745925da016ed083b7537389c98e",
-        "CLOUDFLARE_ZONE_ID": "bac5e044ba951c390229f0e93673ebd3",
-        "CLOUDFLARE_TUNNEL_DOMAIN": "openbot.run"
+        "EMAIL_SMTP_USERNAME": "resend",
+        "EMAIL_FROM": "hello@zoya.com.ai",
+        "CLOUDFLARE_ACCOUNT_ID": "f8dc251e4033ad771e6bbe0316bd65a8",
+        "CLOUDFLARE_ZONE_ID": "2c08b05de51c4cf7c76a7fa47b5f8fd2",
+        "CLOUDFLARE_TUNNEL_DOMAIN": "zoya.com.ai"
       },
       "d1_databases": [
         {
           "binding": "DB",
-          "database_name": "openbot-auth-test",
+          "database_name": "zoya-auth-test",
           "database_id": "38f1a836-6c70-44bb-bbf3-f0bbc5b766b3",
           "migrations_dir": "migrations"
         }
@@ -55,7 +57,7 @@
       "r2_buckets": [
         {
           "binding": "AVATARS",
-          "bucket_name": "openbot-avatars-test"
+          "bucket_name": "zoya-avatars-test"
         }
       ]
     }

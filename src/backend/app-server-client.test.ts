@@ -3,7 +3,7 @@
 import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { isString } from "@openbot/contracts/runtime-values";
+import { isString } from "@zoya/contracts/runtime-values";
 import { afterEach, describe, expect, it } from "vitest";
 import { CodexAppServerClient } from "./app-server-client";
 import { decodeRecordResponse, isRecord } from "./protocol";
@@ -76,7 +76,7 @@ function createClient(executable: string, timeout: number): CodexAppServerClient
 }
 
 async function createFakeCodex(): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), "openbot-fake-codex-"));
+  const root = await mkdtemp(join(tmpdir(), "zoya-fake-codex-"));
   temporaryRoots.push(root);
   const executable = join(root, "codex");
   await writeFile(

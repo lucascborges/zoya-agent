@@ -1,4 +1,4 @@
-import { ONE_TIME_CODE_ALPHABET, ONE_TIME_CODE_LENGTH } from "@openbot/contracts/validation";
+import { ONE_TIME_CODE_ALPHABET, ONE_TIME_CODE_LENGTH } from "@zoya/contracts/validation";
 import { createEffect, createMemo, createSignal, createUniqueId, For, Show, untrack } from "solid-js";
 import { Input } from "./ui";
 
@@ -17,7 +17,7 @@ interface OtpInputProps {
 }
 
 export function OtpInput(props: OtpInputProps) {
-  const inputId = `openbot-otp-${createUniqueId()}`;
+  const inputId = `zoya-otp-${createUniqueId()}`;
   const messageId = `${inputId}-message`;
   const initialSlots = toSlots(untrack(() => props.value));
   const [slots, setSlots] = createSignal(initialSlots);
@@ -29,7 +29,7 @@ export function OtpInput(props: OtpInputProps) {
   const status = () => props.status ?? "idle";
   const disabled = () => Boolean(props.disabled || status() === "verifying" || status() === "success");
   const message = createMemo(() => {
-    if (status() === "success") return props.successMessage ?? "Verified. Opening OpenBot…";
+    if (status() === "success") return props.successMessage ?? "Verified. Opening Zoya…";
     if (status() === "error") return props.errorMessage ?? "That code is incorrect. Try again.";
     if (status() === "verifying") return "Verifying…";
     return props.hint;

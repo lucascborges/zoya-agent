@@ -1,4 +1,4 @@
-import type { TeamPresenceMember } from "@openbot/contracts/ipc";
+import type { TeamPresenceMember } from "@zoya/contracts/ipc";
 import { blobatar } from "blobatar/blob";
 import { createEffect, createMemo, createSignal, Show } from "solid-js";
 

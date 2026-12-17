@@ -4,7 +4,7 @@ import {
   normalizeOneTimeCode as normalizeSharedOneTimeCode,
   ONE_TIME_CODE_ALPHABET,
   ONE_TIME_CODE_LENGTH,
-} from "@openbot/contracts/validation";
+} from "@zoya/contracts/validation";
 
 import { randomToken, sha256 } from "./crypto";
 import type { AuthRepository, AuthUser, EmailCodeDelivery, EmailVerificationResult } from "./types";
@@ -84,7 +84,7 @@ export class AuthService {
     } catch (error) {
       console.error("Email code delivery failed:", safeDeliveryError(error));
       await this.#repository.cancelEmailChallenge(challengeHash, now);
-      throw new AuthServiceError(502, "email_delivery_failed", "OpenBot could not send the sign-in code.");
+      throw new AuthServiceError(502, "email_delivery_failed", "Zoya could not send the sign-in code.");
     }
 
     return {

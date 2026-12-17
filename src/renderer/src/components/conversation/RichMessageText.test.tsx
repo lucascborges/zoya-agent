@@ -1,5 +1,5 @@
-import { serializeAttachmentReference } from "@openbot/contracts/attachment-references";
 import { fireEvent, render, screen } from "@solidjs/testing-library";
+import { serializeAttachmentReference } from "@zoya/contracts/attachment-references";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { RichMessageText } from "./RichMessageText";
 

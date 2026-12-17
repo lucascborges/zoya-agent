@@ -4,8 +4,8 @@ import type {
   AgentProviderId,
   AgentProviderStatus,
   AgentStatus,
-} from "@openbot/contracts/ipc";
-import { isClaudeModel } from "@openbot/contracts/ipc";
+} from "@zoya/contracts/ipc";
+import { isClaudeModel } from "@zoya/contracts/ipc";
 import { createEffect, createMemo, createSignal, For, onSettled, Show, untrack } from "solid-js";
 import { Listbox, Popover, Tabs } from "./ui";
 

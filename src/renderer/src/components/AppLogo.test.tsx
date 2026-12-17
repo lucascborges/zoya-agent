@@ -57,7 +57,7 @@ describe("AppLogo", () => {
     });
 
     expect(logo).toHaveAttribute("role", "button");
-    expect(logo).toHaveAttribute("aria-label", "Animate OpenBot logo");
+    expect(logo).toHaveAttribute("aria-label", "Animate Zoya logo");
 
     await fireEvent.pointerMove(logo, { clientX: 100, clientY: 25, pointerType: "mouse" });
     expect(logo.style.getPropertyValue("--app-logo-eye-x")).toBe("2.4%");

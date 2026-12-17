@@ -12,12 +12,12 @@
 
 .account-login-screen {
   padding: 32px 24px;
-  background: var(--openbot-bg-canvas);
+  background: var(--zoya-bg-canvas);
 }
 
 .initial-setup-screen {
   padding: 52px 24px 32px;
-  background: radial-gradient(circle at 50% 18%, var(--openbot-hover), transparent 34%), var(--openbot-bg-canvas);
+  background: radial-gradient(circle at 50% 18%, var(--zoya-hover), transparent 34%), var(--zoya-bg-canvas);
 }
 
 .account-login-shell {
@@ -42,8 +42,8 @@
 }
 
 .account-login-wordmark {
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-xl);
+  color: var(--zoya-text-primary);
+  font-size: var(--zoya-text-xl);
   font-weight: 620;
   letter-spacing: -0.015em;
   line-height: 22px;
@@ -58,11 +58,11 @@
 }
 
 .app-logo {
-  --app-logo-background: var(--openbot-logo-production);
+  --app-logo-background: var(--zoya-logo-production);
   position: relative;
   display: inline-block;
   overflow: hidden;
-  border-radius: var(--openbot-radius-logo);
+  border-radius: var(--zoya-radius-logo);
   isolation: isolate;
 }
 
@@ -71,15 +71,15 @@
 }
 
 .app-logo[data-interactive="true"]:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--openbot-text-primary);
+  box-shadow: inset 0 0 0 2px var(--zoya-text-primary);
 }
 
 .app-logo[data-variant="dev"] {
-  --app-logo-background: var(--openbot-logo-dev);
+  --app-logo-background: var(--zoya-logo-dev);
 }
 
 .app-logo[data-variant="preview"] {
-  --app-logo-background: var(--openbot-logo-preview);
+  --app-logo-background: var(--zoya-logo-preview);
 }
 
 .app-logo-background {
@@ -88,7 +88,7 @@
 
 .app-logo-eye {
   fill: none;
-  stroke: var(--openbot-logo-eye);
+  stroke: var(--zoya-logo-eye);
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 9.5px;
@@ -100,7 +100,7 @@
   pointer-events: none;
   transform: translate(var(--app-logo-eye-x, 0%), var(--app-logo-eye-y, 0%));
   transform-origin: center;
-  transition: transform var(--openbot-duration-normal) cubic-bezier(0.23, 1, 0.32, 1);
+  transition: transform var(--zoya-duration-normal) cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .app-logo-eye-left {
@@ -220,15 +220,15 @@
   }
 
   22% {
-    fill: var(--openbot-logo-dev);
+    fill: var(--zoya-logo-dev);
   }
 
   48% {
-    fill: var(--openbot-logo-preview);
+    fill: var(--zoya-logo-preview);
   }
 
   74% {
-    fill: var(--openbot-logo-production);
+    fill: var(--zoya-logo-production);
   }
 }
 
@@ -293,8 +293,8 @@
 
 .account-login h1 {
   margin: 0;
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-3xl);
+  color: var(--zoya-text-primary);
+  font-size: var(--zoya-text-3xl);
   font-weight: 580;
   letter-spacing: -0.035em;
   line-height: 30px;
@@ -302,20 +302,20 @@
 
 .account-login-description {
   margin: 8px 0 0;
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-lg);
+  color: var(--zoya-text-secondary);
+  font-size: var(--zoya-text-lg);
   line-height: 21px;
 }
 
 .account-login-description strong {
-  color: var(--openbot-text-primary);
+  color: var(--zoya-text-primary);
   font-weight: 560;
 }
 
 .account-login-error {
   margin: 0;
-  color: var(--openbot-danger);
-  font-size: var(--openbot-text-sm);
+  color: var(--zoya-danger);
+  font-size: var(--zoya-text-sm);
   line-height: 17px;
   text-align: left;
 }
@@ -331,8 +331,8 @@
   justify-content: center;
   gap: 9px;
   margin-top: 28px;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-md);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-md);
 }
 
 .account-login-spinner,
@@ -340,9 +340,9 @@
   width: 14px;
   height: 14px;
   flex: 0 0 auto;
-  border: 1.5px solid var(--openbot-border-strong);
+  border: 1.5px solid var(--zoya-border-strong);
   border-top-color: currentColor;
-  border-radius: var(--openbot-radius-pill);
+  border-radius: var(--zoya-radius-pill);
   animation: account-login-spin 900ms linear infinite;
 }
 
@@ -358,16 +358,16 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 1px solid var(--openbot-border-strong);
-  border-radius: var(--openbot-radius-md);
-  background: var(--openbot-surface-light);
-  color: var(--openbot-text-on-light);
-  font-size: var(--openbot-text-md);
+  border: 1px solid var(--zoya-border-strong);
+  border-radius: var(--zoya-radius-md);
+  background: var(--zoya-surface-light);
+  color: var(--zoya-text-on-light);
+  font-size: var(--zoya-text-md);
   font-weight: 650;
   transition:
-    background-color var(--openbot-duration-normal) ease,
-    border-color var(--openbot-duration-normal) ease,
-    transform var(--openbot-duration-fast) cubic-bezier(0.23, 1, 0.32, 1);
+    background-color var(--zoya-duration-normal) ease,
+    border-color var(--zoya-duration-normal) ease,
+    transform var(--zoya-duration-fast) cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .account-login > .account-login-primary {
@@ -390,37 +390,37 @@
 .account-login-form input:not(.otp-input-native) {
   width: 100%;
   height: 44px;
-  border: 1px solid var(--openbot-border-strong);
-  border-radius: var(--openbot-radius-md);
+  border: 1px solid var(--zoya-border-strong);
+  border-radius: var(--zoya-radius-md);
   outline: 0;
-  background: var(--openbot-bg-control);
+  background: var(--zoya-bg-control);
   padding: 0 12px;
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-lg);
+  color: var(--zoya-text-primary);
+  font-size: var(--zoya-text-lg);
   transition:
-    border-color var(--openbot-duration-normal) ease,
-    background-color var(--openbot-duration-normal) ease,
-    box-shadow var(--openbot-duration-normal) ease;
+    border-color var(--zoya-duration-normal) ease,
+    background-color var(--zoya-duration-normal) ease,
+    box-shadow var(--zoya-duration-normal) ease;
 }
 
 .account-login-form input:not(.otp-input-native):focus {
-  border-color: var(--openbot-border-focus);
-  background: var(--openbot-bg-surface);
-  box-shadow: 0 0 0 3px var(--openbot-accent-soft);
+  border-color: var(--zoya-border-focus);
+  background: var(--zoya-bg-surface);
+  box-shadow: 0 0 0 3px var(--zoya-accent-soft);
 }
 
 .account-login-form input:not(.otp-input-native)[aria-invalid="true"] {
-  border-color: var(--openbot-danger);
+  border-color: var(--zoya-danger);
 }
 
 .account-login-form input:not(.otp-input-native)::placeholder {
-  color: var(--openbot-text-placeholder);
+  color: var(--zoya-text-placeholder);
 }
 
 .account-login-field-error {
   margin: -2px 0 0;
-  color: var(--openbot-danger);
-  font-size: var(--openbot-text-sm);
+  color: var(--zoya-danger);
+  font-size: var(--zoya-text-sm);
   line-height: 16px;
   text-align: left;
 }
@@ -433,7 +433,7 @@
 
 .account-login-code-actions {
   width: 100%;
-  min-height: var(--openbot-control-sm);
+  min-height: var(--zoya-control-sm);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -454,9 +454,9 @@
 
 .account-login-development-code {
   margin: 0;
-  color: var(--openbot-warning);
+  color: var(--zoya-warning);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: var(--openbot-text-xs);
+  font-size: var(--zoya-text-xs);
   line-height: 16px;
   text-align: left;
 }
@@ -514,7 +514,7 @@
 .otp-input-focus-ring {
   width: var(--otp-slot-size);
   height: var(--otp-slot-height);
-  border-radius: var(--openbot-radius-md);
+  border-radius: var(--zoya-radius-md);
 }
 
 .otp-input-slot {
@@ -522,17 +522,17 @@
   display: grid;
   flex: 0 0 var(--otp-slot-size);
   place-items: center;
-  border: 1px solid var(--openbot-border-strong);
-  background: var(--openbot-bg-control);
-  color: var(--openbot-text-primary);
-  font-family: var(--openbot-font-mono);
-  font-size: var(--openbot-text-xl);
-  font-weight: var(--openbot-weight-semibold);
+  border: 1px solid var(--zoya-border-strong);
+  background: var(--zoya-bg-control);
+  color: var(--zoya-text-primary);
+  font-family: var(--zoya-font-mono);
+  font-size: var(--zoya-text-xl);
+  font-weight: var(--zoya-weight-semibold);
   line-height: 1;
   transition:
-    border-color var(--openbot-duration-normal) ease,
-    background-color var(--openbot-duration-normal) ease,
-    color var(--openbot-duration-normal) ease;
+    border-color var(--zoya-duration-normal) ease,
+    background-color var(--zoya-duration-normal) ease,
+    color var(--zoya-duration-normal) ease;
 }
 
 .otp-input-slot[data-otp-index="4"] {
@@ -544,16 +544,16 @@
   z-index: 1;
   top: 0;
   left: 0;
-  border: 1px solid var(--openbot-border-focus);
-  box-shadow: var(--openbot-focus-ring);
+  border: 1px solid var(--zoya-border-focus);
+  box-shadow: var(--zoya-focus-ring);
   opacity: 0;
   pointer-events: none;
   transform: translateX(
     calc(var(--otp-active-index) * (var(--otp-slot-size) + var(--otp-slot-gap)) + var(--otp-group-offset))
   );
   transition:
-    transform var(--openbot-duration-normal) var(--openbot-ease-out),
-    opacity var(--openbot-duration-normal) ease;
+    transform var(--zoya-duration-normal) var(--zoya-ease-out),
+    opacity var(--zoya-duration-normal) ease;
 }
 
 .otp-input-focus-ring[data-visible="true"] {
@@ -563,7 +563,7 @@
 .otp-input-character {
   position: relative;
   z-index: 1;
-  animation: otp-character-enter var(--openbot-duration-overlay) var(--openbot-ease-out);
+  animation: otp-character-enter var(--zoya-duration-overlay) var(--zoya-ease-out);
 }
 
 .otp-input-caret {
@@ -573,7 +573,7 @@
   left: 50%;
   width: 1px;
   height: 24px;
-  background: var(--openbot-text-primary);
+  background: var(--zoya-text-primary);
   animation: otp-caret-blink 1s steps(1, end) infinite;
   transform: translateX(-50%);
 }
@@ -583,23 +583,23 @@
 }
 
 .otp-input[data-status="verifying"] .otp-input-slot {
-  color: var(--openbot-text-secondary);
+  color: var(--zoya-text-secondary);
 }
 
 .otp-input[data-status="error"] .otp-input-slot {
-  border-color: var(--openbot-danger);
-  background: var(--openbot-danger-soft);
+  border-color: var(--zoya-danger);
+  background: var(--zoya-danger-soft);
 }
 
 .otp-input[data-status="error"] .otp-input-focus-ring {
-  border-color: var(--openbot-danger);
-  box-shadow: 0 0 0 3px var(--openbot-danger-soft);
+  border-color: var(--zoya-danger);
+  box-shadow: 0 0 0 3px var(--zoya-danger-soft);
 }
 
 .otp-input[data-status="success"] .otp-input-slot {
-  border-color: var(--openbot-success);
-  background: var(--openbot-success-soft);
-  color: var(--openbot-success);
+  border-color: var(--zoya-success);
+  background: var(--zoya-success-soft);
+  color: var(--zoya-success);
 }
 
 .otp-input-success {
@@ -607,7 +607,7 @@
   height: 16px;
   flex: 0 0 auto;
   overflow: visible;
-  color: var(--openbot-success);
+  color: var(--zoya-success);
 }
 
 .otp-input-success path {
@@ -618,7 +618,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 2;
-  animation: otp-check-draw 350ms var(--openbot-duration-fast) var(--openbot-ease-out) forwards;
+  animation: otp-check-draw 350ms var(--zoya-duration-fast) var(--zoya-ease-out) forwards;
 }
 
 .otp-input-message {
@@ -628,18 +628,18 @@
   justify-content: center;
   gap: 5px;
   margin: 0;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-sm);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-sm);
   line-height: 17px;
   text-align: center;
 }
 
 .otp-input[data-status="error"] .otp-input-message {
-  color: var(--openbot-danger);
+  color: var(--zoya-danger);
 }
 
 .otp-input[data-status="success"] .otp-input-message {
-  color: var(--openbot-success);
+  color: var(--zoya-success);
 }
 
 @keyframes otp-character-enter {
@@ -664,12 +664,12 @@
 
 @media (hover: hover) and (pointer: fine) {
   .account-login-primary:hover:not(:disabled) {
-    background: var(--openbot-text-primary);
+    background: var(--zoya-text-primary);
   }
 
   .account-login-form input:not(.otp-input-native):hover:not(:focus) {
-    border-color: var(--openbot-border-strong);
-    background: var(--openbot-bg-surface);
+    border-color: var(--zoya-border-strong);
+    background: var(--zoya-bg-surface);
   }
 }
 
@@ -704,8 +704,8 @@
   align-items: center;
   gap: 7px;
   overflow: hidden;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-xs);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -714,27 +714,27 @@
   width: 6px;
   height: 6px;
   flex: 0 0 auto;
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-teal);
-  box-shadow: 0 0 0 3px var(--openbot-success-soft);
+  border-radius: var(--zoya-radius-pill);
+  background: var(--zoya-teal);
+  box-shadow: 0 0 0 3px var(--zoya-success-soft);
 }
 
 .initial-setup-signout,
 .initial-setup-back {
   border: 0;
   background: transparent;
-  color: var(--openbot-text-muted);
+  color: var(--zoya-text-muted);
 }
 
 .initial-setup-signout {
   margin-left: 2px;
   padding: 5px 7px;
-  font-size: var(--openbot-text-xs);
+  font-size: var(--zoya-text-xs);
 }
 
 .initial-setup-signout:hover,
 .initial-setup-back:hover {
-  color: var(--openbot-text-secondary);
+  color: var(--zoya-text-secondary);
 }
 
 .initial-setup-back {
@@ -743,12 +743,12 @@
   display: grid;
   place-items: center;
   margin-right: 3px;
-  border-radius: var(--openbot-radius-pill);
+  border-radius: var(--zoya-radius-pill);
   padding: 0;
 }
 
 .initial-setup-back:hover {
-  background: var(--openbot-hover);
+  background: var(--zoya-hover);
 }
 
 .initial-setup-back svg {
@@ -763,7 +763,7 @@
 .initial-setup-eyebrow {
   margin: 0 0 9px;
   color: var(--text-muted);
-  font-size: var(--openbot-text-xs);
+  font-size: var(--zoya-text-xs);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -772,7 +772,7 @@
 .initial-setup h1 {
   margin: 0;
   color: var(--text-primary);
-  font-size: var(--openbot-text-display);
+  font-size: var(--zoya-text-display);
   font-weight: 560;
   letter-spacing: -0.035em;
   line-height: 1.1;
@@ -782,7 +782,7 @@
   max-width: 540px;
   margin: 12px 0 0;
   color: var(--text-secondary);
-  font-size: var(--openbot-text-lg);
+  font-size: var(--zoya-text-lg);
   line-height: 1.55;
 }
 
@@ -801,21 +801,21 @@
   grid-template-columns: 48px minmax(0, 1fr) 20px;
   align-items: center;
   gap: 15px;
-  border: 1px solid var(--openbot-border);
-  border-radius: var(--openbot-radius-lg);
-  background: var(--openbot-bg-canvas);
+  border: 1px solid var(--zoya-border);
+  border-radius: var(--zoya-radius-lg);
+  background: var(--zoya-bg-canvas);
   padding: 15px 17px;
-  color: var(--openbot-white);
+  color: var(--zoya-white);
   text-align: left;
   transition:
-    border-color var(--openbot-duration-normal) ease,
-    background-color var(--openbot-duration-normal) ease,
-    transform var(--openbot-duration-fast) ease;
+    border-color var(--zoya-duration-normal) ease,
+    background-color var(--zoya-duration-normal) ease,
+    transform var(--zoya-duration-fast) ease;
 }
 
 .setup-route-button:hover {
-  border-color: var(--openbot-text-dim);
-  background: var(--openbot-bg-sidebar);
+  border-color: var(--zoya-text-dim);
+  background: var(--zoya-bg-sidebar);
   transform: translateY(-1px);
 }
 
@@ -829,10 +829,10 @@
   height: 46px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--openbot-border);
-  border-radius: var(--openbot-radius-lg);
-  background: var(--openbot-hover);
-  color: var(--openbot-text-secondary);
+  border: 1px solid var(--zoya-border);
+  border-radius: var(--zoya-radius-lg);
+  background: var(--zoya-hover);
+  color: var(--zoya-text-secondary);
 }
 
 .setup-route-icon svg {
@@ -850,13 +850,13 @@
   bottom: -2px;
   width: 9px;
   height: 9px;
-  border: 2px solid var(--openbot-bg-canvas);
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-blue);
+  border: 2px solid var(--zoya-bg-canvas);
+  border-radius: var(--zoya-radius-pill);
+  background: var(--zoya-blue);
 }
 
 .setup-route-icon-local i {
-  background: var(--openbot-teal);
+  background: var(--zoya-teal);
 }
 
 .setup-route-copy {
@@ -865,24 +865,24 @@
 }
 
 .setup-route-copy strong {
-  font-size: var(--openbot-text-lg);
+  font-size: var(--zoya-text-lg);
   font-weight: 600;
 }
 
 .setup-route-copy small {
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-sm);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-sm);
   line-height: 17px;
 }
 
 .setup-route-arrow {
   width: 19px;
   fill: none;
-  stroke: var(--openbot-text-muted);
+  stroke: var(--zoya-text-muted);
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.5;
-  transition: transform var(--openbot-duration-normal) ease;
+  transition: transform var(--zoya-duration-normal) ease;
 }
 
 .setup-route-button:hover .setup-route-arrow {
@@ -902,21 +902,21 @@
 .setup-remote-form label {
   display: grid;
   gap: 7px;
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-sm);
+  color: var(--zoya-text-secondary);
+  font-size: var(--zoya-text-sm);
   font-weight: 560;
 }
 
 .setup-remote-form input,
 .setup-remote-form textarea {
   width: 100%;
-  border: 1px solid var(--openbot-border);
-  border-radius: var(--openbot-radius-lg);
+  border: 1px solid var(--zoya-border);
+  border-radius: var(--zoya-radius-lg);
   outline: 0;
-  background: var(--openbot-bg-canvas);
+  background: var(--zoya-bg-canvas);
   padding: 11px 12px;
-  color: var(--openbot-white);
-  font-size: var(--openbot-text-md);
+  color: var(--zoya-white);
+  font-size: var(--zoya-text-md);
   line-height: 18px;
   resize: none;
 }
@@ -927,13 +927,13 @@
 
 .setup-remote-form input:focus,
 .setup-remote-form textarea:focus {
-  border-color: var(--openbot-text-dim);
-  background: var(--openbot-bg-sidebar);
+  border-color: var(--zoya-text-dim);
+  background: var(--zoya-bg-sidebar);
 }
 
 .setup-remote-form input::placeholder,
 .setup-remote-form textarea::placeholder {
-  color: var(--openbot-text-dim);
+  color: var(--zoya-text-dim);
 }
 
 .setup-remote-fields {
@@ -944,8 +944,8 @@
 
 .setup-remote-note {
   margin: -2px 1px 0;
-  color: var(--openbot-text-muted);
-  font-size: var(--openbot-text-xs);
+  color: var(--zoya-text-muted);
+  font-size: var(--zoya-text-xs);
   line-height: 16px;
 }
 
@@ -968,15 +968,15 @@
   margin-bottom: 7px;
   padding: 0;
   color: var(--text-secondary);
-  font-size: var(--openbot-text-sm);
+  font-size: var(--zoya-text-sm);
   font-weight: 560;
 }
 
 .provider-picker-list {
   overflow: hidden;
-  border: 1px solid var(--openbot-line-strong);
-  border-radius: var(--openbot-radius-md);
-  background: var(--openbot-bg-sidebar);
+  border: 1px solid var(--zoya-line-strong);
+  border-radius: var(--zoya-radius-md);
+  background: var(--zoya-bg-sidebar);
 }
 
 .provider-picker-option {
@@ -991,20 +991,20 @@
 }
 
 .provider-picker-option + .provider-picker-option {
-  border-top: 1px solid var(--openbot-line);
+  border-top: 1px solid var(--zoya-line);
 }
 
 .provider-picker-option:hover:not(.provider-picker-option-unavailable),
 .provider-picker-option:focus-within {
-  background: var(--openbot-hover);
+  background: var(--zoya-hover);
 }
 
 .provider-picker-option-selected {
-  background: var(--openbot-hover);
+  background: var(--zoya-hover);
 }
 
 .provider-picker-option-unavailable {
-  color: var(--openbot-text-muted);
+  color: var(--zoya-text-muted);
   cursor: default;
 }
 
@@ -1013,14 +1013,14 @@
 }
 
 .provider-picker-option-selectable-unavailable:hover {
-  background: var(--openbot-hover);
+  background: var(--zoya-hover);
 }
 
 .provider-picker-option input {
   width: 14px;
   height: 14px;
   margin: 0;
-  accent-color: var(--openbot-text-primary);
+  accent-color: var(--zoya-text-primary);
 }
 
 .provider-picker-identity {
@@ -1036,19 +1036,19 @@
 }
 
 .provider-picker-name {
-  font-size: var(--openbot-text-md);
+  font-size: var(--zoya-text-md);
   font-weight: 530;
   line-height: 18px;
 }
 
 .provider-picker-email {
   color: var(--text-muted);
-  font-size: var(--openbot-text-xs);
+  font-size: var(--zoya-text-xs);
   line-height: 15px;
 }
 
 .provider-picker-option-selected .provider-picker-email {
-  color: var(--openbot-text-readable);
+  color: var(--zoya-text-readable);
 }
 
 .provider-picker-status {
@@ -1056,51 +1056,51 @@
   align-items: center;
   gap: 6px;
   color: var(--text-muted);
-  font-size: var(--openbot-text-xs);
+  font-size: var(--zoya-text-xs);
   line-height: 16px;
   white-space: nowrap;
 }
 
 .provider-picker-status-available {
-  color: var(--openbot-success);
+  color: var(--zoya-success);
 }
 
 .provider-picker-status-sign-in-required,
 .provider-picker-status-outdated {
-  color: var(--openbot-warning);
+  color: var(--zoya-warning);
 }
 
 .provider-picker-status-not-installed,
 .provider-picker-status-error {
-  color: var(--openbot-text-muted);
+  color: var(--zoya-text-muted);
 }
 
 .provider-picker-status i {
   width: 5px;
   height: 5px;
   flex: 0 0 auto;
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-text-dim);
+  border-radius: var(--zoya-radius-pill);
+  background: var(--zoya-text-dim);
 }
 
 .provider-picker-status-available i {
-  background: var(--openbot-teal);
+  background: var(--zoya-teal);
 }
 
 .provider-picker-status-sign-in-required i,
 .provider-picker-status-outdated i {
-  background: var(--openbot-orange);
+  background: var(--zoya-orange);
 }
 
 .provider-picker-status-not-installed i,
 .provider-picker-status-error i {
-  background: var(--openbot-text-dim);
+  background: var(--zoya-text-dim);
 }
 
 .provider-picker-hint {
   margin: 7px 0 0;
   color: var(--text-muted);
-  font-size: var(--openbot-text-xs);
+  font-size: var(--zoya-text-xs);
   line-height: 16px;
 }
 
@@ -1111,14 +1111,14 @@
 }
 
 .mac-permission-copy strong {
-  color: var(--openbot-white);
-  font-size: var(--openbot-text-md);
+  color: var(--zoya-white);
+  font-size: var(--zoya-text-md);
   font-weight: 590;
 }
 
 .mac-permission-copy small {
-  color: var(--openbot-muted);
-  font-size: var(--openbot-text-xs);
+  color: var(--zoya-muted);
+  font-size: var(--zoya-text-xs);
   line-height: 1.4;
 }
 
@@ -1133,7 +1133,7 @@
 .mac-permissions-heading h2 {
   margin: 0;
   color: var(--text-primary);
-  font-size: var(--openbot-text-md);
+  font-size: var(--zoya-text-md);
   font-weight: 590;
   line-height: 18px;
 }
@@ -1141,15 +1141,15 @@
 .mac-permissions-heading p {
   margin: 2px 0 0;
   color: var(--text-muted);
-  font-size: var(--openbot-text-xs);
+  font-size: var(--zoya-text-xs);
   line-height: 16px;
 }
 
 .mac-permission-list {
   overflow: hidden;
-  border: 1px solid var(--openbot-line-strong);
-  border-radius: var(--openbot-radius-lg);
-  background: var(--openbot-line);
+  border: 1px solid var(--zoya-line-strong);
+  border-radius: var(--zoya-radius-lg);
+  background: var(--zoya-line);
 }
 
 .mac-permission-row {
@@ -1159,27 +1159,27 @@
   align-items: center;
   gap: 18px;
   padding: 11px 12px 11px 14px;
-  background: var(--openbot-bg-sidebar);
+  background: var(--zoya-bg-sidebar);
 }
 
 .mac-permission-row + .mac-permission-row {
-  border-top: 1px solid var(--openbot-line);
+  border-top: 1px solid var(--zoya-line);
 }
 
 .mac-permission-action {
   min-width: 91px;
   min-height: 32px;
-  border: 1px solid var(--openbot-border-strong);
-  border-radius: var(--openbot-radius-md);
-  background: var(--openbot-hover);
+  border: 1px solid var(--zoya-border-strong);
+  border-radius: var(--zoya-radius-md);
+  background: var(--zoya-hover);
   padding: 6px 10px;
-  color: var(--openbot-text-secondary);
-  font-size: var(--openbot-text-xs);
+  color: var(--zoya-text-secondary);
+  font-size: var(--zoya-text-xs);
   font-weight: 590;
 }
 
 .mac-permission-action:hover:not(:disabled) {
-  background: var(--openbot-border);
+  background: var(--zoya-border);
 }
 
 .mac-permission-action:disabled {
@@ -1188,13 +1188,13 @@
 }
 
 .mac-permission-allowed {
-  color: var(--openbot-success);
+  color: var(--zoya-success);
 }
 
 .initial-setup-error {
   margin: 12px 2px 0;
-  color: var(--openbot-danger);
-  font-size: var(--openbot-text-md);
+  color: var(--zoya-danger);
+  font-size: var(--zoya-text-md);
   line-height: 1.45;
 }
 
@@ -1208,24 +1208,24 @@
 .initial-setup-save,
 .initial-setup-secondary {
   min-height: 40px;
-  border: 1px solid var(--openbot-border-strong);
-  border-radius: var(--openbot-radius-md);
+  border: 1px solid var(--zoya-border-strong);
+  border-radius: var(--zoya-radius-md);
   padding: 12px 18px;
-  font-size: var(--openbot-text-md);
+  font-size: var(--zoya-text-md);
   font-weight: 620;
 }
 
 .initial-setup-save {
   min-width: 180px;
-  background: var(--openbot-text-primary);
-  color: var(--openbot-bg-sidebar);
+  background: var(--zoya-text-primary);
+  color: var(--zoya-bg-sidebar);
   transition:
-    transform var(--openbot-duration-normal) ease,
-    background var(--openbot-duration-normal) ease;
+    transform var(--zoya-duration-normal) ease,
+    background var(--zoya-duration-normal) ease;
 }
 
 .initial-setup-save:hover:not(:disabled) {
-  background: var(--openbot-text-primary);
+  background: var(--zoya-text-primary);
 }
 
 .initial-setup-save:disabled {
@@ -1243,7 +1243,7 @@
 }
 
 .initial-setup-secondary:hover {
-  background: var(--openbot-hover);
+  background: var(--zoya-hover);
 }
 
 @media (max-width: 620px) {
@@ -1299,17 +1299,17 @@
 @media (prefers-reduced-motion: no-preference) {
   .account-login,
   .initial-setup {
-    animation: setup-enter var(--openbot-duration-overlay) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: setup-enter var(--zoya-duration-overlay) cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 
   .account-login[data-transition="forward"] .account-login-title,
   .account-login[data-transition="forward"] .account-login-description {
-    animation: account-login-copy-forward var(--openbot-duration-overlay) var(--openbot-ease-out) both;
+    animation: account-login-copy-forward var(--zoya-duration-overlay) var(--zoya-ease-out) both;
   }
 
   .account-login[data-transition="back"] .account-login-title,
   .account-login[data-transition="back"] .account-login-description {
-    animation: account-login-copy-back var(--openbot-duration-overlay) var(--openbot-ease-out) both;
+    animation: account-login-copy-back var(--zoya-duration-overlay) var(--zoya-ease-out) both;
   }
 
   .account-login[data-transition] .account-login-description {
@@ -1317,11 +1317,11 @@
   }
 
   .account-login[data-transition="forward"] .account-login-form[data-auth-panel="code"] {
-    animation: account-login-panel-forward var(--openbot-duration-overlay) 32ms var(--openbot-ease-out) both;
+    animation: account-login-panel-forward var(--zoya-duration-overlay) 32ms var(--zoya-ease-out) both;
   }
 
   .account-login[data-transition="back"] .account-login-form[data-auth-panel="email"] {
-    animation: account-login-panel-back var(--openbot-duration-overlay) 32ms var(--openbot-ease-out) both;
+    animation: account-login-panel-back var(--zoya-duration-overlay) 32ms var(--zoya-ease-out) both;
   }
 
   @keyframes setup-enter {
@@ -1384,12 +1384,12 @@ button {
 button:not(.ui-button):focus-visible,
 input:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid var(--openbot-border-focus);
+  outline: 2px solid var(--zoya-border-focus);
   outline-offset: 2px;
 }
 
 ::selection {
-  background: var(--openbot-accent-strong);
+  background: var(--zoya-accent-strong);
 }
 
 ::-webkit-scrollbar {
@@ -1402,8 +1402,8 @@ textarea:focus-visible {
 
 ::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-border-strong);
+  border-radius: var(--zoya-radius-pill);
+  background: var(--zoya-border-strong);
   background-clip: padding-box;
 }
 
@@ -1411,28 +1411,23 @@ textarea:focus-visible {
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0,
-    var(--openbot-text-primary) 18px,
-    var(--openbot-text-primary) 100%
+    var(--zoya-text-primary) 18px,
+    var(--zoya-text-primary) 100%
   );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0,
-    var(--openbot-text-primary) 18px,
-    var(--openbot-text-primary) 100%
-  );
+  mask-image: linear-gradient(to bottom, transparent 0, var(--zoya-text-primary) 18px, var(--zoya-text-primary) 100%);
 }
 
 .scroll-fade-bottom:not(.scroll-fade-top) {
   -webkit-mask-image: linear-gradient(
     to bottom,
-    var(--openbot-text-primary) 0,
-    var(--openbot-text-primary) calc(100% - 18px),
+    var(--zoya-text-primary) 0,
+    var(--zoya-text-primary) calc(100% - 18px),
     transparent 100%
   );
   mask-image: linear-gradient(
     to bottom,
-    var(--openbot-text-primary) 0,
-    var(--openbot-text-primary) calc(100% - 18px),
+    var(--zoya-text-primary) 0,
+    var(--zoya-text-primary) calc(100% - 18px),
     transparent 100%
   );
 }
@@ -1441,15 +1436,15 @@ textarea:focus-visible {
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0,
-    var(--openbot-text-primary) 18px,
-    var(--openbot-text-primary) calc(100% - 18px),
+    var(--zoya-text-primary) 18px,
+    var(--zoya-text-primary) calc(100% - 18px),
     transparent 100%
   );
   mask-image: linear-gradient(
     to bottom,
     transparent 0,
-    var(--openbot-text-primary) 18px,
-    var(--openbot-text-primary) calc(100% - 18px),
+    var(--zoya-text-primary) 18px,
+    var(--zoya-text-primary) calc(100% - 18px),
     transparent 100%
   );
 }
@@ -1472,7 +1467,7 @@ body,
 .app-frame,
 .conversation-panel,
 .direct-conversation {
-  background: var(--openbot-bg-canvas);
+  background: var(--zoya-bg-canvas);
 }
 
 .server-rail-tools,
@@ -1492,7 +1487,7 @@ body,
 .remote-session-list article,
 .provider-picker-list,
 .mac-permission-list {
-  border-color: var(--openbot-border);
+  border-color: var(--zoya-border);
 }
 
 .search-field,
@@ -1507,9 +1502,9 @@ body,
 .setup-remote-form input,
 .setup-remote-form textarea,
 .account-login-form input {
-  border-color: var(--openbot-border);
-  background: var(--openbot-bg-surface);
-  color: var(--openbot-text-primary);
+  border-color: var(--zoya-border);
+  background: var(--zoya-bg-surface);
+  color: var(--zoya-text-primary);
 }
 
 .search-field:focus-within,
@@ -1524,8 +1519,8 @@ body,
 .setup-remote-form input:focus,
 .setup-remote-form textarea:focus,
 .account-login-form input:focus {
-  border-color: var(--openbot-border-focus);
-  background: var(--openbot-bg-surface-raised);
+  border-color: var(--zoya-border-focus);
+  background: var(--zoya-bg-surface-raised);
 }
 
 .search-field input::placeholder,
@@ -1539,7 +1534,7 @@ body,
 .setup-remote-form input::placeholder,
 .setup-remote-form textarea::placeholder,
 .account-login-form input::placeholder {
-  color: var(--openbot-text-placeholder);
+  color: var(--zoya-text-placeholder);
 }
 
 .provider-picker-option-selected,
@@ -1549,9 +1544,9 @@ body,
 .settings-switch-on,
 .browser-tab-controlled .browser-tab,
 .browser-tab-controlled .browser-tab-active {
-  border-color: var(--openbot-border-focus);
-  background: var(--openbot-accent-soft);
-  color: var(--openbot-text-primary);
+  border-color: var(--zoya-border-focus);
+  background: var(--zoya-accent-soft);
+  color: var(--zoya-text-primary);
 }
 
 .choice-options,
@@ -1560,9 +1555,9 @@ body,
 .provider-model-option,
 .remote-role-select select,
 .remote-role-badge {
-  border-color: var(--openbot-border);
-  background: var(--openbot-bg-control);
-  color: var(--openbot-text-secondary);
+  border-color: var(--zoya-border);
+  background: var(--zoya-bg-control);
+  color: var(--zoya-text-secondary);
 }
 
 .choice-option:hover,
@@ -1571,8 +1566,8 @@ body,
 .provider-picker-option:focus-within,
 .provider-model-option:hover,
 .provider-model-option:focus-visible {
-  background: var(--openbot-bg-control-hover);
-  color: var(--openbot-text-primary);
+  background: var(--zoya-bg-control-hover);
+  color: var(--zoya-text-primary);
 }
 
 .voice-button,
@@ -1580,8 +1575,8 @@ body,
 .initial-setup-save,
 .account-login-primary,
 .remote-primary-button {
-  background: var(--openbot-surface-light);
-  color: var(--openbot-text-on-light);
+  background: var(--zoya-surface-light);
+  color: var(--zoya-text-on-light);
 }
 
 .voice-button:hover,
@@ -1589,8 +1584,8 @@ body,
 .initial-setup-save:hover:not(:disabled),
 .account-login-primary:hover:not(:disabled),
 .remote-primary-button:hover:not(:disabled) {
-  background: var(--openbot-text-primary);
-  color: var(--openbot-text-on-light);
+  background: var(--zoya-text-primary);
+  color: var(--zoya-text-on-light);
 }
 
 .remote-desktop-overlay > button,
@@ -1598,16 +1593,16 @@ body,
 .agent-setup-card button,
 .mac-permission-action,
 .remote-desktop-overlay > button:hover {
-  border-color: var(--openbot-border-strong);
-  background: var(--openbot-bg-control-hover);
-  color: var(--openbot-text-primary);
+  border-color: var(--zoya-border-strong);
+  background: var(--zoya-bg-control-hover);
+  color: var(--zoya-text-primary);
 }
 
 .remote-desktop-overlay > button:hover,
 .remote-secondary-button:hover:not(:disabled),
 .agent-setup-card button:hover,
 .mac-permission-action:hover:not(:disabled) {
-  background: var(--openbot-bg-control-active);
+  background: var(--zoya-bg-control-active);
 }
 
 .account-login-error,
@@ -1615,9 +1610,9 @@ body,
 .composer-error,
 .remote-dialog-error,
 .account-popover-error {
-  border-color: var(--openbot-danger-soft);
-  background: var(--openbot-danger-soft);
-  color: var(--openbot-danger);
+  border-color: var(--zoya-danger-soft);
+  background: var(--zoya-danger-soft);
+  color: var(--zoya-danger);
 }
 
 .setup-route-button,
@@ -1627,14 +1622,14 @@ body,
 .remote-field textarea,
 .setup-remote-form input,
 .setup-remote-form textarea {
-  border-color: var(--openbot-border);
-  background: var(--openbot-bg-surface);
+  border-color: var(--zoya-border);
+  background: var(--zoya-bg-surface);
 }
 
 .setup-route-button:hover,
 .setup-route-button:focus-visible {
-  border-color: var(--openbot-border-focus);
-  background: var(--openbot-bg-surface-raised);
+  border-color: var(--zoya-border-focus);
+  background: var(--zoya-bg-surface-raised);
 }
 
 .setup-route-icon-local i,
@@ -1643,12 +1638,12 @@ body,
 .remote-status-card i.online,
 .remote-session-phase-connected,
 .mac-permission-allowed {
-  color: var(--openbot-success);
+  color: var(--zoya-success);
 }
 
 .account-login-development-code,
 .provider-picker-status-sign-in-required i,
 .provider-picker-status-outdated i,
 .remote-session-phase-error {
-  color: var(--openbot-warning);
+  color: var(--zoya-warning);
 }

@@ -1,6 +1,6 @@
-# OpenBot architecture
+# Zoya architecture
 
-OpenBot is a Bun workspace with one packaged desktop application, one cloud application, and small
+Zoya is a Bun workspace with one packaged desktop application, one cloud application, and small
 packages for code that has more than one consumer.
 
 ## Workspace map
@@ -27,7 +27,7 @@ second version source and add package-signing risk without adding a useful runti
 Dependencies point toward stable boundaries:
 
 ```text
-renderer ──► @openbot/contracts ◄── preload ◄── main ──► backend
+renderer ──► @zoya/contracts ◄── preload ◄── main ──► backend
                         ▲                             │
                         └──────── auth-api ──────────┘
 ```
@@ -42,9 +42,9 @@ renderer ──► @openbot/contracts ◄── preload ◄── main ──►
 
 ## State ownership
 
-- `openbot.db` is the source of truth for OpenBot agents, conversations, queues, reactions,
+- `zoya.db` is the source of truth for Zoya agents, conversations, queues, reactions,
   attachments, and provider-session bindings.
-- `~/.codex` and `~/.claude` are provider-owned login and resume state. They are not OpenBot
+- `~/.codex` and `~/.claude` are provider-owned login and resume state. They are not Zoya
   conversation storage.
 - D1 is the source of truth for central accounts and the one-server-per-owner rule.
 - A local team host owns team membership, invitations, and host sessions.

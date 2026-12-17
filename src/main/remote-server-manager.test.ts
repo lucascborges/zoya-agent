@@ -11,15 +11,15 @@ import {
 describe("remote server links", () => {
   it("accepts only supported root HTTPS tunnel URLs", () => {
     expect(isValidRemoteApiUrl("https://team-host.trycloudflare.com/")).toBe(true);
-    expect(isValidRemoteApiUrl("https://studio-mac-k7m4q2pz-host.openbot.run/")).toBe(true);
-    expect(isValidRemoteApiUrl("https://studio-mac-k7m4q2pz-host.teams.openbot.run/")).toBe(false);
+    expect(isValidRemoteApiUrl("https://studio-mac-k7m4q2pz-host.zoya.com.ai/")).toBe(true);
+    expect(isValidRemoteApiUrl("https://studio-mac-k7m4q2pz-host.teams.zoya.com.ai/")).toBe(false);
     expect(isValidRemoteApiUrl("http://team-host.trycloudflare.com/")).toBe(false);
     expect(isValidRemoteApiUrl("https://team-host.trycloudflare.com/path")).toBe(false);
     expect(isValidRemoteApiUrl("https://example.com/")).toBe(false);
   });
 
-  it("parses an OpenBot invitation", () => {
-    const url = new URL("openbot://join");
+  it("parses an Zoya invitation", () => {
+    const url = new URL("zoya://join");
     url.searchParams.set("api", "https://team-host.trycloudflare.com/");
     url.searchParams.set("server", "00000000-0000-4000-8000-000000000000");
     url.searchParams.set("fingerprint", "a".repeat(43));
@@ -32,9 +32,9 @@ describe("remote server links", () => {
     });
   });
 
-  it("parses a stable openbot.run invitation", () => {
-    const apiUrl = "https://studio-mac-k7m4q2pz-host.openbot.run/";
-    const url = new URL("openbot://join");
+  it("parses a stable zoya.com.ai invitation", () => {
+    const apiUrl = "https://studio-mac-k7m4q2pz-host.zoya.com.ai/";
+    const url = new URL("zoya://join");
     url.searchParams.set("api", apiUrl);
     url.searchParams.set("server", "00000000-0000-4000-8000-000000000000");
     url.searchParams.set("fingerprint", "a".repeat(43));
@@ -43,11 +43,11 @@ describe("remote server links", () => {
   });
 
   it("rejects a link with a non-Cloudflare API URL", () => {
-    expect(() => parseJoinUrl("openbot://join?api=https%3A%2F%2Fevil.example&server=x")).toThrow("invalid");
+    expect(() => parseJoinUrl("zoya://join?api=https%3A%2F%2Fevil.example&server=x")).toThrow("invalid");
   });
 
   it("validates address update links and creates token-free preview URLs", () => {
-    const url = new URL("openbot://update");
+    const url = new URL("zoya://update");
     url.searchParams.set("api", "https://new-api.trycloudflare.com/");
     url.searchParams.set("server", "00000000-0000-4000-8000-000000000000");
     url.searchParams.set("vnc", "new-vnc.trycloudflare.com");
@@ -58,7 +58,7 @@ describe("remote server links", () => {
       vncHostname: "new-vnc.trycloudflare.com",
     });
     const preview = remoteAttachmentPreviewUrl("00000000-0000-4000-8000-000000000000", "draft 1");
-    expect(preview).toBe("openbot-remote-attachment://00000000-0000-4000-8000-000000000000/draft%201");
+    expect(preview).toBe("zoya-remote-attachment://00000000-0000-4000-8000-000000000000/draft%201");
     expect(preview).not.toContain("token");
   });
 });

@@ -1,5 +1,5 @@
-import type { AgentProviderId, MacPermissionId } from "@openbot/contracts/ipc";
-import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+import type { AgentProviderId, MacPermissionId } from "@zoya/contracts/ipc";
+import { isDynamicRecord } from "@zoya/contracts/runtime-values";
 
 export function parseProvider(input: unknown): AgentProviderId {
   if (!isDynamicRecord(input)) throw new Error("Setup input is required.");

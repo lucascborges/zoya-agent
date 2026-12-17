@@ -33,7 +33,7 @@ import type {
   TeamSessionSummary,
   UpdateBotInput,
   UpdateStatus,
-} from "@openbot/contracts/ipc";
+} from "@zoya/contracts/ipc";
 import { createEffect, createMemo, createSignal, createStore, flush, onSettled, Show } from "solid-js";
 import { AccountLogin } from "./components/AccountLogin";
 import { Conversation } from "./components/Conversation";
@@ -95,8 +95,8 @@ const EMPTY_TEAM_PRESENCE: TeamPresenceSnapshot = {
 
 type PromptEvent = Extract<AgentEvent, { type: "prompt" }>;
 
-const LEFT_PANEL_STORAGE_KEY = "openbot:left-panel-width";
-const LEFT_PANEL_COLLAPSED_STORAGE_KEY = "openbot:left-panel-collapsed";
+const LEFT_PANEL_STORAGE_KEY = "zoya:left-panel-width";
+const LEFT_PANEL_COLLAPSED_STORAGE_KEY = "zoya:left-panel-collapsed";
 const LEFT_PANEL_DEFAULT = 280;
 const LEFT_PANEL_MIN = 240;
 const AUTH_SUCCESS_HOLD_MS = 600;
@@ -339,31 +339,31 @@ export function App() {
   );
 
   onSettled(() => {
-    const unsubscribe = window.openbot.agent.onEvent((event) => {
+    const unsubscribe = window.zoya.agent.onEvent((event) => {
       flush(() => handleAgentEvent(event));
     });
-    const unsubscribeUpdate = window.openbot.update.onEvent((status) => {
+    const unsubscribeUpdate = window.zoya.update.onEvent((status) => {
       flush(() => setUpdateStatus(status));
     });
-    const unsubscribeAuth = window.openbot.auth.onEvent((state) => {
+    const unsubscribeAuth = window.zoya.auth.onEvent((state) => {
       flush(() => applyCentralAuthState(state));
     });
-    const unsubscribeServers = window.openbot.servers.onEvent((value) => flush(() => setServers(value)));
-    const unsubscribePresence = window.openbot.servers.onPresence((snapshot) => flush(() => setTeamPresence(snapshot)));
-    const unsubscribeDirectMessage = window.openbot.servers.onDirectMessage((event) =>
+    const unsubscribeServers = window.zoya.servers.onEvent((value) => flush(() => setServers(value)));
+    const unsubscribePresence = window.zoya.servers.onPresence((snapshot) => flush(() => setTeamPresence(snapshot)));
+    const unsubscribeDirectMessage = window.zoya.servers.onDirectMessage((event) =>
       flush(() => handleDirectMessageEvent(event)),
     );
-    const unsubscribeDirectTyping = window.openbot.servers.onDirectTyping((event) =>
+    const unsubscribeDirectTyping = window.zoya.servers.onDirectTyping((event) =>
       flush(() => handleDirectTypingEvent(event)),
     );
-    const unsubscribeInvite = window.openbot.servers.onInvite((inviteUrl) => {
+    const unsubscribeInvite = window.zoya.servers.onInvite((inviteUrl) => {
       flush(() => {
         setPendingInviteUrl(inviteUrl);
         setJoinServerOpen(true);
       });
     });
-    const unsubscribeHost = window.openbot.host.onEvent((status) => flush(() => setHostStatus(status)));
-    const unsubscribeRemoteMac = window.openbot.remoteMac.onEvent((sessions) =>
+    const unsubscribeHost = window.zoya.host.onEvent((status) => flush(() => setHostStatus(status)));
+    const unsubscribeRemoteMac = window.zoya.remoteMac.onEvent((sessions) =>
       flush(() => setRemoteMacSessions(sessions)),
     );
     const handleGlobalSearchShortcut = (event: KeyboardEvent) => {
@@ -399,11 +399,11 @@ export function App() {
       recentReplyTimers.clear();
       if (authSuccessTimer !== undefined) clearTimeout(authSuccessTimer);
     };
-    void window.openbot.update
+    void window.zoya.update
       .getStatus()
       .then(setUpdateStatus)
       .catch(() => undefined);
-    void window.openbot.auth
+    void window.zoya.auth
       .getState()
       .then(setCentralAuth)
       .catch(() =>
@@ -411,71 +411,71 @@ export function App() {
           status: "error",
           issue: {
             code: "auth_unavailable",
-            message: "OpenBot could not load the account service.",
+            message: "Zoya could not load the account service.",
           },
         }),
       );
-    void window.openbot
+    void window.zoya
       .getSetupState()
       .then(setSetupState)
       .finally(() => setSetupLoaded(true));
 
     void Promise.all([
-      window.openbot
+      window.zoya
         .getAppInfo()
         .then(setAppInfo)
         .catch(() =>
           setAppInfo({
-            name: "OpenBot",
+            name: "Zoya",
             version: "unavailable",
             platform: "darwin",
             variant: "production",
           }),
         ),
-      window.openbot.agent
+      window.zoya.agent
         .getStatus()
         .then(setAgentStatus)
         .catch(() => undefined),
-      window.openbot.agent
+      window.zoya.agent
         .listModels()
         .then(setModelOptions)
         .catch(() => undefined),
-      window.openbot.agent
+      window.zoya.agent
         .listBots()
         .then(applyStoredBots)
         .catch((error) => {
           setAgentStatus((current) => ({ ...current, message: String(error) }));
         }),
-      window.openbot.agent
+      window.zoya.agent
         .listConversationReads()
         .then(applyConversationReads)
         .catch(() => undefined),
     ]);
-    void window.openbot.browser
+    void window.zoya.browser
       .listTabs()
       .then((tabs) => {
         setBrowserTabs(tabs);
         setActiveBrowserTabId((current) => current ?? tabs[0]?.id ?? null);
       })
       .catch(() => undefined);
-    void window.openbot.browser
+    void window.zoya.browser
       .getControlState()
       .then(setBrowserControlState)
       .catch(() => undefined);
-    void window.openbot.servers
+    void window.zoya.servers
       .list()
       .then(setServers)
       .catch(() => undefined);
-    void window.openbot.servers
+    void window.zoya.servers
       .getPresence()
       .then(setTeamPresence)
       .catch(() => undefined);
     void refreshDirectThreads();
-    void window.openbot.host
+    void window.zoya.host
       .getStatus()
       .then(setHostStatus)
       .catch(() => undefined);
-    void window.openbot.remoteMac
+    void window.zoya.remoteMac
       .list()
       .then(setRemoteMacSessions)
       .catch(() => undefined);
@@ -486,7 +486,7 @@ export function App() {
     () => ({ botId: activeBotId(), agentPhase: agentStatus().phase }),
     ({ botId }) => {
       if (!botId) return;
-      void Promise.all([window.openbot.agent.readConversation(botId), window.openbot.agent.listQueue(botId)])
+      void Promise.all([window.zoya.agent.readConversation(botId), window.zoya.agent.listQueue(botId)])
         .then(([snapshot, queue]) => {
           setQueues((current) => ({ ...current, [botId]: queue }));
           if (snapshot.readState) applyConversationReadState(botId, snapshot.readState);
@@ -501,7 +501,7 @@ export function App() {
       case "status":
         setAgentStatus(event.status);
         if (event.status.phase === "ready") {
-          void window.openbot.agent
+          void window.zoya.agent
             .listModels()
             .then(setModelOptions)
             .catch(() => undefined);
@@ -712,7 +712,7 @@ export function App() {
     if (creatingAgent()) return;
     setCreatingAgent(true);
     try {
-      const stored = await window.openbot.agent.createBot();
+      const stored = await window.zoya.agent.createBot();
       const newAgent = createStoredProfile(toBotProfile(stored));
       setBotList((current) => [newAgent, ...current.filter((item) => item.id !== newAgent.id)]);
       setLiveMessages((current) => ({ ...current, [newAgent.id]: [] }));
@@ -732,7 +732,7 @@ export function App() {
   function openAgentPicker() {
     const directMemberId = activeDirectMemberId();
     if (directMemberId) {
-      void window.openbot.servers.setDirectTyping({ memberId: directMemberId, typing: false }).catch(() => undefined);
+      void window.zoya.servers.setDirectTyping({ memberId: directMemberId, typing: false }).catch(() => undefined);
     }
     setActiveDirectMemberId(null);
     setDirectConversationError(null);
@@ -743,7 +743,7 @@ export function App() {
     setAgentPickerOpen(false);
     const directMemberId = activeDirectMemberId();
     if (directMemberId) {
-      void window.openbot.servers.setDirectTyping({ memberId: directMemberId, typing: false }).catch(() => undefined);
+      void window.zoya.servers.setDirectTyping({ memberId: directMemberId, typing: false }).catch(() => undefined);
     }
     setActiveDirectMemberId(null);
     clearReplyIndicators(botId);
@@ -757,7 +757,7 @@ export function App() {
 
   async function loadGlobalSearchConversations(): Promise<void> {
     const missingBots = botList().filter((bot) => conversationLoaded()[bot.id] !== true);
-    const snapshots = await Promise.allSettled(missingBots.map((bot) => window.openbot.agent.readConversation(bot.id)));
+    const snapshots = await Promise.allSettled(missingBots.map((bot) => window.zoya.agent.readConversation(bot.id)));
     for (const result of snapshots) {
       if (result.status === "fulfilled") scheduleConversation(result.value);
     }
@@ -774,7 +774,7 @@ export function App() {
       return;
     }
     try {
-      setDirectThreads(await window.openbot.servers.listDirectThreads());
+      setDirectThreads(await window.zoya.servers.listDirectThreads());
     } catch {
       setDirectThreads([]);
     }
@@ -786,14 +786,14 @@ export function App() {
     setSettingsRequest(null);
     const previousMemberId = activeDirectMemberId();
     if (previousMemberId && previousMemberId !== memberId) {
-      void window.openbot.servers.setDirectTyping({ memberId: previousMemberId, typing: false }).catch(() => undefined);
+      void window.zoya.servers.setDirectTyping({ memberId: previousMemberId, typing: false }).catch(() => undefined);
     }
     setActiveDirectMemberId(memberId);
     setDirectConversationLoading(true);
     setDirectConversationError(null);
     const request = ++directConversationRequest;
     try {
-      const snapshot = await window.openbot.servers.readDirectConversation(memberId);
+      const snapshot = await window.zoya.servers.readDirectConversation(memberId);
       if (request !== directConversationRequest) return;
       setDirectConversations((current) => ({
         ...current,
@@ -813,7 +813,7 @@ export function App() {
   ): Promise<{ message: DirectMessage; readError?: string }> {
     const memberId = activeDirectMemberId();
     if (!memberId) throw new Error("Select a person first.");
-    const message = await window.openbot.servers.sendDirectMessage({
+    const message = await window.zoya.servers.sendDirectMessage({
       memberId,
       text,
       clientMessageId,
@@ -833,7 +833,7 @@ export function App() {
     if (!memberId) return;
     const snapshot = directConversations()[memberId];
     const boundary = throughSequence ?? snapshot?.messages.at(-1)?.sequence ?? 0;
-    const readState = await window.openbot.servers.markDirectRead({
+    const readState = await window.zoya.servers.markDirectRead({
       memberId,
       throughSequence: boundary,
     });
@@ -847,7 +847,7 @@ export function App() {
   function setDirectTyping(typing: boolean): void {
     const memberId = activeDirectMemberId();
     if (!memberId) return;
-    void window.openbot.servers.setDirectTyping({ memberId, typing }).catch(() => undefined);
+    void window.zoya.servers.setDirectTyping({ memberId, typing }).catch(() => undefined);
   }
 
   function handleDirectMessageEvent(event: DirectMessageRealtimeEvent): void {
@@ -945,16 +945,16 @@ export function App() {
   }
 
   function activateBrowserTab(tabId: string) {
-    void window.openbot.browser.activate(tabId);
+    void window.zoya.browser.activate(tabId);
   }
 
   async function closeBrowserTab(tabId: string) {
-    await window.openbot.browser.close(tabId);
+    await window.zoya.browser.close(tabId);
   }
 
   async function updateBot(botId: string, updates: Omit<UpdateBotInput, "botId">) {
     try {
-      const stored = await window.openbot.agent.updateBot({
+      const stored = await window.zoya.agent.updateBot({
         botId,
         ...updates,
       });
@@ -974,7 +974,7 @@ export function App() {
 
   async function setAgentAvatar(botId: string, image: AvatarImageInput | null): Promise<void> {
     try {
-      const stored = await window.openbot.agent.setAvatar({ botId, image });
+      const stored = await window.zoya.agent.setAvatar({ botId, image });
       const next = toBotProfile(stored);
       setBotList((current) => {
         const existing = current.find((bot) => bot.id === botId);
@@ -995,7 +995,7 @@ export function App() {
 
   async function deleteBot(botId: string) {
     try {
-      await window.openbot.agent.deleteBot(botId);
+      await window.zoya.agent.deleteBot(botId);
       const remaining = botList().filter((bot) => bot.id !== botId);
       setBotList(remaining);
       setActiveBotId((current) => (current === botId ? (remaining[0]?.id ?? "") : current));
@@ -1036,7 +1036,7 @@ export function App() {
     replyToMessageId: string | null = null,
   ): Promise<boolean> {
     try {
-      const receipt = await window.openbot.agent.sendMessage({
+      const receipt = await window.zoya.agent.sendMessage({
         botId,
         text: body.trim(),
         attachmentDraftIds,
@@ -1063,7 +1063,7 @@ export function App() {
         [botId]?.filter((message) => !message.id.startsWith("thinking:") && !message.id.startsWith("ui-"))
         .at(-1)?.id ??
       null;
-    const state = await window.openbot.agent.markConversationRead({
+    const state = await window.zoya.agent.markConversationRead({
       botId,
       throughMessageId: boundary,
     });
@@ -1103,7 +1103,7 @@ export function App() {
     const prompt = bot ? pendingPrompts()[bot.id] : undefined;
     if (!bot || !prompt) return false;
     try {
-      await window.openbot.agent.respondToPrompt({
+      await window.zoya.agent.respondToPrompt({
         requestId: prompt.requestId,
         answers,
       });
@@ -1120,7 +1120,7 @@ export function App() {
     const approval = bot ? pendingApprovals()[bot.id] : undefined;
     if (!bot || !approval) return false;
     try {
-      await window.openbot.agent.respondToApproval({
+      await window.zoya.agent.respondToApproval({
         requestId: approval.requestId,
         decision,
       });
@@ -1135,7 +1135,7 @@ export function App() {
   function cancelQueuedMessage(deliveryId: string) {
     const bot = activeBot();
     if (!bot) return;
-    void window.openbot.agent
+    void window.zoya.agent
       .cancelQueuedMessage({ botId: bot.id, deliveryId })
       .catch((error) => appendUiError(bot.id, error, "Cancel failed"));
   }
@@ -1144,7 +1144,7 @@ export function App() {
     const bot = activeBot();
     const turnId = bot ? activeTurns()[bot.id] : null;
     if (!bot || !turnId) return;
-    void window.openbot.agent
+    void window.zoya.agent
       .steerQueuedMessage({ botId: bot.id, deliveryId, expectedTurnId: turnId })
       .catch((error) => appendUiError(bot.id, error, "Steer failed"));
   }
@@ -1158,7 +1158,7 @@ export function App() {
     const bot = activeBot();
     if (!bot) return false;
     try {
-      await window.openbot.agent.updateQueuedMessage({
+      await window.zoya.agent.updateQueuedMessage({
         botId: bot.id,
         deliveryId,
         text,
@@ -1175,7 +1175,7 @@ export function App() {
   function reorderQueue(deliveryIds: string[]) {
     const bot = activeBot();
     if (!bot) return;
-    void window.openbot.agent
+    void window.zoya.agent
       .reorderQueue({ botId: bot.id, deliveryIds })
       .catch((error) => appendUiError(bot.id, error, "Reorder failed"));
   }
@@ -1183,7 +1183,7 @@ export function App() {
   function resumeQueue() {
     const bot = activeBot();
     if (!bot) return;
-    void window.openbot.agent
+    void window.zoya.agent
       .setQueuePaused({ botId: bot.id, paused: false })
       .catch((error) => appendUiError(bot.id, error, "Resume failed"));
   }
@@ -1192,13 +1192,13 @@ export function App() {
     const bot = activeBot();
     const turnId = bot ? activeTurns()[bot.id] : null;
     if (!bot || !turnId) return;
-    void window.openbot.agent
+    void window.zoya.agent
       .interrupt({ botId: bot.id, turnId })
       .catch((error) => appendUiError(bot.id, error, "Stop failed"));
   }
 
   async function refreshAccountUsage(): Promise<AccountUsage> {
-    const usage = await window.openbot.agent.getUsage();
+    const usage = await window.zoya.agent.getUsage();
     setAccountUsage(usage);
     return usage;
   }
@@ -1257,7 +1257,7 @@ export function App() {
   }
 
   async function saveSetup(preferredProvider: AgentProviderId): Promise<void> {
-    const state = await window.openbot.saveSetup({ preferredProvider });
+    const state = await window.zoya.saveSetup({ preferredProvider });
     flush(() => {
       setSetupState(state);
       setPermissionsOpen(false);
@@ -1265,39 +1265,39 @@ export function App() {
   }
 
   async function requestEmailCode(email: string): Promise<void> {
-    applyCentralAuthState(await window.openbot.auth.requestEmailCode(email));
+    applyCentralAuthState(await window.zoya.auth.requestEmailCode(email));
   }
 
   async function retryCentralAccount(): Promise<void> {
     applyCentralAuthState({ status: "loading" });
-    applyCentralAuthState(await window.openbot.auth.retry());
+    applyCentralAuthState(await window.zoya.auth.retry());
   }
 
   async function verifyEmailCode(challengeId: string, code: string): Promise<void> {
-    applyCentralAuthState(await window.openbot.auth.verifyEmailCode(challengeId, code));
+    applyCentralAuthState(await window.zoya.auth.verifyEmailCode(challengeId, code));
   }
 
   async function logoutCentralAccount(): Promise<void> {
-    applyCentralAuthState(await window.openbot.auth.logout());
+    applyCentralAuthState(await window.zoya.auth.logout());
   }
 
   async function updateAccountAvatar(image: AvatarImageInput | null): Promise<void> {
-    applyCentralAuthState(await window.openbot.auth.updateAvatar(image));
+    applyCentralAuthState(await window.zoya.auth.updateAvatar(image));
   }
 
   async function runUpdateAction(): Promise<void> {
     const phase = updateStatus().phase;
     if (phase === "ready") {
-      await window.openbot.update.install();
+      await window.zoya.update.install();
       return;
     }
-    const status = phase === "available" ? await window.openbot.update.download() : await window.openbot.update.check();
+    const status = phase === "available" ? await window.zoya.update.download() : await window.zoya.update.check();
     setUpdateStatus(status);
   }
 
   async function selectServer(serverId: string): Promise<void> {
     directConversationRequest += 1;
-    const nextServers = await window.openbot.servers.select(serverId);
+    const nextServers = await window.zoya.servers.select(serverId);
     setServers(nextServers);
     setAgentPickerOpen(false);
     setSettingsRequest(null);
@@ -1317,13 +1317,13 @@ export function App() {
     setQueues({});
     setTeamPresence(EMPTY_TEAM_PRESENCE);
     const [storedBots, reads, status, models, tabs, controlState, presence] = await Promise.all([
-      window.openbot.agent.listBots(),
-      window.openbot.agent.listConversationReads(),
-      window.openbot.agent.getStatus(),
-      window.openbot.agent.listModels(),
-      window.openbot.browser.listTabs(),
-      window.openbot.browser.getControlState(),
-      window.openbot.servers.getPresence(),
+      window.zoya.agent.listBots(),
+      window.zoya.agent.listConversationReads(),
+      window.zoya.agent.getStatus(),
+      window.zoya.agent.listModels(),
+      window.zoya.browser.listTabs(),
+      window.zoya.browser.getControlState(),
+      window.zoya.servers.getPresence(),
     ]);
     setAgentStatus(status);
     setModelOptions(models);
@@ -1336,17 +1336,17 @@ export function App() {
   }
 
   function setTeamTyping(botId: string, typing: boolean): void {
-    void window.openbot.servers.setTyping({ botId: typing ? botId : null, typing }).catch(() => {
+    void window.zoya.servers.setTyping({ botId: typing ? botId : null, typing }).catch(() => {
       // Typing state is optional and must not interrupt message composition.
     });
   }
 
   async function joinServer(input: { inviteUrl: string }): Promise<void> {
-    await window.openbot.servers.join(input);
+    await window.zoya.servers.join(input);
     setPendingInviteUrl("");
     setJoinServerOpen(false);
     await selectServer(
-      window.openbot ? ((await window.openbot.servers.list()).find((item) => item.active)?.id ?? "local") : "local",
+      window.zoya ? ((await window.zoya.servers.list()).find((item) => item.active)?.id ?? "local") : "local",
     );
   }
 
@@ -1364,9 +1364,9 @@ export function App() {
     }
     try {
       const [members, invites, sessions] = await Promise.all([
-        window.openbot.host.listMembers(),
-        window.openbot.host.listInvites(),
-        window.openbot.host.listSessions(),
+        window.zoya.host.listMembers(),
+        window.zoya.host.listInvites(),
+        window.zoya.host.listSessions(),
       ]);
       setTeamMembers(members);
       setTeamInvites(invites);
@@ -1384,30 +1384,30 @@ export function App() {
   }
 
   async function configureAndPublishHost(input: { serverName: string }): Promise<void> {
-    const configured = await window.openbot.host.configure(input);
+    const configured = await window.zoya.host.configure(input);
     setHostStatus(configured);
-    const published = await window.openbot.host.start();
+    const published = await window.zoya.host.start();
     setHostStatus(published);
     await refreshHostManagement();
     if (published.phase !== "online") {
-      throw new Error(published.message ?? "This OpenBot could not be published.");
+      throw new Error(published.message ?? "This Zoya could not be published.");
     }
   }
 
   async function startHost(): Promise<void> {
-    setHostStatus(await window.openbot.host.start());
+    setHostStatus(await window.zoya.host.start());
   }
 
   async function configureRemoteDesktop(password: string): Promise<void> {
-    setHostStatus(await window.openbot.host.configureRemoteDesktop({ password }));
+    setHostStatus(await window.zoya.host.configureRemoteDesktop({ password }));
   }
 
   async function stopHost(): Promise<void> {
-    setHostStatus(await window.openbot.host.stop());
+    setHostStatus(await window.zoya.host.stop());
   }
 
   async function createHostInvite(input: { role: "admin" | "member"; email?: string }): Promise<InviteSummary> {
-    const invite = await window.openbot.host.createInvite(input);
+    const invite = await window.zoya.host.createInvite(input);
     await refreshHostManagement();
     return invite;
   }
@@ -1417,31 +1417,31 @@ export function App() {
     role?: "admin" | "member";
     disabled?: boolean;
   }): Promise<void> {
-    await window.openbot.host.updateMember(input);
+    await window.zoya.host.updateMember(input);
     await refreshHostManagement();
   }
 
   async function removeHostMember(memberId: string): Promise<void> {
-    await window.openbot.host.removeMember(memberId);
+    await window.zoya.host.removeMember(memberId);
     await refreshHostManagement();
   }
 
   async function revokeHostSession(sessionId: string): Promise<void> {
-    await window.openbot.host.revokeSession(sessionId);
+    await window.zoya.host.revokeSession(sessionId);
     await refreshHostManagement();
   }
 
   async function revokeHostInvite(inviteId: string): Promise<void> {
-    await window.openbot.host.revokeInvite(inviteId);
+    await window.zoya.host.revokeInvite(inviteId);
     await refreshHostManagement();
   }
 
   async function copyHostAddressUpdate(): Promise<void> {
-    await navigator.clipboard.writeText(await window.openbot.host.createAddressUpdate());
+    await navigator.clipboard.writeText(await window.zoya.host.createAddressUpdate());
   }
 
   async function connectRemoteMac(hostname: string, serverId: string | null): Promise<void> {
-    const session = await window.openbot.remoteMac.connect({
+    const session = await window.zoya.remoteMac.connect({
       hostname,
       serverId,
     });
@@ -1449,7 +1449,7 @@ export function App() {
   }
 
   async function disconnectRemoteMac(sessionId: string): Promise<void> {
-    await window.openbot.remoteMac.disconnect(sessionId);
+    await window.zoya.remoteMac.disconnect(sessionId);
   }
 
   const activeServer = createMemo(() => servers().find((server) => server.active));
@@ -1469,7 +1469,7 @@ export function App() {
   return (
     <Show
       when={setupLoaded() && appInfo() !== null}
-      fallback={<div class="initial-setup-screen" role="status" aria-label="Loading OpenBot" />}
+      fallback={<div class="initial-setup-screen" role="status" aria-label="Loading Zoya" />}
     >
       <Show
         when={visibleSignedInAccount()}
@@ -1542,7 +1542,7 @@ export function App() {
                 onUpdateAction={runUpdateAction}
                 onUpdateAccountAvatar={updateAccountAvatar}
                 onLogout={logoutCentralAccount}
-                onOpenExternal={(destination) => window.openbot.openExternal(destination)}
+                onOpenExternal={(destination) => window.zoya.openExternal(destination)}
                 onOpenPermissions={() => setPermissionsOpen(true)}
                 compact={leftPanelCompact()}
                 onCollapse={() => setSidebarCollapsed(true)}
@@ -1635,7 +1635,7 @@ export function App() {
                   onCloseBrowserTab={closeBrowserTab}
                   onConnectRemoteMac={connectRemoteMac}
                   onDisconnectRemoteMac={disconnectRemoteMac}
-                  onOpenAgentSetup={() => window.openbot.openExternal("agent-setup")}
+                  onOpenAgentSetup={() => window.zoya.openExternal("agent-setup")}
                   onStop={stopActiveTurn}
                 />
               </Show>

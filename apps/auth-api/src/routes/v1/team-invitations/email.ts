@@ -1,6 +1,6 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import { isString } from "@openbot/contracts/runtime-values";
 import { createFileRoute } from "@tanstack/solid-router";
+import { INPUT_LIMITS } from "@zoya/contracts/input-limits";
+import { isString } from "@zoya/contracts/runtime-values";
 import { normalizeEmail } from "../../../server/auth-service";
 import { readJsonObject } from "../../../server/json-body";
 import {
@@ -58,7 +58,7 @@ export const Route = createFileRoute("/v1/team-invitations/email")({
             return apiError(400, "invalid_json", "The request body is invalid.");
           }
           if (error instanceof Error && /^smtp_[a-z_]+$/u.test(error.message)) {
-            return apiError(502, "email_delivery_failed", "OpenBot could not send the invitation.");
+            return apiError(502, "email_delivery_failed", "Zoya could not send the invitation.");
           }
           return authErrorResponse(error);
         }
@@ -71,7 +71,7 @@ function isValidInviteUrl(value: string): boolean {
   if (value.length > 4_096 || /[\r\n]/u.test(value)) return false;
   try {
     const url = new URL(value);
-    return url.protocol === "openbot:" && url.hostname === "join" && Boolean(url.searchParams.get("invite"));
+    return url.protocol === "zoya:" && url.hostname === "join" && Boolean(url.searchParams.get("invite"));
   } catch {
     return false;
   }

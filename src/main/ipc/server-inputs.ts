@@ -1,4 +1,4 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@zoya/contracts/input-limits";
 import type {
   ConfigureHostInput,
   ConfigureRemoteDesktopInput,
@@ -11,8 +11,8 @@ import type {
   SendDirectMessageInput,
   SetTeamTypingInput,
   UpdateTeamMemberInput,
-} from "@openbot/contracts/ipc";
-import { isBoolean, isNumber, isString } from "@openbot/contracts/runtime-values";
+} from "@zoya/contracts/ipc";
+import { isBoolean, isNumber, isString } from "@zoya/contracts/runtime-values";
 import { isObject, requireString } from "./validation";
 
 export function parseHostConfig(value: unknown): ConfigureHostInput {

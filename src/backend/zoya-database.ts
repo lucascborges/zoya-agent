@@ -2,10 +2,10 @@ import { randomUUID } from "node:crypto";
 import { chmod, copyFile, mkdir, readFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { AgentProviderId, BotSummary, ConversationMessage, ConversationSnapshot } from "@openbot/contracts/ipc";
-import { isClaudeModel, isImageGenerationInfo } from "@openbot/contracts/ipc";
-import { type DynamicRecord, isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
-import { migrateOpenBotDatabase } from "./openbot-database-schema";
+import type { AgentProviderId, BotSummary, ConversationMessage, ConversationSnapshot } from "@zoya/contracts/ipc";
+import { isClaudeModel, isImageGenerationInfo } from "@zoya/contracts/ipc";
+import { type DynamicRecord, isDynamicRecord, isNumber, isString } from "@zoya/contracts/runtime-values";
+import { migrateZoyaDatabase } from "./zoya-database-schema";
 
 export interface OrchestrationEventInput {
   aggregateType: string;
@@ -111,18 +111,18 @@ interface MailboxProjectionState {
 }
 
 /**
- * The local OpenBot event log and its read projections.
+ * The local Zoya event log and its read projections.
  *
  * A command appends events, changes projections, and stores its receipt in one
  * SQLite transaction. Providers never receive direct access to this database.
  */
-export class OpenBotDatabase {
+export class ZoyaDatabase {
   readonly path: string;
   readonly #legacyBackupRoot: string;
   #db: DatabaseSync | null = null;
 
   constructor(readonly userDataPath: string) {
-    this.path = join(userDataPath, "openbot.db");
+    this.path = join(userDataPath, "zoya.db");
     this.#legacyBackupRoot = join(userDataPath, "legacy-backup-v1");
   }
 
@@ -151,7 +151,7 @@ export class OpenBotDatabase {
   }
 
   get connection(): DatabaseSync {
-    if (!this.#db) throw new Error("OpenBot database is not initialized.");
+    if (!this.#db) throw new Error("Zoya database is not initialized.");
     return this.#db;
   }
 
@@ -632,7 +632,7 @@ export class OpenBotDatabase {
     const thread = decodeThreadAgentRow(
       db.prepare("SELECT agent_id FROM projection_threads WHERE thread_id = ?").get(threadId),
     );
-    if (!thread) throw new Error(`Unknown OpenBot thread: ${threadId}`);
+    if (!thread) throw new Error(`Unknown Zoya thread: ${threadId}`);
 
     let latest: ConversationSnapshot | null = null;
     let latestSequence = 0;
@@ -1063,7 +1063,7 @@ export class OpenBotDatabase {
   }
 
   #migrate(): void {
-    migrateOpenBotDatabase(this.connection);
+    migrateZoyaDatabase(this.connection);
   }
 }
 
@@ -1325,5 +1325,5 @@ export function providerForStoredModel(model: BotSummary["model"]): AgentProvide
 }
 
 export function stableThreadId(botId: string): string {
-  return `openbot-thread-${botId}`;
+  return `zoya-thread-${botId}`;
 }

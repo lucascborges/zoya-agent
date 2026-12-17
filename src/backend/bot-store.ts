@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
-import { avatarFileExtension, isAvatarMimeType, isValidAvatarImage } from "@openbot/contracts/avatar-images";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { avatarFileExtension, isAvatarMimeType, isValidAvatarImage } from "@zoya/contracts/avatar-images";
+import { INPUT_LIMITS } from "@zoya/contracts/input-limits";
 import {
   type AgentModelId,
   type AgentReasoningEffort,
@@ -13,11 +13,11 @@ import {
   isAvatarSeed,
   isReasoningEffort,
   type UpdateBotInput,
-} from "@openbot/contracts/ipc";
-import { type DynamicRecord, isBoolean, isOneOf, isString } from "@openbot/contracts/runtime-values";
-import { isUuidV4 } from "@openbot/contracts/validation";
-import { OpenBotDatabase, type ProviderSession, providerForStoredModel, stableThreadId } from "./openbot-database";
+} from "@zoya/contracts/ipc";
+import { type DynamicRecord, isBoolean, isOneOf, isString } from "@zoya/contracts/runtime-values";
+import { isUuidV4 } from "@zoya/contracts/validation";
 import { isRecord } from "./protocol";
+import { type ProviderSession, providerForStoredModel, stableThreadId, ZoyaDatabase } from "./zoya-database";
 
 type StoredBot = BotSummary;
 type PersistedStoredBot = Omit<StoredBot, "avatarUrl"> & { avatarUrl?: string | null };
@@ -58,21 +58,21 @@ export class BotStore {
   readonly #sharedRoot: string;
   readonly #downloadsRoot: string;
   readonly #avatarsRoot: string;
-  readonly #database: OpenBotDatabase;
+  readonly #database: ZoyaDatabase;
   #state: StoredState = { version: 2, examplesInitialized: false, bots: [] };
   #avatarUpdateQueue: Promise<void> = Promise.resolve();
 
-  constructor(userDataPath: string, homePath: string, database = new OpenBotDatabase(userDataPath)) {
-    const openbotRoot = join(homePath, "OpenBot");
+  constructor(userDataPath: string, homePath: string, database = new ZoyaDatabase(userDataPath)) {
+    const zoyaRoot = join(homePath, "Zoya");
     this.#statePath = join(userDataPath, "bots.json");
-    this.#botsRoot = join(openbotRoot, "Bots");
-    this.#sharedRoot = join(openbotRoot, "Shared");
-    this.#downloadsRoot = join(openbotRoot, "Downloads");
+    this.#botsRoot = join(zoyaRoot, "Bots");
+    this.#sharedRoot = join(zoyaRoot, "Shared");
+    this.#downloadsRoot = join(zoyaRoot, "Downloads");
     this.#avatarsRoot = join(userDataPath, "avatars", "agents");
     this.#database = database;
   }
 
-  get database(): OpenBotDatabase {
+  get database(): ZoyaDatabase {
     return this.#database;
   }
 
@@ -255,7 +255,7 @@ export class BotStore {
   async ensureThreadId(id: string): Promise<string> {
     const bot = this.#requireBot(id);
     if (bot.threadId) return bot.threadId;
-    bot.threadId = `openbot-thread-${randomUUID()}`;
+    bot.threadId = `zoya-thread-${randomUUID()}`;
     bot.updatedAt = new Date().toISOString();
     this.#persist("thread.created");
     return bot.threadId;
@@ -269,7 +269,7 @@ export class BotStore {
 
   bindProviderSession(id: string, externalSessionId: string): ProviderSession {
     const bot = this.#requireBot(id);
-    if (!bot.threadId) throw new Error(`Agent ${id} does not have an OpenBot thread.`);
+    if (!bot.threadId) throw new Error(`Agent ${id} does not have an Zoya thread.`);
     return this.#database.bindProviderSession({
       threadId: bot.threadId,
       provider: providerForStoredModel(bot.model),
@@ -290,7 +290,7 @@ export class BotStore {
     try {
       const parsed = JSON.parse(await readFile(this.#statePath, "utf8"));
       if (!isRecord(parsed) || !isBoolean(parsed.examplesInitialized) || !Array.isArray(parsed.bots)) {
-        throw new Error("Agent state is corrupt or from a newer OpenBot version; refusing to overwrite it.");
+        throw new Error("Agent state is corrupt or from a newer Zoya version; refusing to overwrite it.");
       }
 
       let bots: StoredBot[];
@@ -299,7 +299,7 @@ export class BotStore {
       } else if (parsed.version === 2 && parsed.bots.every(isStoredBot)) {
         bots = parsed.bots.map(normalizeStoredBot);
       } else {
-        throw new Error("Agent state is corrupt or from a newer OpenBot version; refusing to overwrite it.");
+        throw new Error("Agent state is corrupt or from a newer Zoya version; refusing to overwrite it.");
       }
       if (new Set(bots.map((bot) => bot.id)).size !== bots.length) {
         throw new Error("Agent state contains duplicate bot ids; refusing to overwrite it.");
@@ -436,7 +436,7 @@ function normalizeStoredBot(bot: PersistedStoredBot): StoredBot {
 }
 
 function agentAvatarUrl(botId: string, version: string, mimeType: string): string {
-  const url = new URL(`openbot-avatar://agent/${encodeURIComponent(botId)}`);
+  const url = new URL(`zoya-avatar://agent/${encodeURIComponent(botId)}`);
   url.searchParams.set("v", version);
   url.searchParams.set("type", mimeType);
   return url.toString();
@@ -452,7 +452,7 @@ function parseAgentAvatarUrl(
     const version = url.searchParams.get("v") ?? "";
     const mimeType = url.searchParams.get("type") ?? "";
     if (
-      url.protocol !== "openbot-avatar:" ||
+      url.protocol !== "zoya-avatar:" ||
       url.hostname !== "agent" ||
       botId !== expectedBotId ||
       !isUuidV4(version) ||

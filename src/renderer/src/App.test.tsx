@@ -1,3 +1,4 @@
+import { fireEvent, render, screen, waitFor, within } from "@solidjs/testing-library";
 import type {
   AgentEvent,
   AttachmentImportEvent,
@@ -9,8 +10,7 @@ import type {
   DirectTypingRealtimeEvent,
   TeamPresenceSnapshot,
   UpdateStatus,
-} from "@openbot/contracts/ipc";
-import { fireEvent, render, screen, waitFor, within } from "@solidjs/testing-library";
+} from "@zoya/contracts/ipc";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 
@@ -35,7 +35,7 @@ const BOTS: BotSummary[] = [
     avatarHue: null,
     avatarUrl: null,
     threadId: "thread-chief",
-    workspacePath: "/tmp/OpenBot/Bots/chief",
+    workspacePath: "/tmp/Zoya/Bots/chief",
     preview: "No messages yet",
     updatedAt: null,
   },
@@ -51,7 +51,7 @@ const BOTS: BotSummary[] = [
     avatarHue: 280,
     avatarUrl: null,
     threadId: null,
-    workspacePath: "/tmp/OpenBot/Bots/sales-outbound",
+    workspacePath: "/tmp/Zoya/Bots/sales-outbound",
     preview: "No messages yet",
     updatedAt: null,
   },
@@ -65,7 +65,7 @@ async function confirmOnboardingModel(): Promise<void> {
   await screen.findByRole("radiogroup", { name: "What do you want me helping with most?" });
 }
 
-describe("OpenBot connected desktop shell", () => {
+describe("Zoya connected desktop shell", () => {
   beforeEach(() => {
     emitAgentEvent = undefined;
     emitAttachmentImport = undefined;
@@ -76,11 +76,11 @@ describe("OpenBot connected desktop shell", () => {
     emitDirectTyping = undefined;
     window.localStorage.clear();
     Object.defineProperty(window, "innerWidth", { configurable: true, value: 1024 });
-    Object.defineProperty(window, "openbot", {
+    Object.defineProperty(window, "zoya", {
       configurable: true,
       value: {
         getAppInfo: vi.fn().mockResolvedValue({
-          name: "OpenBot",
+          name: "Zoya",
           version: "0.1.0",
           platform: "darwin",
           variant: "production",
@@ -216,7 +216,7 @@ describe("OpenBot connected desktop shell", () => {
           })),
           setAvatar: vi.fn().mockImplementation(async (input) => ({
             ...BOTS.find((bot) => bot.id === input.botId),
-            avatarUrl: input.image ? "openbot-avatar://agent/chief?v=test" : null,
+            avatarUrl: input.image ? "zoya-avatar://agent/chief?v=test" : null,
           })),
           deleteBot: vi.fn().mockResolvedValue(undefined),
           readConversation: vi.fn().mockImplementation(async (botId) => ({
@@ -396,7 +396,7 @@ describe("OpenBot connected desktop shell", () => {
           listInvites: vi.fn().mockResolvedValue([]),
           revokeInvite: vi.fn().mockResolvedValue(undefined),
           createInvite: vi.fn().mockResolvedValue(undefined),
-          createAddressUpdate: vi.fn().mockResolvedValue("openbot://update"),
+          createAddressUpdate: vi.fn().mockResolvedValue("zoya://update"),
           onEvent: vi.fn(() => () => undefined),
         },
         remoteMac: {
@@ -411,14 +411,14 @@ describe("OpenBot connected desktop shell", () => {
   });
 
   it("requires a provider choice before starting agents", async () => {
-    vi.mocked(window.openbot.getSetupState).mockResolvedValueOnce({
+    vi.mocked(window.zoya.getSetupState).mockResolvedValueOnce({
       completed: false,
       preferredProvider: null,
     });
     render(() => <App />);
 
-    expect(await screen.findByRole("dialog", { name: "Where will OpenBot run?" })).toBeInTheDocument();
-    expect(screen.queryByText("Verified. Opening OpenBot…")).not.toBeInTheDocument();
+    expect(await screen.findByRole("dialog", { name: "Where will Zoya run?" })).toBeInTheDocument();
+    expect(screen.queryByText("Verified. Opening Zoya…")).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Chief" })).not.toBeInTheDocument();
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
 
@@ -429,12 +429,12 @@ describe("OpenBot connected desktop shell", () => {
     expect(codex).toHaveFocus();
     await fireEvent.click(within(providers).getByRole("radio", { name: /Claude.*Available/ }));
     await fireEvent.click(screen.getByRole("button", { name: "Continue with Claude" }));
-    expect(window.openbot.saveSetup).toHaveBeenCalledWith({ preferredProvider: "claude" });
+    expect(window.zoya.saveSetup).toHaveBeenCalledWith({ preferredProvider: "claude" });
     expect(await screen.findByRole("heading", { name: "Chief" })).toBeInTheDocument();
   });
 
   it("connects to a remote host after account sign-in", async () => {
-    vi.mocked(window.openbot.getSetupState).mockResolvedValueOnce({
+    vi.mocked(window.zoya.getSetupState).mockResolvedValueOnce({
       completed: false,
       preferredProvider: null,
     });
@@ -445,36 +445,36 @@ describe("OpenBot connected desktop shell", () => {
     expect(screen.queryByRole("textbox", { name: "Email" })).not.toBeInTheDocument();
 
     await fireEvent.input(screen.getByRole("textbox", { name: "Host invitation" }), {
-      target: { value: "openbot://join/invite" },
+      target: { value: "zoya://join/invite" },
     });
     expect(screen.getAllByText(/person@example.com/).length).toBeGreaterThan(0);
     await fireEvent.click(screen.getByRole("button", { name: "Connect to host" }));
 
     await waitFor(() =>
-      expect(window.openbot.servers.join).toHaveBeenCalledWith({
-        inviteUrl: "openbot://join/invite",
+      expect(window.zoya.servers.join).toHaveBeenCalledWith({
+        inviteUrl: "zoya://join/invite",
       }),
     );
-    await waitFor(() => expect(window.openbot.saveSetup).toHaveBeenCalledWith({ preferredProvider: "codex" }));
+    await waitFor(() => expect(window.zoya.saveSetup).toHaveBeenCalledWith({ preferredProvider: "codex" }));
   });
 
   it("opens the shared remote desktop inside the active remote host", async () => {
-    vi.mocked(window.openbot.servers.list).mockResolvedValueOnce([
+    vi.mocked(window.zoya.servers.list).mockResolvedValueOnce([
       {
         id: "remote-1",
         name: "Studio Mac",
         kind: "remote",
         state: "online",
-        apiUrl: "https://studio-mac-k7m4q2pz-host.openbot.run",
-        vncHostname: "vnc-studio-mac-k7m4q2pz-host.openbot.run",
+        apiUrl: "https://studio-mac-k7m4q2pz-host.zoya.com.ai",
+        vncHostname: "vnc-studio-mac-k7m4q2pz-host.zoya.com.ai",
         role: "owner",
         active: true,
       },
     ]);
-    vi.mocked(window.openbot.remoteMac.connect).mockResolvedValueOnce({
+    vi.mocked(window.zoya.remoteMac.connect).mockResolvedValueOnce({
       id: "desktop-1",
       serverId: "remote-1",
-      hostname: "vnc-studio-mac-k7m4q2pz-host.openbot.run",
+      hostname: "vnc-studio-mac-k7m4q2pz-host.zoya.com.ai",
       localPort: 5901,
       websocketUrl: null,
       phase: "starting_tunnel",
@@ -492,61 +492,61 @@ describe("OpenBot connected desktop shell", () => {
     expect(screen.getByText("Shared by all agents on this host")).toBeInTheDocument();
     expect(within(remoteDesktop).getByText("Studio Mac")).toBeInTheDocument();
     await waitFor(() =>
-      expect(window.openbot.remoteMac.connect).toHaveBeenCalledWith({
-        hostname: "vnc-studio-mac-k7m4q2pz-host.openbot.run",
+      expect(window.zoya.remoteMac.connect).toHaveBeenCalledWith({
+        hostname: "vnc-studio-mac-k7m4q2pz-host.zoya.com.ai",
         serverId: "remote-1",
       }),
     );
   });
 
   it("lets a user request an email code from the initial screen", async () => {
-    vi.mocked(window.openbot.getSetupState).mockResolvedValueOnce({
+    vi.mocked(window.zoya.getSetupState).mockResolvedValueOnce({
       completed: false,
       preferredProvider: null,
     });
-    vi.mocked(window.openbot.auth.getState).mockResolvedValueOnce({ status: "signed_out" });
+    vi.mocked(window.zoya.auth.getState).mockResolvedValueOnce({ status: "signed_out" });
     render(() => <App />);
 
-    expect(await screen.findByRole("heading", { name: "Sign in to OpenBot" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Sign in to Zoya" })).toBeInTheDocument();
     expect(screen.queryByRole("radiogroup", { name: "Default provider" })).not.toBeInTheDocument();
 
     await fireEvent.input(screen.getByRole("textbox", { name: "Email" }), {
       target: { value: "person@example.com" },
     });
     await fireEvent.click(screen.getByRole("button", { name: "Send sign-in code" }));
-    expect(window.openbot.auth.requestEmailCode).toHaveBeenCalledWith("person@example.com");
+    expect(window.zoya.auth.requestEmailCode).toHaveBeenCalledWith("person@example.com");
     await fireEvent.input(await screen.findByRole("textbox", { name: "One-time code" }), {
       target: { value: "ABCD-EFGH" },
     });
-    expect(window.openbot.auth.verifyEmailCode).toHaveBeenCalledWith("challenge-1", "ABCD-EFGH");
-    expect(await screen.findByText("Verified. Opening OpenBot…")).toBeInTheDocument();
-    expect(screen.queryByRole("dialog", { name: "Where will OpenBot run?" })).not.toBeInTheDocument();
-    expect(await screen.findByRole("dialog", { name: "Where will OpenBot run?" })).toBeInTheDocument();
+    expect(window.zoya.auth.verifyEmailCode).toHaveBeenCalledWith("challenge-1", "ABCD-EFGH");
+    expect(await screen.findByText("Verified. Opening Zoya…")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Where will Zoya run?" })).not.toBeInTheDocument();
+    expect(await screen.findByRole("dialog", { name: "Where will Zoya run?" })).toBeInTheDocument();
   });
 
   it("shows a soft loader until the account API becomes available", async () => {
-    vi.mocked(window.openbot.auth.getState).mockResolvedValueOnce({ status: "loading" });
+    vi.mocked(window.zoya.auth.getState).mockResolvedValueOnce({ status: "loading" });
     render(() => <App />);
 
-    expect(await screen.findByRole("heading", { name: "Connecting to OpenBot" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Connecting to Zoya" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Connecting securely…");
     expect(screen.queryByRole("textbox", { name: "Email" })).not.toBeInTheDocument();
 
     emitAuth?.({ status: "signed_out" });
-    expect(await screen.findByRole("heading", { name: "Sign in to OpenBot" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Sign in to Zoya" })).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Email" })).toBeInTheDocument();
   });
 
   it("lets the user retry after the account API startup timeout", async () => {
     let finishRetry: ((state: CentralAuthState) => void) | undefined;
-    vi.mocked(window.openbot.auth.getState).mockResolvedValueOnce({
+    vi.mocked(window.zoya.auth.getState).mockResolvedValueOnce({
       status: "error",
       issue: {
         code: "auth_api_unavailable",
-        message: "OpenBot could not reach the account service.",
+        message: "Zoya could not reach the account service.",
       },
     });
-    vi.mocked(window.openbot.auth.retry).mockReturnValueOnce(
+    vi.mocked(window.zoya.auth.retry).mockReturnValueOnce(
       new Promise((resolve) => {
         finishRetry = resolve;
       }),
@@ -557,27 +557,27 @@ describe("OpenBot connected desktop shell", () => {
     expect(screen.queryByRole("textbox", { name: "Email" })).not.toBeInTheDocument();
     await fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 
-    expect(window.openbot.auth.retry).toHaveBeenCalledOnce();
-    expect(screen.getByRole("heading", { name: "Connecting to OpenBot" })).toBeInTheDocument();
+    expect(window.zoya.auth.retry).toHaveBeenCalledOnce();
+    expect(screen.getByRole("heading", { name: "Connecting to Zoya" })).toBeInTheDocument();
     finishRetry?.({ status: "signed_out" });
-    expect(await screen.findByRole("heading", { name: "Sign in to OpenBot" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Sign in to Zoya" })).toBeInTheDocument();
   });
 
   it("requires account sign-in before opening a completed workspace", async () => {
-    vi.mocked(window.openbot.auth.getState).mockResolvedValueOnce({ status: "signed_out" });
+    vi.mocked(window.zoya.auth.getState).mockResolvedValueOnce({ status: "signed_out" });
     render(() => <App />);
 
-    expect(await screen.findByRole("heading", { name: "Sign in to OpenBot" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Sign in to Zoya" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Chief" })).not.toBeInTheDocument();
     expect(screen.queryByText("Codex")).not.toBeInTheDocument();
   });
 
   it("lets the user choose a provider while provider checks are running", async () => {
-    vi.mocked(window.openbot.getSetupState).mockResolvedValueOnce({
+    vi.mocked(window.zoya.getSetupState).mockResolvedValueOnce({
       completed: false,
       preferredProvider: null,
     });
-    vi.mocked(window.openbot.agent.getStatus).mockResolvedValueOnce({
+    vi.mocked(window.zoya.agent.getStatus).mockResolvedValueOnce({
       phase: "starting",
       cliVersion: null,
       auth: { kind: "unknown" },
@@ -650,7 +650,7 @@ describe("OpenBot connected desktop shell", () => {
 
     expect(claude).toBeChecked();
     await fireEvent.click(screen.getByRole("button", { name: "Continue with Claude" }));
-    expect(window.openbot.saveSetup).toHaveBeenCalledWith({ preferredProvider: "claude" });
+    expect(window.zoya.saveSetup).toHaveBeenCalledWith({ preferredProvider: "claude" });
   });
 
   it("lets the user review providers and permissions from the account menu", async () => {
@@ -668,12 +668,12 @@ describe("OpenBot connected desktop shell", () => {
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
     await fireEvent.click(within(providers).getByRole("radio", { name: /Claude.*Available/ }));
     await fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
-    expect(window.openbot.saveSetup).toHaveBeenLastCalledWith({ preferredProvider: "claude" });
+    expect(window.zoya.saveSetup).toHaveBeenLastCalledWith({ preferredProvider: "claude" });
     expect(screen.queryByRole("dialog", { name: "Providers & permissions" })).not.toBeInTheDocument();
   });
 
   it("opens the create-agent picker for a new user with no agents", async () => {
-    vi.mocked(window.openbot.agent.listBots).mockResolvedValueOnce([]);
+    vi.mocked(window.zoya.agent.listBots).mockResolvedValueOnce([]);
     render(() => <App />);
 
     expect(await screen.findByRole("option", { name: "Create new agent" })).toBeInTheDocument();
@@ -681,11 +681,11 @@ describe("OpenBot connected desktop shell", () => {
   });
 
   it("keeps agents disabled when setup persistence fails", async () => {
-    vi.mocked(window.openbot.getSetupState).mockResolvedValueOnce({
+    vi.mocked(window.zoya.getSetupState).mockResolvedValueOnce({
       completed: false,
       preferredProvider: null,
     });
-    vi.mocked(window.openbot.saveSetup).mockRejectedValueOnce(new Error("Could not save setup."));
+    vi.mocked(window.zoya.saveSetup).mockRejectedValueOnce(new Error("Could not save setup."));
     render(() => <App />);
 
     await fireEvent.click(await screen.findByRole("button", { name: /Use this computer/ }));
@@ -700,15 +700,15 @@ describe("OpenBot connected desktop shell", () => {
   });
 
   it("requests optional macOS permissions and shows the new state", async () => {
-    vi.mocked(window.openbot.getSetupState).mockResolvedValueOnce({
+    vi.mocked(window.zoya.getSetupState).mockResolvedValueOnce({
       completed: false,
       preferredProvider: null,
     });
-    vi.mocked(window.openbot.getMacPermissions).mockResolvedValueOnce({
+    vi.mocked(window.zoya.getMacPermissions).mockResolvedValueOnce({
       screenRecording: "not-determined",
       accessibility: "not-determined",
     });
-    vi.mocked(window.openbot.requestMacPermission).mockResolvedValueOnce({
+    vi.mocked(window.zoya.requestMacPermission).mockResolvedValueOnce({
       screenRecording: "granted",
       accessibility: "not-determined",
     });
@@ -720,10 +720,10 @@ describe("OpenBot connected desktop shell", () => {
     expect(action).not.toBeNull();
     if (!(action instanceof HTMLButtonElement)) throw new Error("Permission action is missing.");
     await fireEvent.click(action);
-    expect(window.openbot.requestMacPermission).toHaveBeenCalledWith("screen-recording");
+    expect(window.zoya.requestMacPermission).toHaveBeenCalledWith("screen-recording");
     await waitFor(() => expect(action).toHaveTextContent("Allowed"));
 
-    vi.mocked(window.openbot.getMacPermissions).mockResolvedValueOnce({
+    vi.mocked(window.zoya.getMacPermissions).mockResolvedValueOnce({
       screenRecording: "granted",
       accessibility: "granted",
     });
@@ -733,22 +733,22 @@ describe("OpenBot connected desktop shell", () => {
   });
 
   it("hides macOS permissions on other platforms", async () => {
-    vi.mocked(window.openbot.getSetupState).mockResolvedValueOnce({
+    vi.mocked(window.zoya.getSetupState).mockResolvedValueOnce({
       completed: false,
       preferredProvider: null,
     });
-    vi.mocked(window.openbot.getAppInfo).mockResolvedValueOnce({
-      name: "OpenBot",
+    vi.mocked(window.zoya.getAppInfo).mockResolvedValueOnce({
+      name: "Zoya",
       version: "0.1.0",
       platform: "win32",
       variant: "production",
     });
     render(() => <App />);
 
-    expect(await screen.findByRole("dialog", { name: "Where will OpenBot run?" })).toBeInTheDocument();
+    expect(await screen.findByRole("dialog", { name: "Where will Zoya run?" })).toBeInTheDocument();
     await fireEvent.click(screen.getByRole("button", { name: /Use this computer/ }));
     await waitFor(() => expect(screen.queryByText("Mac permissions")).not.toBeInTheDocument());
-    expect(window.openbot.getMacPermissions).not.toHaveBeenCalled();
+    expect(window.zoya.getMacPermissions).not.toHaveBeenCalled();
   });
 
   it("uses the backend bot list and shows local onboarding for a real empty snapshot", async () => {
@@ -771,12 +771,12 @@ describe("OpenBot connected desktop shell", () => {
   });
 
   it("guides signed-out users before enabling chat", async () => {
-    vi.mocked(window.openbot.agent.getStatus).mockResolvedValueOnce({
+    vi.mocked(window.zoya.agent.getStatus).mockResolvedValueOnce({
       phase: "blocked",
       cliVersion: "0.144.1",
       auth: { kind: "signed-out" },
       capabilities: { chat: "unavailable", browser: "ready", computerUse: "unavailable" },
-      message: "Run `codex login`, then restart OpenBot.",
+      message: "Run `codex login`, then restart Zoya.",
       fullAccess: true,
     });
     render(() => <App />);
@@ -785,7 +785,7 @@ describe("OpenBot connected desktop shell", () => {
     expect(screen.queryByRole("listbox", { name: /helping with most/i })).not.toBeInTheDocument();
     expect(screen.getByLabelText("Message Chief")).toHaveAttribute("contenteditable", "false");
     fireEvent.click(screen.getByRole("button", { name: "Setup guide" }));
-    await waitFor(() => expect(window.openbot.openExternal).toHaveBeenCalledWith("agent-setup"));
+    await waitFor(() => expect(window.zoya.openExternal).toHaveBeenCalledWith("agent-setup"));
   });
 
   it("shows a compact account menu with weekly usage and contact actions", async () => {
@@ -794,7 +794,7 @@ describe("OpenBot connected desktop shell", () => {
     expect(accountButton).toHaveTextContent("person@example.com");
 
     fireEvent.click(accountButton);
-    await waitFor(() => expect(window.openbot.agent.getUsage).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(window.zoya.agent.getUsage).toHaveBeenCalledTimes(1));
     expect(screen.getByRole("button", { name: "Upload photo" })).toBeInTheDocument();
     expect(await screen.findByText("Weekly usage")).toBeInTheDocument();
     expect(screen.getByText("59%")).toBeInTheDocument();
@@ -807,28 +807,28 @@ describe("OpenBot connected desktop shell", () => {
 
     await screen.findByRole("button", { name: "Send feedback" });
     fireEvent.click(screen.getByRole("button", { name: "Send feedback" }));
-    await waitFor(() => expect(window.openbot.openExternal).toHaveBeenCalledWith("feedback"));
+    await waitFor(() => expect(window.zoya.openExternal).toHaveBeenCalledWith("feedback"));
 
     fireEvent.click(accountButton);
     fireEvent.click(screen.getByRole("button", { name: "Message" }));
-    await waitFor(() => expect(window.openbot.openExternal).toHaveBeenCalledWith("message"));
+    await waitFor(() => expect(window.zoya.openExternal).toHaveBeenCalledWith("message"));
   });
 
   it("removes a custom account avatar from the account menu", async () => {
-    vi.mocked(window.openbot.auth.getState).mockResolvedValueOnce({
+    vi.mocked(window.zoya.auth.getState).mockResolvedValueOnce({
       status: "signed_in",
       user: {
         id: "user-1",
         email: "person@example.com",
         name: null,
-        avatarUrl: "https://api.openbot.run/v1/avatars/user-1?v=image-1",
+        avatarUrl: "https://api.zoya.com.ai/v1/avatars/user-1?v=image-1",
       },
     });
     render(() => <App />);
     const accountButton = await screen.findByRole("button", { name: "Open account menu" });
     await fireEvent.click(accountButton);
     await fireEvent.click(screen.getByRole("button", { name: "Remove" }));
-    await waitFor(() => expect(window.openbot.auth.updateAvatar).toHaveBeenCalledWith(null));
+    await waitFor(() => expect(window.zoya.auth.updateAvatar).toHaveBeenCalledWith(null));
   });
 
   it("signs out from the account menu without removing local data", async () => {
@@ -837,13 +837,13 @@ describe("OpenBot connected desktop shell", () => {
     await fireEvent.click(accountButton);
     await fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
 
-    await waitFor(() => expect(window.openbot.auth.logout).toHaveBeenCalledOnce());
-    expect(await screen.findByRole("heading", { name: "Sign in to OpenBot" })).toBeInTheDocument();
-    expect(window.openbot.agent.deleteBot).not.toHaveBeenCalled();
+    await waitFor(() => expect(window.zoya.auth.logout).toHaveBeenCalledOnce());
+    expect(await screen.findByRole("heading", { name: "Sign in to Zoya" })).toBeInTheDocument();
+    expect(window.zoya.agent.deleteBot).not.toHaveBeenCalled();
   });
 
   it("shows an available update, downloads it, and exposes restart to install", async () => {
-    vi.mocked(window.openbot.update.getStatus).mockResolvedValueOnce({
+    vi.mocked(window.zoya.update.getStatus).mockResolvedValueOnce({
       phase: "available",
       currentVersion: "0.1.0",
       availableVersion: "0.2.0",
@@ -856,7 +856,7 @@ describe("OpenBot connected desktop shell", () => {
     expect(await screen.findByText("Update")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Open account menu" }));
     fireEvent.click(await screen.findByRole("button", { name: /Download update/ }));
-    await waitFor(() => expect(window.openbot.update.download).toHaveBeenCalledOnce());
+    await waitFor(() => expect(window.zoya.update.download).toHaveBeenCalledOnce());
 
     emitUpdateStatus?.({
       phase: "ready",
@@ -867,11 +867,11 @@ describe("OpenBot connected desktop shell", () => {
       message: null,
     });
     fireEvent.click(await screen.findByRole("button", { name: /Restart to update/ }));
-    await waitFor(() => expect(window.openbot.update.install).toHaveBeenCalledOnce());
+    await waitFor(() => expect(window.zoya.update.install).toHaveBeenCalledOnce());
   });
 
   it("renders loaded history without replaying entrance animations", async () => {
-    vi.mocked(window.openbot.agent.readConversation).mockResolvedValueOnce({
+    vi.mocked(window.zoya.agent.readConversation).mockResolvedValueOnce({
       botId: "chief",
       threadId: "thread-chief",
       activeTurnId: null,
@@ -892,7 +892,7 @@ describe("OpenBot connected desktop shell", () => {
   });
 
   it("renders message links and opens them in the embedded browser", async () => {
-    vi.mocked(window.openbot.agent.readConversation).mockResolvedValueOnce({
+    vi.mocked(window.zoya.agent.readConversation).mockResolvedValueOnce({
       botId: "chief",
       threadId: "thread-chief",
       activeTurnId: null,
@@ -918,12 +918,12 @@ describe("OpenBot connected desktop shell", () => {
     expect(screen.queryByText("https://about.fb.com/news/")).not.toBeInTheDocument();
 
     await fireEvent.click(metaLink);
-    expect(window.openbot.openUrl).toHaveBeenCalledWith("https://about.fb.com/news/");
-    expect(window.openbot.browser.open).not.toHaveBeenCalled();
+    expect(window.zoya.openUrl).toHaveBeenCalledWith("https://about.fb.com/news/");
+    expect(window.zoya.browser.open).not.toHaveBeenCalled();
   });
 
   it("refreshes stored history when Codex becomes ready after the window opens", async () => {
-    vi.mocked(window.openbot.agent.getStatus).mockResolvedValue({
+    vi.mocked(window.zoya.agent.getStatus).mockResolvedValue({
       phase: "starting",
       cliVersion: "0.144.1",
       auth: { kind: "unknown" },
@@ -931,7 +931,7 @@ describe("OpenBot connected desktop shell", () => {
       message: "Starting local Codex…",
       fullAccess: true,
     });
-    vi.mocked(window.openbot.agent.readConversation)
+    vi.mocked(window.zoya.agent.readConversation)
       .mockResolvedValueOnce({
         botId: "chief",
         threadId: "thread-chief",
@@ -970,7 +970,7 @@ describe("OpenBot connected desktop shell", () => {
     });
 
     expect(await screen.findByText("Restored after Codex became ready")).toBeInTheDocument();
-    expect(window.openbot.agent.readConversation).toHaveBeenCalledTimes(2);
+    expect(window.zoya.agent.readConversation).toHaveBeenCalledTimes(2);
   });
 
   it("filters and switches backend bots", async () => {
@@ -984,7 +984,7 @@ describe("OpenBot connected desktop shell", () => {
   });
 
   it("shows agent role badges without a redundant standalone heading", async () => {
-    vi.mocked(window.openbot.agent.listBots).mockResolvedValueOnce([BOTS[0], { ...BOTS[1], role: "   " }]);
+    vi.mocked(window.zoya.agent.listBots).mockResolvedValueOnce([BOTS[0], { ...BOTS[1], role: "   " }]);
     render(() => <App />);
     await screen.findByRole("heading", { name: "Chief" });
 
@@ -1039,8 +1039,8 @@ describe("OpenBot connected desktop shell", () => {
     await fireEvent.click(await screen.findByRole("option", { name: "Create new agent" }));
 
     expect(await screen.findByRole("heading", { name: "New agent" })).toBeInTheDocument();
-    expect(window.openbot.agent.createBot).toHaveBeenCalledOnce();
-    expect(window.openbot.servers.setDirectTyping).toHaveBeenCalledWith({
+    expect(window.zoya.agent.createBot).toHaveBeenCalledOnce();
+    expect(window.zoya.servers.setDirectTyping).toHaveBeenCalledWith({
       memberId: "member-alice",
       typing: false,
     });
@@ -1054,12 +1054,12 @@ describe("OpenBot connected desktop shell", () => {
     await fireEvent.keyDown(leftResizer, { key: "ArrowRight" });
     expect(leftResizer).toHaveAttribute("aria-valuenow", "292");
     expect(leftResizer.closest(".app-frame")).toHaveStyle("--left-panel-width: 292px");
-    expect(window.localStorage.getItem("openbot:left-panel-width")).toBe("292");
+    expect(window.localStorage.getItem("zoya:left-panel-width")).toBe("292");
 
     await fireEvent.keyDown(leftResizer, { key: "Home" });
     expect(leftResizer).toHaveAttribute("aria-valuenow", "88");
     expect(leftResizer).toHaveAttribute("aria-valuetext", "Compact (88px)");
-    expect(window.localStorage.getItem("openbot:left-panel-width")).toBe("292");
+    expect(window.localStorage.getItem("zoya:left-panel-width")).toBe("292");
 
     await fireEvent.keyDown(leftResizer, { key: "ArrowRight" });
     expect(leftResizer).toHaveAttribute("aria-valuenow", "240");
@@ -1073,7 +1073,7 @@ describe("OpenBot connected desktop shell", () => {
     await fireEvent.keyDown(rightResizer, { key: "ArrowLeft" });
     expect(rightResizer).toHaveAttribute("aria-valuenow", "308");
     expect(screen.getByRole("main", { name: "Conversation" })).toHaveStyle("--settings-panel-width: 308px");
-    expect(window.localStorage.getItem("openbot:settings-panel-width")).toBe("308");
+    expect(window.localStorage.getItem("zoya:settings-panel-width")).toBe("308");
 
     await fireEvent.dblClick(rightResizer);
     expect(rightResizer).toHaveAttribute("aria-valuenow", "296");
@@ -1096,12 +1096,12 @@ describe("OpenBot connected desktop shell", () => {
     expect(within(picker).getByRole("option", { name: "Luna, default" })).toHaveAttribute("aria-selected", "true");
 
     await fireEvent.click(within(picker).getByRole("tab", { name: /^Claude:/ }));
-    expect(window.openbot.agent.updateBot).not.toHaveBeenCalled();
+    expect(window.zoya.agent.updateBot).not.toHaveBeenCalled();
     expect(within(picker).getByText("2.1.231 (Claude Code)")).toBeInTheDocument();
     await fireEvent.click(within(picker).getByRole("option", { name: "Claude Opus 5, default" }));
 
     await waitFor(() =>
-      expect(window.openbot.agent.updateBot).toHaveBeenCalledWith({
+      expect(window.zoya.agent.updateBot).toHaveBeenCalledWith({
         botId: "chief",
         model: "claude-opus-5",
         reasoningEffort: "medium",
@@ -1117,7 +1117,7 @@ describe("OpenBot connected desktop shell", () => {
   });
 
   it("shows unavailable providers without allowing their models", async () => {
-    vi.mocked(window.openbot.agent.getStatus).mockResolvedValueOnce({
+    vi.mocked(window.zoya.agent.getStatus).mockResolvedValueOnce({
       phase: "ready",
       cliVersion: "0.144.1",
       auth: { kind: "chatgpt", email: "norbert@example.com" },
@@ -1142,11 +1142,11 @@ describe("OpenBot connected desktop shell", () => {
     await fireEvent.click(within(picker).getByRole("tab", { name: /Claude: Claude CLI was not found/ }));
     expect(within(picker).getByText("Claude CLI was not found.")).toBeInTheDocument();
     expect(within(picker).getByRole("option", { name: "Claude Opus 5, default" })).toBeDisabled();
-    expect(window.openbot.agent.updateBot).not.toHaveBeenCalled();
+    expect(window.zoya.agent.updateBot).not.toHaveBeenCalled();
   });
 
   it("rolls back a failed header model change and reports the error", async () => {
-    vi.mocked(window.openbot.agent.updateBot).mockRejectedValueOnce(new Error("Provider failed"));
+    vi.mocked(window.zoya.agent.updateBot).mockRejectedValueOnce(new Error("Provider failed"));
     render(() => <App />);
     await screen.findByRole("heading", { name: "Chief" });
     await screen.findByRole("button", { name: "Onboarding model: Luna" });
@@ -1222,7 +1222,7 @@ describe("OpenBot connected desktop shell", () => {
     await fireEvent.click(within(picker).getByRole("tab", { name: /^Claude:/ }));
     await fireEvent.click(within(picker).getByRole("option", { name: "Claude Opus 5, default" }));
     await waitFor(() =>
-      expect(window.openbot.agent.updateBot).toHaveBeenCalledWith({
+      expect(window.zoya.agent.updateBot).toHaveBeenCalledWith({
         botId: "chief",
         model: "claude-opus-5",
         reasoningEffort: "medium",
@@ -1236,7 +1236,7 @@ describe("OpenBot connected desktop shell", () => {
     await fireEvent.click(within(picker).getByRole("option", { name: "Sol" }));
     await fireEvent.change(thinking, { target: { value: "xhigh" } });
     await waitFor(() =>
-      expect(window.openbot.agent.updateBot).toHaveBeenLastCalledWith({
+      expect(window.zoya.agent.updateBot).toHaveBeenLastCalledWith({
         botId: "chief",
         reasoningEffort: "xhigh",
       }),
@@ -1273,23 +1273,23 @@ describe("OpenBot connected desktop shell", () => {
         .getAllByRole("button", { name: /Selected avatar|Avatar option/ })
         .map((button) => button.innerHTML),
     ).toEqual(faceMarkup);
-    const callsBeforeNewSet = vi.mocked(window.openbot.agent.updateBot).mock.calls.length;
+    const callsBeforeNewSet = vi.mocked(window.zoya.agent.updateBot).mock.calls.length;
     await fireEvent.click(within(editor).getByRole("button", { name: "New set" }));
     const nextFaceButtons = within(editor).getAllByRole("button", {
       name: /Selected avatar|Avatar option/,
     });
     expect(nextFaceButtons[0]).toHaveAttribute("aria-pressed", "true");
     expect(nextFaceButtons.map((button) => button.innerHTML)).not.toEqual(faceMarkup);
-    expect(window.openbot.agent.updateBot).toHaveBeenCalledTimes(callsBeforeNewSet);
+    expect(window.zoya.agent.updateBot).toHaveBeenCalledTimes(callsBeforeNewSet);
     await waitFor(() =>
-      expect(window.openbot.agent.updateBot).toHaveBeenCalledWith({
+      expect(window.zoya.agent.updateBot).toHaveBeenCalledWith({
         botId: "chief",
         avatarSeed: "chief:avatar:0:1",
       }),
     );
     await fireEvent.click(within(editor).getByRole("button", { name: "Reset to ID" }));
     await waitFor(() =>
-      expect(window.openbot.agent.updateBot).toHaveBeenCalledWith({
+      expect(window.zoya.agent.updateBot).toHaveBeenCalledWith({
         botId: "chief",
         avatarSeed: "chief",
       }),
@@ -1298,7 +1298,7 @@ describe("OpenBot connected desktop shell", () => {
 
     await fireEvent.click(within(editor).getByRole("button", { name: "Blue avatar color" }));
     await waitFor(() =>
-      expect(window.openbot.agent.updateBot).toHaveBeenCalledWith({
+      expect(window.zoya.agent.updateBot).toHaveBeenCalledWith({
         botId: "chief",
         avatarHue: 215,
       }),
@@ -1310,7 +1310,7 @@ describe("OpenBot connected desktop shell", () => {
     await fireEvent.input(name, { target: { value: "Coordinator" } });
     await fireEvent.blur(name);
     await waitFor(() =>
-      expect(window.openbot.agent.updateBot).toHaveBeenCalledWith({
+      expect(window.zoya.agent.updateBot).toHaveBeenCalledWith({
         botId: "chief",
         name: "Coordinator",
       }),
@@ -1318,8 +1318,8 @@ describe("OpenBot connected desktop shell", () => {
   });
 
   it("removes a custom agent avatar and keeps its generated avatar settings", async () => {
-    vi.mocked(window.openbot.agent.listBots).mockResolvedValueOnce([
-      { ...BOTS[0], avatarUrl: "openbot-avatar://agent/chief?v=image-1" },
+    vi.mocked(window.zoya.agent.listBots).mockResolvedValueOnce([
+      { ...BOTS[0], avatarUrl: "zoya-avatar://agent/chief?v=image-1" },
     ]);
     render(() => <App />);
     await screen.findByRole("heading", { name: "Chief" });
@@ -1328,8 +1328,8 @@ describe("OpenBot connected desktop shell", () => {
     await fireEvent.click(within(settings).getByRole("button", { name: "Edit agent avatar" }));
     const editor = within(settings).getByRole("dialog", { name: "Avatar editor" });
     await fireEvent.click(within(editor).getByRole("button", { name: "Remove" }));
-    await waitFor(() => expect(window.openbot.agent.setAvatar).toHaveBeenCalledWith({ botId: "chief", image: null }));
-    expect(window.openbot.agent.updateBot).not.toHaveBeenCalledWith(
+    await waitFor(() => expect(window.zoya.agent.setAvatar).toHaveBeenCalledWith({ botId: "chief", image: null }));
+    expect(window.zoya.agent.updateBot).not.toHaveBeenCalledWith(
       expect.objectContaining({ avatarSeed: expect.any(String) }),
     );
   });
@@ -1354,7 +1354,7 @@ describe("OpenBot connected desktop shell", () => {
     await fireEvent.click(within(picker).getByRole("tab", { name: /^Claude:/ }));
     await fireEvent.click(within(picker).getByRole("option", { name: "Claude Opus 5, default" }));
     await waitFor(() =>
-      expect(window.openbot.agent.updateBot).toHaveBeenCalledWith({
+      expect(window.zoya.agent.updateBot).toHaveBeenCalledWith({
         botId: "sales-outbound",
         model: "claude-opus-5",
         reasoningEffort: "medium",
@@ -1363,7 +1363,7 @@ describe("OpenBot connected desktop shell", () => {
   });
 
   it("shows provider availability during onboarding", async () => {
-    vi.mocked(window.openbot.agent.getStatus).mockResolvedValueOnce({
+    vi.mocked(window.zoya.agent.getStatus).mockResolvedValueOnce({
       phase: "ready",
       cliVersion: "0.144.1",
       auth: { kind: "chatgpt", email: "norbert@example.com" },
@@ -1433,7 +1433,7 @@ describe("OpenBot connected desktop shell", () => {
   });
 
   it("opens global search with Command K and navigates to bot and message results", async () => {
-    vi.mocked(window.openbot.agent.readConversation).mockImplementation(async (botId) => ({
+    vi.mocked(window.zoya.agent.readConversation).mockImplementation(async (botId) => ({
       botId,
       threadId: null,
       activeTurnId: null,
@@ -1458,8 +1458,8 @@ describe("OpenBot connected desktop shell", () => {
 
     await fireEvent.keyDown(window, { key: "k", metaKey: true });
 
-    const dialog = await screen.findByRole("dialog", { name: "Search OpenBot" });
-    const input = screen.getByRole("combobox", { name: "Search OpenBot" });
+    const dialog = await screen.findByRole("dialog", { name: "Search Zoya" });
+    const input = screen.getByRole("combobox", { name: "Search Zoya" });
     expect(dialog).toBeVisible();
     await waitFor(() => expect(input).toHaveFocus());
 
@@ -1471,7 +1471,7 @@ describe("OpenBot connected desktop shell", () => {
 
     await fireEvent.keyDown(window, { key: "k", metaKey: true });
     await fireEvent.click(screen.getByRole("tab", { name: "Bots" }));
-    const botSearch = screen.getByRole("combobox", { name: "Search OpenBot" });
+    const botSearch = screen.getByRole("combobox", { name: "Search Zoya" });
     await fireEvent.input(botSearch, { target: { value: "chief" } });
     await fireEvent.click(await screen.findByRole("option", { name: /Chief/ }));
     await screen.findByRole("heading", { name: "Chief" });
@@ -1491,7 +1491,7 @@ describe("OpenBot connected desktop shell", () => {
     expect(screen.getByRole("separator", { name: "Resize left sidebar" })).toHaveAttribute("aria-valuenow", "88");
     expect(frame).toHaveClass("app-frame-sidebar-compact");
     expect(frame).toHaveStyle("--left-panel-width: 88px");
-    expect(window.localStorage.getItem("openbot:left-panel-collapsed")).toBe("true");
+    expect(window.localStorage.getItem("zoya:left-panel-collapsed")).toBe("true");
     expect(screen.queryByRole("button", { name: "Show sidebar" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Expand sidebar" })).toHaveAttribute("aria-expanded", "false");
 
@@ -1500,7 +1500,7 @@ describe("OpenBot connected desktop shell", () => {
     expect(screen.getByRole("complementary", { name: "Bot navigation" })).toBeInTheDocument();
     expect(screen.getByRole("separator", { name: "Resize left sidebar" })).toHaveAttribute("aria-valuenow", "280");
     expect(frame).not.toHaveClass("app-frame-sidebar-compact");
-    expect(window.localStorage.getItem("openbot:left-panel-collapsed")).toBe("false");
+    expect(window.localStorage.getItem("zoya:left-panel-collapsed")).toBe("false");
     expect(screen.getByRole("button", { name: "Collapse sidebar" })).toHaveAttribute("aria-expanded", "true");
     await waitFor(() => expect(screen.getByRole("searchbox", { name: "Search chats" })).toHaveFocus());
   });
@@ -1531,17 +1531,17 @@ describe("OpenBot connected desktop shell", () => {
 
     await waitFor(() => expect(frame).toHaveClass("app-frame-sidebar-compact"));
     expect(frame).toHaveStyle("--left-panel-width: 88px");
-    expect(window.localStorage.getItem("openbot:left-panel-collapsed")).toBeNull();
+    expect(window.localStorage.getItem("zoya:left-panel-collapsed")).toBeNull();
 
     Object.defineProperty(window, "innerWidth", { configurable: true, value: 900 });
     window.dispatchEvent(new Event("resize"));
     await waitFor(() => expect(frame).not.toHaveClass("app-frame-sidebar-compact"));
     expect(frame).toHaveStyle("--left-panel-width: 280px");
-    expect(window.localStorage.getItem("openbot:left-panel-collapsed")).toBeNull();
+    expect(window.localStorage.getItem("zoya:left-panel-collapsed")).toBeNull();
   });
 
   it("migrates old narrow sidebar widths to the expanded minimum", async () => {
-    window.localStorage.setItem("openbot:left-panel-width", "220");
+    window.localStorage.setItem("zoya:left-panel-width", "220");
     render(() => <App />);
     await screen.findByRole("heading", { name: "Chief" });
 
@@ -1609,10 +1609,10 @@ describe("OpenBot connected desktop shell", () => {
     expect(browserTabStrip?.querySelectorAll(".browser-tab-wrap")).toHaveLength(3);
     expect(browserTabStrip).not.toContainElement(screen.getByRole("button", { name: "New browser tab" }));
     await fireEvent.keyDown(screen.getByRole("tab", { name: "Third page" }), { key: "Delete" });
-    expect(window.openbot.browser.close).toHaveBeenCalledWith("tab-3");
+    expect(window.zoya.browser.close).toHaveBeenCalledWith("tab-3");
     expect(screen.queryByRole("button", { name: "Hide browser panel" })).not.toBeInTheDocument();
     await fireEvent.click(screen.getByRole("button", { name: "New browser tab" }));
-    expect(window.openbot.browser.open).toHaveBeenCalledWith({
+    expect(window.zoya.browser.open).toHaveBeenCalledWith({
       url: "https://www.google.com",
       ownerThreadId: "thread-chief",
       ownerBotId: "chief",
@@ -1679,14 +1679,14 @@ describe("OpenBot connected desktop shell", () => {
 
     await fireEvent.click(screen.getByRole("button", { name: "Open computer" }));
     await fireEvent.pointerDown(screen.getByRole("tab", { name: "Second page" }), { button: 1 });
-    expect(window.openbot.browser.close).toHaveBeenCalledWith(secondTab.id);
+    expect(window.zoya.browser.close).toHaveBeenCalledWith(secondTab.id);
 
     emitAgentEvent?.({ type: "browser-changed", tabs: [firstTab], activeTabId: firstTab.id });
     await waitFor(() => expect(screen.queryByRole("tab", { name: "Second page" })).not.toBeInTheDocument());
     await fireEvent.keyDown(window, { key: "w", ctrlKey: true });
-    expect(window.openbot.browser.close).toHaveBeenLastCalledWith(firstTab.id);
+    expect(window.zoya.browser.close).toHaveBeenLastCalledWith(firstTab.id);
     await waitFor(() => expect(screen.queryByRole("complementary", { name: "Browser" })).not.toBeInTheDocument());
-    expect(window.openbot.browser.setVisible).toHaveBeenLastCalledWith({ visible: false });
+    expect(window.zoya.browser.setVisible).toHaveBeenLastCalledWith({ visible: false });
   });
 
   it("closes the browser panel when its last tab is closed from the embedded page", async () => {
@@ -1712,7 +1712,7 @@ describe("OpenBot connected desktop shell", () => {
     emitAgentEvent?.({ type: "browser-changed", tabs: [], activeTabId: null });
 
     await waitFor(() => expect(screen.queryByRole("complementary", { name: "Browser" })).not.toBeInTheDocument());
-    expect(window.openbot.browser.setVisible).toHaveBeenLastCalledWith({ visible: false });
+    expect(window.zoya.browser.setVisible).toHaveBeenLastCalledWith({ visible: false });
   });
 
   it("updates embedded browser bounds when the window moves browser surface", async () => {
@@ -1736,9 +1736,9 @@ describe("OpenBot connected desktop shell", () => {
     const surface = document.querySelector(".browser-surface");
     if (!(surface instanceof HTMLElement)) throw new Error("Browser surface was not rendered.");
     await waitFor(() =>
-      expect(window.openbot.browser.setVisible).toHaveBeenCalledWith(expect.objectContaining({ visible: true })),
+      expect(window.zoya.browser.setVisible).toHaveBeenCalledWith(expect.objectContaining({ visible: true })),
     );
-    vi.mocked(window.openbot.browser.setVisible).mockClear();
+    vi.mocked(window.zoya.browser.setVisible).mockClear();
     vi.spyOn(surface, "getBoundingClientRect").mockReturnValue({
       x: 640,
       y: 73,
@@ -1754,7 +1754,7 @@ describe("OpenBot connected desktop shell", () => {
     window.dispatchEvent(new Event("resize"));
 
     await waitFor(() =>
-      expect(window.openbot.browser.setVisible).toHaveBeenLastCalledWith({
+      expect(window.zoya.browser.setVisible).toHaveBeenLastCalledWith({
         visible: true,
         bounds: { x: 640, y: 73, width: 380, height: 600 },
       }),
@@ -1791,14 +1791,14 @@ describe("OpenBot connected desktop shell", () => {
     await fireEvent.input(composer);
     await fireEvent.keyDown(composer, { key: "Enter" });
     await waitFor(() =>
-      expect(window.openbot.agent.sendMessage).toHaveBeenCalledWith({
+      expect(window.zoya.agent.sendMessage).toHaveBeenCalledWith({
         botId: "chief",
         text: "Run this Monday",
         attachmentDraftIds: [],
       }),
     );
     await waitFor(() =>
-      expect(window.openbot.agent.markConversationRead).toHaveBeenCalledWith({
+      expect(window.zoya.agent.markConversationRead).toHaveBeenCalledWith({
         botId: "chief",
         throughMessageId: "message-1",
       }),
@@ -1833,7 +1833,7 @@ describe("OpenBot connected desktop shell", () => {
     composer.textContent = "Review this";
     await fireEvent.input(composer);
     await waitFor(() =>
-      expect(window.openbot.servers.setTyping).toHaveBeenCalledWith({
+      expect(window.zoya.servers.setTyping).toHaveBeenCalledWith({
         botId: "chief",
         typing: true,
       }),
@@ -1841,7 +1841,7 @@ describe("OpenBot connected desktop shell", () => {
   });
 
   it("opens a private person thread and receives direct messages in real time", async () => {
-    vi.mocked(window.openbot.servers.markDirectRead).mockRejectedValueOnce(new Error("Read state unavailable"));
+    vi.mocked(window.zoya.servers.markDirectRead).mockRejectedValueOnce(new Error("Read state unavailable"));
     render(() => <App />);
     await screen.findByRole("heading", { name: "Chief" });
     emitPresence?.({
@@ -1879,12 +1879,12 @@ describe("OpenBot connected desktop shell", () => {
     await fireEvent.input(input, { target: { value: "Hello Alice" } });
     await fireEvent.keyDown(input, { key: "Enter" });
     await waitFor(() =>
-      expect(window.openbot.servers.sendDirectMessage).toHaveBeenCalledWith(
+      expect(window.zoya.servers.sendDirectMessage).toHaveBeenCalledWith(
         expect.objectContaining({ memberId: "member-alice", text: "Hello Alice" }),
       ),
     );
     await waitFor(() =>
-      expect(window.openbot.servers.markDirectRead).toHaveBeenCalledWith({
+      expect(window.zoya.servers.markDirectRead).toHaveBeenCalledWith({
         memberId: "member-alice",
         throughSequence: 1,
       }),
@@ -1920,7 +1920,7 @@ describe("OpenBot connected desktop shell", () => {
     expect(screen.queryByRole("status", { name: "1 new message" })).not.toBeInTheDocument();
     expect(screen.queryByRole("separator", { name: "New messages" })).not.toBeInTheDocument();
     await waitFor(() =>
-      expect(window.openbot.servers.markDirectRead).toHaveBeenCalledWith({
+      expect(window.zoya.servers.markDirectRead).toHaveBeenCalledWith({
         memberId: "member-alice",
         throughSequence: 2,
       }),
@@ -1939,13 +1939,13 @@ describe("OpenBot connected desktop shell", () => {
     await waitFor(() => {
       expect(screen.queryByRole("button", { name: /codex-smoke@example\.invalid/i })).not.toBeInTheDocument();
     });
-    expect(window.openbot.servers.readDirectConversation).not.toHaveBeenCalled();
-    expect(window.openbot.servers.listDirectThreads).not.toHaveBeenCalled();
+    expect(window.zoya.servers.readDirectConversation).not.toHaveBeenCalled();
+    expect(window.zoya.servers.listDirectThreads).not.toHaveBeenCalled();
   });
 
   it("does not apply a stale direct-message load after another person is selected", async () => {
     let resolveAlice: ((snapshot: DirectConversationSnapshot) => void) | undefined;
-    vi.mocked(window.openbot.servers.readDirectConversation).mockImplementation((memberId) => {
+    vi.mocked(window.zoya.servers.readDirectConversation).mockImplementation((memberId) => {
       if (memberId === "member-alice") {
         return new Promise((resolve) => {
           resolveAlice = resolve;
@@ -1995,7 +1995,7 @@ describe("OpenBot connected desktop shell", () => {
   });
 
   it("shows the first queued message and closes onboarding when the send event arrives", async () => {
-    vi.mocked(window.openbot.agent.sendMessage).mockImplementationOnce(async (input) => {
+    vi.mocked(window.zoya.agent.sendMessage).mockImplementationOnce(async (input) => {
       emitAgentEvent?.({
         type: "conversation",
         snapshot: {
@@ -2068,7 +2068,7 @@ describe("OpenBot connected desktop shell", () => {
     await fireEvent.input(composer);
     await fireEvent.keyDown(composer, { key: "Enter" });
     await waitFor(() =>
-      expect(window.openbot.agent.sendMessage).toHaveBeenCalledWith({
+      expect(window.zoya.agent.sendMessage).toHaveBeenCalledWith({
         botId: "chief",
         text: "Yes, today please",
         attachmentDraftIds: [],
@@ -2124,7 +2124,7 @@ describe("OpenBot connected desktop shell", () => {
 
     await fireEvent.click(await screen.findByRole("button", { name: "Improve" }));
     await waitFor(() =>
-      expect(window.openbot.agent.sendMessage).toHaveBeenCalledWith({
+      expect(window.zoya.agent.sendMessage).toHaveBeenCalledWith({
         botId: "chief",
         text: "Improve this selected text.\n\n> friendlier closing sentence",
         attachmentDraftIds: [],
@@ -2164,7 +2164,7 @@ describe("OpenBot connected desktop shell", () => {
     await screen.findByText("Ready to ship.");
     await fireEvent.pointerDown(screen.getByRole("button", { name: "Add reaction" }), { button: 0 });
     await fireEvent.pointerUp(screen.getByRole("menuitemradio", { name: "React with ❤️" }), { button: 0 });
-    expect(window.openbot.agent.setMessageReaction).toHaveBeenCalledWith({
+    expect(window.zoya.agent.setMessageReaction).toHaveBeenCalledWith({
       botId: "chief",
       messageId: "assistant-actions",
       emoji: "❤️",
@@ -2409,7 +2409,7 @@ describe("OpenBot connected desktop shell", () => {
     expect(screen.queryByText("Generating image")).not.toBeInTheDocument();
 
     await fireEvent.click(screen.getByRole("button", { name: "Download generated image" }));
-    expect(window.openbot.agent.openAttachment).toHaveBeenCalledWith({
+    expect(window.zoya.agent.openAttachment).toHaveBeenCalledWith({
       attachmentId: imageAttachment.id,
       action: "download",
     });
@@ -2438,7 +2438,7 @@ describe("OpenBot connected desktop shell", () => {
             id: "commentary-open",
             turnId: "turn-open",
             author: "assistant",
-            text: "I’ll open x.com in the OpenBot browser.",
+            text: "I’ll open x.com in the Zoya browser.",
             createdAt: "2026-08-12T10:00:01.000Z",
             status: "completed",
             itemType: "commentary",
@@ -2467,14 +2467,14 @@ describe("OpenBot connected desktop shell", () => {
 
     const thinkingLabel = await screen.findByText("Thinking");
     const details = thinkingLabel.closest("details");
-    expect(screen.getByText("I’ll open x.com in the OpenBot browser.")).not.toBeVisible();
+    expect(screen.getByText("I’ll open x.com in the Zoya browser.")).not.toBeVisible();
     expect(screen.getByText("Checking that the page loaded.")).not.toBeVisible();
     expect(screen.getByText("Opened x.com.")).toBeVisible();
     expect(screen.getAllByText("Thinking")).toHaveLength(1);
 
     await fireEvent.click(thinkingLabel);
     expect(details).toHaveAttribute("open");
-    expect(screen.getByText("I’ll open x.com in the OpenBot browser.")).toBeVisible();
+    expect(screen.getByText("I’ll open x.com in the Zoya browser.")).toBeVisible();
 
     emitAgentEvent?.({
       type: "conversation",
@@ -2505,11 +2505,11 @@ describe("OpenBot connected desktop shell", () => {
       },
     });
     await waitFor(() => expect(screen.getByText("Thinking").closest("details")).toBe(details));
-    expect(screen.getByText("I’ll open x.com in the OpenBot browser.")).toBeVisible();
+    expect(screen.getByText("I’ll open x.com in the Zoya browser.")).toBeVisible();
   });
 
   it("keeps text and attachments when enqueue fails", async () => {
-    vi.mocked(window.openbot.agent.sendMessage).mockRejectedValueOnce(new Error("Mailbox unavailable"));
+    vi.mocked(window.zoya.agent.sendMessage).mockRejectedValueOnce(new Error("Mailbox unavailable"));
     render(() => <App />);
     await confirmOnboardingModel();
     const composer = await screen.findByRole("textbox", { name: "Message Chief" });
@@ -2521,9 +2521,7 @@ describe("OpenBot connected desktop shell", () => {
   });
 
   it("supports picker and attachment-only messages", async () => {
-    vi.mocked(window.openbot.agent.chooseAttachments).mockResolvedValueOnce([
-      attachment("draft-1", "brief.pdf", "pdf"),
-    ]);
+    vi.mocked(window.zoya.agent.chooseAttachments).mockResolvedValueOnce([attachment("draft-1", "brief.pdf", "pdf")]);
     render(() => <App />);
     await screen.findByRole("heading", { name: "Chief" });
     await confirmOnboardingModel();
@@ -2532,7 +2530,7 @@ describe("OpenBot connected desktop shell", () => {
     expect(await screen.findByText("brief.pdf")).toBeInTheDocument();
     await fireEvent.click(screen.getByRole("button", { name: "Send message" }));
     await waitFor(() =>
-      expect(window.openbot.agent.sendMessage).toHaveBeenCalledWith({
+      expect(window.zoya.agent.sendMessage).toHaveBeenCalledWith({
         botId: "chief",
         text: "",
         attachmentDraftIds: ["draft-1"],
@@ -2619,8 +2617,8 @@ describe("OpenBot connected desktop shell", () => {
       },
     });
     await fireEvent.click(screen.getByRole("button", { name: "Cancel queued message 1" }));
-    expect(window.openbot.agent.cancelQueuedMessage).toHaveBeenCalled();
-    expect(window.openbot.agent.setQueuePaused).toHaveBeenCalledWith({
+    expect(window.zoya.agent.cancelQueuedMessage).toHaveBeenCalled();
+    expect(window.zoya.agent.setQueuePaused).toHaveBeenCalledWith({
       botId: "chief",
       paused: false,
     });
@@ -2632,7 +2630,7 @@ describe("OpenBot connected desktop shell", () => {
     await confirmOnboardingModel();
     await fireEvent.click(screen.getByRole("radio", { name: /Work & projects/ }));
     await waitFor(() =>
-      expect(window.openbot.agent.updateBot).toHaveBeenCalledWith({
+      expect(window.zoya.agent.updateBot).toHaveBeenCalledWith({
         botId: "chief",
         role: "Work & projects",
         description:
@@ -2642,14 +2640,14 @@ describe("OpenBot connected desktop shell", () => {
       }),
     );
     await waitFor(() =>
-      expect(window.openbot.agent.sendMessage).toHaveBeenCalledWith({
+      expect(window.zoya.agent.sendMessage).toHaveBeenCalledWith({
         botId: "chief",
         text: "Focus on my work and projects. Help me plan, organize, and execute them proactively.",
         attachmentDraftIds: [],
       }),
     );
-    expect(vi.mocked(window.openbot.agent.updateBot).mock.invocationCallOrder[0]).toBeLessThan(
-      vi.mocked(window.openbot.agent.sendMessage).mock.invocationCallOrder[0] ?? Number.MAX_VALUE,
+    expect(vi.mocked(window.zoya.agent.updateBot).mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(window.zoya.agent.sendMessage).mock.invocationCallOrder[0] ?? Number.MAX_VALUE,
     );
   });
 
@@ -2658,7 +2656,7 @@ describe("OpenBot connected desktop shell", () => {
     await screen.findByRole("heading", { name: "Chief" });
     await confirmOnboardingModel();
     await fireEvent.click(await screen.findByRole("radio", { name: /Something else/ }));
-    expect(window.openbot.agent.sendMessage).not.toHaveBeenCalled();
+    expect(window.zoya.agent.sendMessage).not.toHaveBeenCalled();
 
     const customAnswer = screen.getByRole("textbox", { name: "Custom answer" });
     expect(customAnswer).toHaveFocus();
@@ -2666,7 +2664,7 @@ describe("OpenBot connected desktop shell", () => {
     await fireEvent.keyDown(customAnswer, { key: "Enter" });
 
     await waitFor(() =>
-      expect(window.openbot.agent.updateBot).toHaveBeenCalledWith({
+      expect(window.zoya.agent.updateBot).toHaveBeenCalledWith({
         botId: "chief",
         role: "Plan product launches",
         description: "Primary focus: Plan product launches.",
@@ -2674,7 +2672,7 @@ describe("OpenBot connected desktop shell", () => {
         reasoningEffort: "medium",
       }),
     );
-    expect(window.openbot.agent.sendMessage).toHaveBeenCalledWith({
+    expect(window.zoya.agent.sendMessage).toHaveBeenCalledWith({
       botId: "chief",
       text: "My main focus for you is: Plan product launches. Treat this as your ongoing specialty.",
       attachmentDraftIds: [],
@@ -2708,7 +2706,7 @@ describe("OpenBot connected desktop shell", () => {
     await fireEvent.input(answer, { target: { value: "Acme" } });
     await fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     await waitFor(() =>
-      expect(window.openbot.agent.respondToPrompt).toHaveBeenCalledWith({
+      expect(window.zoya.agent.respondToPrompt).toHaveBeenCalledWith({
         requestId: "prompt-1",
         answers: { account: ["Acme"] },
       }),
@@ -2764,7 +2762,7 @@ describe("OpenBot connected desktop shell", () => {
     await fireEvent.click(screen.getByRole("button", { name: "Skip" }));
 
     await waitFor(() =>
-      expect(window.openbot.agent.respondToPrompt).toHaveBeenCalledWith({
+      expect(window.zoya.agent.respondToPrompt).toHaveBeenCalledWith({
         requestId: "prompt-steps",
         answers: {},
       }),
@@ -2773,7 +2771,7 @@ describe("OpenBot connected desktop shell", () => {
 
   it("renders command approvals and keeps the action pending while submitting", async () => {
     let resolveApproval: (() => void) | undefined;
-    vi.mocked(window.openbot.agent.respondToApproval).mockImplementation(
+    vi.mocked(window.zoya.agent.respondToApproval).mockImplementation(
       () =>
         new Promise<void>((resolve) => {
           resolveApproval = resolve;
@@ -2791,7 +2789,7 @@ describe("OpenBot connected desktop shell", () => {
         turnId: "turn-1",
         kind: "command",
         command: "npm test -- --runInBand",
-        cwd: "/Users/norbertbodziony/projects/openbot",
+        cwd: "/Users/norbertbodziony/projects/zoya",
         reason: "Run the verification suite.",
         grantRoot: null,
         permissions: null,
@@ -2803,7 +2801,7 @@ describe("OpenBot connected desktop shell", () => {
     expect(screen.getByText("Run the verification suite.")).toBeInTheDocument();
     await fireEvent.click(screen.getByRole("button", { name: "Approve" }));
     expect(screen.getByRole("button", { name: "Sending…" })).toBeDisabled();
-    expect(window.openbot.agent.respondToApproval).toHaveBeenCalledWith({
+    expect(window.zoya.agent.respondToApproval).toHaveBeenCalledWith({
       requestId: "approval-1",
       decision: "accept",
     });
@@ -2813,7 +2811,7 @@ describe("OpenBot connected desktop shell", () => {
   });
 
   it("rejects a permission approval and keeps the error visible", async () => {
-    vi.mocked(window.openbot.agent.respondToApproval).mockRejectedValueOnce(
+    vi.mocked(window.zoya.agent.respondToApproval).mockRejectedValueOnce(
       new Error("This approval is no longer active."),
     );
     render(() => <App />);
@@ -2842,7 +2840,7 @@ describe("OpenBot connected desktop shell", () => {
     expect(screen.getByText("Network access")).toBeInTheDocument();
     await fireEvent.click(screen.getByRole("button", { name: "Reject" }));
     await waitFor(() =>
-      expect(window.openbot.agent.respondToApproval).toHaveBeenCalledWith({
+      expect(window.zoya.agent.respondToApproval).toHaveBeenCalledWith({
         requestId: 14,
         decision: "decline",
       }),
@@ -2851,7 +2849,7 @@ describe("OpenBot connected desktop shell", () => {
   });
 
   it("renders persistent outgoing and incoming agent exchanges", async () => {
-    vi.mocked(window.openbot.agent.readConversation).mockImplementation(async (botId) => ({
+    vi.mocked(window.zoya.agent.readConversation).mockImplementation(async (botId) => ({
       botId,
       threadId: "thread-1",
       activeTurnId: null,
@@ -2893,7 +2891,7 @@ describe("OpenBot connected desktop shell", () => {
   });
 
   it("shows an incoming agent marker without duplicating raw collaborator input", async () => {
-    vi.mocked(window.openbot.agent.readConversation).mockImplementation(async (botId) => ({
+    vi.mocked(window.zoya.agent.readConversation).mockImplementation(async (botId) => ({
       botId,
       threadId: "thread-chief",
       activeTurnId: null,
@@ -2945,7 +2943,7 @@ describe("OpenBot connected desktop shell", () => {
 
   it("does not let a late history refresh overwrite a newer streamed snapshot", async () => {
     let resolveHistory: ((snapshot: ConversationSnapshot) => void) | undefined;
-    vi.mocked(window.openbot.agent.readConversation).mockImplementation(
+    vi.mocked(window.zoya.agent.readConversation).mockImplementation(
       (botId) =>
         new Promise<ConversationSnapshot>((resolve) => {
           resolveHistory = resolve;
@@ -3005,7 +3003,7 @@ describe("OpenBot connected desktop shell", () => {
     await fireEvent.input(name, { target: { value: "Coordinator" } });
     await fireEvent.blur(name);
     await waitFor(() =>
-      expect(window.openbot.agent.updateBot).toHaveBeenCalledWith({
+      expect(window.zoya.agent.updateBot).toHaveBeenCalledWith({
         botId: "chief",
         name: "Coordinator",
       }),
@@ -3034,7 +3032,7 @@ describe("OpenBot connected desktop shell", () => {
     await fireEvent.click(await screen.findByRole("button", { name: "Preview brief.pdf" }));
     expect(screen.getByRole("dialog", { name: "brief.pdf" })).toBeInTheDocument();
     await fireEvent.click(screen.getByRole("button", { name: "Show in Finder" }));
-    expect(window.openbot.agent.openAttachment).toHaveBeenCalledWith({
+    expect(window.zoya.agent.openAttachment).toHaveBeenCalledWith({
       attachmentId: "file-1",
       action: "reveal",
     });
@@ -3060,7 +3058,7 @@ describe("OpenBot connected desktop shell", () => {
     await fireEvent.pointerUp(screen.getByRole("menuitem", { name: "Delete agent" }), { button: 0 });
     expect(screen.getByRole("alertdialog", { name: "Delete Sales Outbound?" })).toBeInTheDocument();
     await fireEvent.click(screen.getByRole("button", { name: "Delete" }));
-    await waitFor(() => expect(window.openbot.agent.deleteBot).toHaveBeenCalledWith("sales-outbound"));
+    await waitFor(() => expect(window.zoya.agent.deleteBot).toHaveBeenCalledWith("sales-outbound"));
     await waitFor(() => expect(sales).not.toBeInTheDocument());
   });
 
@@ -3069,7 +3067,7 @@ describe("OpenBot connected desktop shell", () => {
     expect(await screen.findByRole("complementary", { name: "Servers" })).toBeInTheDocument();
     expect(screen.getByText("Local", { selector: ".sidebar-server-name" })).toBeInTheDocument();
     await fireEvent.click(screen.getByRole("button", { name: "Add remote server" }));
-    expect(screen.getByRole("dialog", { name: "Join an OpenBot team" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Join an Zoya team" })).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Invitation link" })).toBeInTheDocument();
   });
 
@@ -3096,8 +3094,8 @@ describe("OpenBot connected desktop shell", () => {
         active: false,
       },
     ] as const;
-    vi.mocked(window.openbot.servers.list).mockResolvedValueOnce([...serverList]);
-    vi.mocked(window.openbot.servers.select).mockResolvedValueOnce(
+    vi.mocked(window.zoya.servers.list).mockResolvedValueOnce([...serverList]);
+    vi.mocked(window.zoya.servers.select).mockResolvedValueOnce(
       serverList.map((server) => ({ ...server, active: server.id === "studio" })),
     );
 
@@ -3116,8 +3114,8 @@ describe("OpenBot connected desktop shell", () => {
       clientX: 32,
       clientY: 80,
     });
-    await fireEvent.pointerUp(screen.getByRole("menuitem", { name: "Publish this OpenBot" }), { button: 0 });
-    expect(screen.getByRole("dialog", { name: "Publish this OpenBot" })).toBeInTheDocument();
+    await fireEvent.pointerUp(screen.getByRole("menuitem", { name: "Publish this Zoya" }), { button: 0 });
+    expect(screen.getByRole("dialog", { name: "Publish this Zoya" })).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Server name" })).toBeInTheDocument();
   });
 
@@ -3128,20 +3126,20 @@ describe("OpenBot connected desktop shell", () => {
       enabledOnLaunch: false,
       serverId: "server-1",
       serverName: "Design studio",
-      apiUrl: "https://design-studio-k7m4q2pz-host.openbot.run",
+      apiUrl: "https://design-studio-k7m4q2pz-host.zoya.com.ai",
       vncHostname: null,
       apiOnline: false,
       vncOnline: false,
       remoteDesktopCredentialConfigured: false,
       message: "Address reserved.",
     };
-    vi.mocked(window.openbot.host.configure).mockResolvedValueOnce(configured);
-    vi.mocked(window.openbot.host.start).mockResolvedValueOnce({
+    vi.mocked(window.zoya.host.configure).mockResolvedValueOnce(configured);
+    vi.mocked(window.zoya.host.start).mockResolvedValueOnce({
       ...configured,
       phase: "online",
       enabledOnLaunch: true,
       apiOnline: true,
-      message: "This OpenBot is public. Only invited people can sign in.",
+      message: "This Zoya is public. Only invited people can sign in.",
     });
     render(() => <App />);
 
@@ -3150,20 +3148,20 @@ describe("OpenBot connected desktop shell", () => {
       clientX: 32,
       clientY: 80,
     });
-    await fireEvent.pointerUp(screen.getByRole("menuitem", { name: "Publish this OpenBot" }), { button: 0 });
+    await fireEvent.pointerUp(screen.getByRole("menuitem", { name: "Publish this Zoya" }), { button: 0 });
     await fireEvent.input(screen.getByRole("textbox", { name: "Server name" }), {
       target: { value: "Design studio" },
     });
-    await fireEvent.click(screen.getByRole("button", { name: "Publish this OpenBot" }));
+    await fireEvent.click(screen.getByRole("button", { name: "Publish this Zoya" }));
 
-    await waitFor(() => expect(window.openbot.host.configure).toHaveBeenCalledWith({ serverName: "Design studio" }));
-    expect(window.openbot.host.start).toHaveBeenCalledOnce();
+    await waitFor(() => expect(window.zoya.host.configure).toHaveBeenCalledWith({ serverName: "Design studio" }));
+    expect(window.zoya.host.start).toHaveBeenCalledOnce();
     expect(await screen.findByRole("button", { name: "Make private" })).toBeInTheDocument();
   });
 
   it("shows publishing controls in the local server context menu on Windows", async () => {
-    vi.mocked(window.openbot.getAppInfo).mockResolvedValueOnce({
-      name: "OpenBot",
+    vi.mocked(window.zoya.getAppInfo).mockResolvedValueOnce({
+      name: "Zoya",
       version: "0.1.0",
       platform: "win32",
       variant: "production",
@@ -3175,7 +3173,7 @@ describe("OpenBot connected desktop shell", () => {
       clientX: 32,
       clientY: 80,
     });
-    expect(screen.getByRole("menuitem", { name: "Publish this OpenBot" })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "Publish this Zoya" })).toBeInTheDocument();
   });
 
   it("shows and clears the unread boundary in an agent conversation", async () => {
@@ -3188,10 +3186,10 @@ describe("OpenBot connected desktop shell", () => {
       firstUnreadMessageId: "agent-new-1",
       throughMessageId: "agent-old",
     };
-    vi.mocked(window.openbot.agent.listConversationReads).mockResolvedValueOnce({
+    vi.mocked(window.zoya.agent.listConversationReads).mockResolvedValueOnce({
       chief: readState,
     });
-    vi.mocked(window.openbot.agent.readConversation).mockResolvedValue({
+    vi.mocked(window.zoya.agent.readConversation).mockResolvedValue({
       botId: "chief",
       threadId: "thread-chief",
       activeTurnId: null,
@@ -3221,7 +3219,7 @@ describe("OpenBot connected desktop shell", () => {
         },
       ],
     });
-    vi.mocked(window.openbot.agent.markConversationRead).mockResolvedValueOnce({
+    vi.mocked(window.zoya.agent.markConversationRead).mockResolvedValueOnce({
       unreadCount: 0,
       firstUnreadMessageId: null,
       throughMessageId: "agent-new-2",
@@ -3271,7 +3269,7 @@ describe("OpenBot connected desktop shell", () => {
     expect(scrollTo).toHaveBeenCalledWith({ behavior: "smooth", top: 1080 });
 
     await waitFor(() =>
-      expect(window.openbot.agent.markConversationRead).toHaveBeenCalledWith({
+      expect(window.zoya.agent.markConversationRead).toHaveBeenCalledWith({
         botId: "chief",
         throughMessageId: "agent-new-2",
       }),
@@ -3284,7 +3282,7 @@ describe("OpenBot connected desktop shell", () => {
   it("keeps a message read when it arrives in the open agent chat", async () => {
     render(() => <App />);
     await screen.findByRole("heading", { name: "Chief" });
-    await waitFor(() => expect(window.openbot.agent.readConversation).toHaveBeenCalledWith("chief"));
+    await waitFor(() => expect(window.zoya.agent.readConversation).toHaveBeenCalledWith("chief"));
 
     emitAgentEvent?.({
       type: "conversation-delta",
@@ -3301,7 +3299,7 @@ describe("OpenBot connected desktop shell", () => {
     expect(screen.queryByRole("status", { name: "1 new message" })).not.toBeInTheDocument();
     expect(screen.queryByRole("separator", { name: "New messages" })).not.toBeInTheDocument();
     await waitFor(() =>
-      expect(window.openbot.agent.markConversationRead).toHaveBeenCalledWith({
+      expect(window.zoya.agent.markConversationRead).toHaveBeenCalledWith({
         botId: "chief",
         throughMessageId: "agent-visible-answer",
       }),
@@ -3318,10 +3316,10 @@ describe("OpenBot connected desktop shell", () => {
       firstUnreadMessageId: "agent-new",
       throughMessageId: null,
     };
-    vi.mocked(window.openbot.agent.listConversationReads).mockResolvedValueOnce({
+    vi.mocked(window.zoya.agent.listConversationReads).mockResolvedValueOnce({
       chief: readState,
     });
-    vi.mocked(window.openbot.agent.readConversation).mockResolvedValue({
+    vi.mocked(window.zoya.agent.readConversation).mockResolvedValue({
       botId: "chief",
       threadId: "thread-chief",
       activeTurnId: null,
@@ -3344,7 +3342,7 @@ describe("OpenBot connected desktop shell", () => {
         },
       ],
     });
-    vi.mocked(window.openbot.agent.markConversationRead).mockRejectedValueOnce(new Error("Read state unavailable"));
+    vi.mocked(window.zoya.agent.markConversationRead).mockRejectedValueOnce(new Error("Read state unavailable"));
 
     render(() => <App />);
     const banner = await screen.findByRole("status", { name: "1 new message" });
@@ -3381,7 +3379,7 @@ describe("OpenBot connected desktop shell", () => {
     expect(await screen.findByText("Read state unavailable")).toBeInTheDocument();
     expect(screen.getByRole("status", { name: "1 new message" })).toBeInTheDocument();
     expect(screen.getByRole("separator", { name: "New messages" })).toBeInTheDocument();
-    expect(window.openbot.agent.markConversationRead).toHaveBeenCalledWith({
+    expect(window.zoya.agent.markConversationRead).toHaveBeenCalledWith({
       botId: "chief",
       throughMessageId: "agent-new",
     });
@@ -3394,7 +3392,7 @@ describe("OpenBot connected desktop shell", () => {
       configurable: true,
       value: vi.fn().mockReturnValue({ matches: true }),
     });
-    vi.mocked(window.openbot.servers.readDirectConversation).mockResolvedValueOnce({
+    vi.mocked(window.zoya.servers.readDirectConversation).mockResolvedValueOnce({
       threadId: "thread-member-alice",
       otherMemberId: "member-alice",
       revision: 1,
@@ -3456,7 +3454,7 @@ describe("OpenBot connected desktop shell", () => {
     expect(scrollElement.scrollTop).toBe(660);
     expect(scrollTo).toHaveBeenCalledWith({ behavior: "auto", top: 660 });
     await waitFor(() =>
-      expect(window.openbot.servers.markDirectRead).toHaveBeenCalledWith({
+      expect(window.zoya.servers.markDirectRead).toHaveBeenCalledWith({
         memberId: "member-alice",
         throughSequence: 1,
       }),
@@ -3489,6 +3487,6 @@ function attachment(id: string, name: string, kind: "image" | "pdf") {
     kind: kind === "image" ? ("image" as const) : ("file" as const),
     mimeType: kind === "image" ? "image/png" : "application/pdf",
     previewKind: kind,
-    previewUrl: `openbot-attachment://file/${id}`,
+    previewUrl: `zoya-attachment://file/${id}`,
   };
 }

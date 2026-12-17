@@ -1,4 +1,4 @@
-import type { AgentPromptQuestion } from "@openbot/contracts/ipc";
+import type { AgentPromptQuestion } from "@zoya/contracts/ipc";
 import { fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { ApprovalCard, ChoiceCard } from "../src/components/ConversationPrompts";

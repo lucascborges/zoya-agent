@@ -1,9 +1,9 @@
-appId: app.openbot.desktop
-productName: OpenBot
+appId: ai.zoya.desktop
+productName: Zoya Agent
 protocols:
-  - name: OpenBot invitations
+  - name: Zoya invitations
     schemes:
-      - openbot
+      - zoya
 asar: true
 artifactName: ${productName}-${version}-${arch}.${ext}
 electronUpdaterCompatibility: ">=2.16"
@@ -19,8 +19,8 @@ electronFuses:
   grantFileProtocolExtraPrivileges: false
 publish:
   provider: github
-  owner: NorbertBodziony
-  repo: openbot
+  owner: lucascborges
+  repo: zoya-agent
 files:
   - out/**/*
   - package.json

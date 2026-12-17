@@ -1,6 +1,6 @@
-import type { ConversationMessage, ConversationSnapshot } from "@openbot/contracts/ipc";
-import { isImageGenerationAspectRatio } from "@openbot/contracts/ipc";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+import type { ConversationMessage, ConversationSnapshot } from "@zoya/contracts/ipc";
+import { isImageGenerationAspectRatio } from "@zoya/contracts/ipc";
+import { isDynamicRecord, isString } from "@zoya/contracts/runtime-values";
 import type { DeliveryContext } from "./mailbox-store";
 import type { ThreadItem, ThreadResponse } from "./protocol";
 

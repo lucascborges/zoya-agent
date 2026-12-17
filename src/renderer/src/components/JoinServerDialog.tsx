@@ -1,4 +1,4 @@
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@zoya/contracts/input-limits";
 import { createSignal, Show, untrack } from "solid-js";
 import { Button, Dialog, Textarea } from "./ui";
 
@@ -36,7 +36,7 @@ export function JoinServerDialog(props: JoinServerDialogProps) {
               <div>
                 <span class="remote-dialog-eyebrow">Remote server</span>
                 <Dialog.Title as="h2" id="join-title">
-                  Join an OpenBot team
+                  Join an Zoya team
                 </Dialog.Title>
               </div>
               <Button type="button" aria-label="Close" disabled={busy()} onClick={props.onClose}>
@@ -44,7 +44,7 @@ export function JoinServerDialog(props: JoinServerDialogProps) {
               </Button>
             </header>
             <Dialog.Description>
-              Paste the one-time invitation link. You will join with your signed-in OpenBot account.
+              Paste the one-time invitation link. You will join with your signed-in Zoya account.
             </Dialog.Description>
             <label class="remote-field">
               <span>Invitation link</span>

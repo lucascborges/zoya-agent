@@ -1,16 +1,16 @@
 import { createHash } from "node:crypto";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@zoya/contracts/input-limits";
 import type {
   DirectConversationReadState,
   DirectConversationSnapshot,
   DirectMessage,
   DirectThreadSummary,
-} from "@openbot/contracts/ipc";
-import { type DynamicRecord, isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
-import type { OpenBotDatabase } from "./openbot-database";
+} from "@zoya/contracts/ipc";
+import { type DynamicRecord, isDynamicRecord, isNumber, isString } from "@zoya/contracts/runtime-values";
+import type { ZoyaDatabase } from "./zoya-database";
 
 export class TeamChatStore {
-  constructor(readonly database: OpenBotDatabase) {}
+  constructor(readonly database: ZoyaDatabase) {}
 
   listThreads(memberId: string): DirectThreadSummary[] {
     const rows = databaseRows(

@@ -3,8 +3,8 @@
 import { access, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { serializeAttachmentReference } from "@openbot/contracts/attachment-references";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { serializeAttachmentReference } from "@zoya/contracts/attachment-references";
+import { INPUT_LIMITS } from "@zoya/contracts/input-limits";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { MailboxStore } from "./mailbox-store";
 
@@ -12,7 +12,7 @@ let root: string;
 let store: MailboxStore;
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), "openbot-mailbox-test-"));
+  root = await mkdtemp(join(tmpdir(), "zoya-mailbox-test-"));
   store = new MailboxStore(join(root, "user-data"), join(root, "Shared"));
   await store.initialize();
 });
@@ -318,7 +318,7 @@ describe("MailboxStore", () => {
       kind: "image",
       mimeType: "image/png",
       previewKind: "image",
-      previewUrl: `openbot-attachment://file/${attachment.id}`,
+      previewUrl: `zoya-attachment://file/${attachment.id}`,
     });
     await expect(store.resolveAttachment(attachment.id)).resolves.toMatchObject({
       mimeType: "image/png",

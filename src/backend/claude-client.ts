@@ -12,7 +12,7 @@ import {
   tool,
 } from "@anthropic-ai/claude-agent-sdk";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { type DynamicRecord, isOneOf, isString } from "@openbot/contracts/runtime-values";
+import { type DynamicRecord, isOneOf, isString } from "@zoya/contracts/runtime-values";
 import { z } from "zod";
 import type { AgentProvider } from "./agent-client";
 import type { ClaudeCliInfo } from "./cli";
@@ -227,7 +227,7 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
       }
       return this.#requestUserInput(threadId, toolInput, options.toolUseID ?? randomUUID());
     };
-    const mcpServers = this.#createOpenBotServers(threadId);
+    const mcpServers = this.#createZoyaServers(threadId);
     const claudeQuery = this.#createQuery({
       prompt: input,
       options: {
@@ -249,7 +249,7 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
         additionalDirectories: config.additionalDirectories,
         canUseTool,
         mcpServers,
-        env: { ...process.env, CLAUDE_AGENT_SDK_CLIENT_APP: "openbot/0.1.0" },
+        env: { ...process.env, CLAUDE_AGENT_SDK_CLIENT_APP: "zoya/0.1.0" },
       },
     });
     const runtime: ThreadRuntime = {
@@ -461,24 +461,24 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
     return { thread: { id: threadId, turns } };
   }
 
-  #createOpenBotServers(threadId: string) {
+  #createZoyaServers(threadId: string) {
     const call = (namespace: string, name: string, args: unknown) =>
       this.#callDynamicTool(threadId, namespace, name, args);
     return {
-      openbot_browser: createSdkMcpServer({
-        name: "openbot_browser",
+      zoya_browser: createSdkMcpServer({
+        name: "zoya_browser",
         version: "0.1.0",
         tools: [
-          tool("open", "Open an HTTP(S) URL in OpenBot's private browser.", { url: z.string() }, (args) =>
-            call("openbot_browser", "open", args),
+          tool("open", "Open an HTTP(S) URL in Zoya's private browser.", { url: z.string() }, (args) =>
+            call("zoya_browser", "open", args),
           ),
-          tool("list_tabs", "List OpenBot browser tabs.", {}, (args) => call("openbot_browser", "list_tabs", args)),
+          tool("list_tabs", "List Zoya browser tabs.", {}, (args) => call("zoya_browser", "list_tabs", args)),
           tool("snapshot", "Read a browser page and get element references.", { tabId: z.string() }, (args) =>
-            call("openbot_browser", "snapshot", args),
+            call("zoya_browser", "snapshot", args),
           ),
           tool(
             "act",
-            "Click, type, press a key, scroll, navigate, or reload in OpenBot's browser.",
+            "Click, type, press a key, scroll, navigate, or reload in Zoya's browser.",
             {
               tabId: z.string(),
               revision: z.number().int(),
@@ -491,33 +491,33 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
                 deltaY: z.number().optional(),
               }),
             },
-            (args) => call("openbot_browser", "act", args),
+            (args) => call("zoya_browser", "act", args),
           ),
           tool("screenshot", "Capture the visible browser page.", { tabId: z.string() }, (args) =>
-            call("openbot_browser", "screenshot", args),
+            call("zoya_browser", "screenshot", args),
           ),
-          tool("close_tab", "Close an OpenBot browser tab.", { tabId: z.string() }, (args) =>
-            call("openbot_browser", "close_tab", args),
+          tool("close_tab", "Close an Zoya browser tab.", { tabId: z.string() }, (args) =>
+            call("zoya_browser", "close_tab", args),
           ),
         ],
       }),
-      openbot: createSdkMcpServer({
-        name: "openbot",
+      zoya: createSdkMcpServer({
+        name: "zoya",
         version: "0.1.0",
         tools: [
-          tool("list_agents", "List OpenBot agents that can receive local messages.", {}, (args) =>
-            call("openbot", "list_agents", args),
+          tool("list_agents", "List Zoya agents that can receive local messages.", {}, (args) =>
+            call("zoya", "list_agents", args),
           ),
           tool(
             "send_message",
-            "Send an asynchronous message or local files to OpenBot teammates.",
+            "Send an asynchronous message or local files to Zoya teammates.",
             {
               recipientBotIds: z.array(z.string()).min(1).max(32),
               text: z.string().min(1).max(100_000),
               paths: z.array(z.string()).max(10).optional(),
               replyToMessageId: z.string().nullable().optional(),
             },
-            (args) => call("openbot", "send_message", args),
+            (args) => call("zoya", "send_message", args),
           ),
         ],
       }),

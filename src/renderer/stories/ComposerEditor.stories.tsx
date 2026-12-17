@@ -1,5 +1,5 @@
-import { serializeAttachmentReference } from "@openbot/contracts/attachment-references";
-import type { DraftAttachment } from "@openbot/contracts/ipc";
+import { serializeAttachmentReference } from "@zoya/contracts/attachment-references";
+import type { DraftAttachment } from "@zoya/contracts/ipc";
 import { createSignal } from "solid-js";
 import { expect, fn, within } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";

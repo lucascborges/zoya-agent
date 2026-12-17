@@ -3,7 +3,7 @@
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@zoya/contracts/input-limits";
 import { afterEach, describe, expect, it } from "vitest";
 import { parseAddressUpdateUrl, verifyAddressUpdate } from "./remote-server-manager";
 import { fingerprint, TeamStore } from "./team-store";
@@ -52,7 +52,7 @@ describe("TeamStore", () => {
     );
   });
 
-  it("uses the verified OpenBot email as the team identity", async () => {
+  it("uses the verified Zoya email as the team identity", async () => {
     const { store } = await createStore();
     await store.configureWithAccount("Studio Mac", {
       id: "owner-account",
@@ -90,20 +90,20 @@ describe("TeamStore", () => {
         id: "owner-account",
         email: "owner@example.com",
         name: "Owner Name",
-        avatarUrl: "https://api.openbot.run/v1/avatars/owner-account?v=image-1",
+        avatarUrl: "https://api.zoya.com.ai/v1/avatars/owner-account?v=image-1",
       }),
     ).resolves.toBe(true);
     expect(store.listMembers()[0]).toMatchObject({
       name: "Owner Name",
-      avatarUrl: "https://api.openbot.run/v1/avatars/owner-account?v=image-1",
+      avatarUrl: "https://api.zoya.com.ai/v1/avatars/owner-account?v=image-1",
     });
 
     const restored = new TeamStore(path);
     await restored.initialize();
-    expect(restored.listMembers()[0]?.avatarUrl).toBe("https://api.openbot.run/v1/avatars/owner-account?v=image-1");
+    expect(restored.listMembers()[0]?.avatarUrl).toBe("https://api.zoya.com.ai/v1/avatars/owner-account?v=image-1");
   });
 
-  it("allows only the OpenBot email that created the host to own it", async () => {
+  it("allows only the Zoya email that created the host to own it", async () => {
     const { store } = await createStore();
     await store.configureWithAccount("Studio Mac", {
       id: "owner-account",
@@ -197,7 +197,7 @@ describe("TeamStore", () => {
     const { store } = await createStore();
     const identity = await store.configure("Studio Mac", "owner", "correct horse battery");
     const proof = store.createAddressUpdateProof("https://new-api.trycloudflare.com/", "new-vnc.trycloudflare.com");
-    const url = new URL("openbot://update");
+    const url = new URL("zoya://update");
     url.searchParams.set("api", proof.apiUrl);
     url.searchParams.set("server", proof.serverId);
     url.searchParams.set("vnc", proof.vncHostname ?? "");
@@ -212,7 +212,7 @@ describe("TeamStore", () => {
 });
 
 async function createStore() {
-  const root = await mkdtemp(join(tmpdir(), "openbot-team-"));
+  const root = await mkdtemp(join(tmpdir(), "zoya-team-"));
   roots.push(root);
   const path = join(root, "team.json");
   const store = new TeamStore(path);

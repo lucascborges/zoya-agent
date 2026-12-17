@@ -10,8 +10,8 @@ import type {
   RemoteMacCredentials,
   RemoteMacErrorCode,
   RemoteMacSession,
-} from "@openbot/contracts/ipc";
-import { isOpenBotTeamVncHostname } from "@openbot/contracts/validation";
+} from "@zoya/contracts/ipc";
+import { isZoyaTeamVncHostname } from "@zoya/contracts/validation";
 import {
   type RemoteDesktopWebSocketTarget,
   startVncWebSocketBridge,
@@ -56,7 +56,7 @@ interface ManagedSession {
 
 export function isValidTunnelHostname(value: string): boolean {
   if (value.length > 253 || value !== value.toLowerCase()) return false;
-  if (isOpenBotTeamVncHostname(value)) return true;
+  if (isZoyaTeamVncHostname(value)) return true;
   if (!value.endsWith(".trycloudflare.com")) return false;
   const labels = value.split(".");
   if (labels.length < 3) return false;
@@ -173,7 +173,7 @@ export class RemoteMacManager extends EventEmitter<RemoteMacEvents> {
     const hostname = input.hostname.trim().toLowerCase();
     const useTeamAccess = Boolean(input.serverId && this.#options.resolveRemoteDesktop);
     if (!useTeamAccess && !isValidTunnelHostname(hostname)) {
-      throw new Error("Enter a valid OpenBot Remote Mac hostname.");
+      throw new Error("Enter a valid Zoya Remote Mac hostname.");
     }
     const existing = [...this.#sessions.values()].find(
       ({ snapshot }) =>
@@ -344,7 +344,7 @@ export class RemoteMacManager extends EventEmitter<RemoteMacEvents> {
       tunnel_timeout: "The tunnel did not become ready within 15 seconds.",
       tunnel_disconnected: "cloudflared stopped before the connection was ready.",
       invalid_vnc_handshake: "The remote service did not return an RFB VNC handshake.",
-      desktop_bridge_unavailable: "OpenBot could not start the local remote desktop bridge.",
+      desktop_bridge_unavailable: "Zoya could not start the local remote desktop bridge.",
       desktop_access_not_configured: "The host owner must configure Remote Desktop access.",
       desktop_access_denied: "Your team session could not open this remote desktop.",
     };

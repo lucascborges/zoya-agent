@@ -6,7 +6,7 @@ import type {
   BotAvatarHue,
   ImageGenerationInfo,
   MessageReaction,
-} from "@openbot/contracts/ipc";
+} from "@zoya/contracts/ipc";
 
 export type MessageKind = "text" | "thinking" | "exchange";
 

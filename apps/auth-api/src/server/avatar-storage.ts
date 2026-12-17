@@ -1,6 +1,6 @@
-import { isAvatarMimeType, isValidAvatarImage } from "@openbot/contracts/avatar-images";
-import { AVATAR_IMAGE_LIMITS } from "@openbot/contracts/input-limits";
-import { isUuidV4 } from "@openbot/contracts/validation";
+import { isAvatarMimeType, isValidAvatarImage } from "@zoya/contracts/avatar-images";
+import { AVATAR_IMAGE_LIMITS } from "@zoya/contracts/input-limits";
+import { isUuidV4 } from "@zoya/contracts/validation";
 
 export interface StoredAvatarUpload {
   bytes: Uint8Array;
@@ -48,7 +48,7 @@ export function avatarObjectKey(userId: string, version: string): string {
 export function avatarVersion(avatarUrl: string | null, expectedUserId: string): string | null {
   if (!avatarUrl) return null;
   try {
-    const url = new URL(avatarUrl, "https://api.openbot.run");
+    const url = new URL(avatarUrl, "https://api.zoya.com.ai");
     const match = url.pathname.match(/^\/v1\/avatars\/([^/]+)$/u);
     const userId = decodeURIComponent(match?.[1] ?? "");
     const version = url.searchParams.get("v") ?? "";

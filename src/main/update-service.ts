@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import type { UpdateStatus } from "@openbot/contracts/ipc";
+import type { UpdateStatus } from "@zoya/contracts/ipc";
 import type { AppUpdater, ProgressInfo, UpdateInfo } from "electron-updater";
 
 type UpdateAdapter = {

@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
-import type { AgentProviderId, AppSetupState } from "@openbot/contracts/ipc";
-import { isDynamicRecord, isNumber, isOneOf, isString } from "@openbot/contracts/runtime-values";
+import type { AgentProviderId, AppSetupState } from "@zoya/contracts/ipc";
+import { isDynamicRecord, isNumber, isOneOf, isString } from "@zoya/contracts/runtime-values";
 
 interface StoredSetup {
   version: 2;

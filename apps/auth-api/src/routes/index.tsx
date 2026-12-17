@@ -13,9 +13,9 @@ function AccountServicePage() {
         color: "#171717",
       }}
     >
-      <p style={{ color: "#5b5b5b", "font-weight": 600 }}>OPENBOT</p>
+      <p style={{ color: "#5b5b5b", "font-weight": 600 }}>ZOYA</p>
       <h1>Account service</h1>
-      <p>This Cloudflare Worker provides one-time email code sign-in for OpenBot.</p>
+      <p>This Cloudflare Worker provides one-time email code sign-in for Zoya.</p>
     </main>
   );
 }

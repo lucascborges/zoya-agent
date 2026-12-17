@@ -3,7 +3,7 @@ import { createServer, type Server } from "node:http";
 import { createRequire } from "node:module";
 import { createConnection, type Socket } from "node:net";
 import { dirname, join } from "node:path";
-import { isString } from "@openbot/contracts/runtime-values";
+import { isString } from "@zoya/contracts/runtime-values";
 import type * as Ws from "ws";
 
 const LOOPBACK_HOST = "127.0.0.1";
@@ -175,7 +175,7 @@ function websocketMessageBuffer(data: Ws.RawData): Buffer {
 
 function isAllowedOrigin(origin: string | undefined): boolean {
   if (!origin) return true;
-  if (origin === "openbot-app://app" || origin === "null") return true;
+  if (origin === "zoya-app://app" || origin === "null") return true;
   try {
     const url = new URL(origin);
     return (

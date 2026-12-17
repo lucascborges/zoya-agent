@@ -1,6 +1,6 @@
-import { serializeAttachmentReference } from "@openbot/contracts/attachment-references";
-import type { AttachmentSummary } from "@openbot/contracts/ipc";
 import { fireEvent, render, screen } from "@solidjs/testing-library";
+import { serializeAttachmentReference } from "@zoya/contracts/attachment-references";
+import type { AttachmentSummary } from "@zoya/contracts/ipc";
 import { describe, expect, it, vi } from "vitest";
 import { avatarHeadColor } from "../../blobatar";
 import type { BotMessage, BotProfile } from "../../data";
@@ -238,7 +238,7 @@ describe("ImageGeneration", () => {
     kind: "image",
     mimeType: "image/png",
     previewKind: "image",
-    previewUrl: "openbot-attachment://file/generated-image",
+    previewUrl: "zoya-attachment://file/generated-image",
   };
 
   it("exposes the generating state and preserves the requested aspect ratio", () => {

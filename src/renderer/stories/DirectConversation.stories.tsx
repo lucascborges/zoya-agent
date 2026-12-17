@@ -1,4 +1,4 @@
-import type { DirectMessage } from "@openbot/contracts/ipc";
+import type { DirectMessage } from "@zoya/contracts/ipc";
 import { createEffect, createSignal } from "solid-js";
 import { expect, fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";

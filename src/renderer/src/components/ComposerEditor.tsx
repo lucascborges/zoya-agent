@@ -1,7 +1,7 @@
-import { attachmentReferenceIds, serializeAttachmentReference } from "@openbot/contracts/attachment-references";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { DraftAttachment } from "@openbot/contracts/ipc";
 import { Portal } from "@solidjs/web";
+import { attachmentReferenceIds, serializeAttachmentReference } from "@zoya/contracts/attachment-references";
+import { INPUT_LIMITS } from "@zoya/contracts/input-limits";
+import type { DraftAttachment } from "@zoya/contracts/ipc";
 import { createEffect, createMemo, createSignal, createUniqueId, Show } from "solid-js";
 import { buildAnimatedAvatarSvg } from "../blobatar";
 import type { BotProfile } from "../data";

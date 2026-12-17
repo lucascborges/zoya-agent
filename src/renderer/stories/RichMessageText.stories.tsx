@@ -1,5 +1,5 @@
-import { serializeAttachmentReference } from "@openbot/contracts/attachment-references";
-import type { AttachmentSummary } from "@openbot/contracts/ipc";
+import { serializeAttachmentReference } from "@zoya/contracts/attachment-references";
+import type { AttachmentSummary } from "@zoya/contracts/ipc";
 import { expect, fn, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { RichMessageText } from "../src/components/conversation/RichMessageText";
@@ -7,7 +7,7 @@ import type { MessageCitation } from "../src/data";
 import { STORY_ATTACHMENTS, STORY_BOTS } from "./fixtures";
 
 const args: Parameters<typeof RichMessageText>[0] = {
-  body: "Ask @Research to review https://openbot.run/docs before the launch.",
+  body: "Ask @Research to review https://zoya.com.ai/docs before the launch.",
   bots: STORY_BOTS,
   attachments: [],
   onSelectAgent: fn(),
@@ -258,7 +258,7 @@ export const FileReferenceTypes: Story = {
 export const MixedReferencesStress: Story = {
   name: "Mixed references stress",
   args: {
-    body: `Ask @Research to compare ${serializeAttachmentReference(longAttachment.name, longAttachment.id)} with ${serializeAttachmentReference(fileTypeAttachments[1].name, fileTypeAttachments[1].id)} and https://openbot.run/docs. Keep the decision traceable to the primary paper [1], then verify the compressed handoff in ${serializeAttachmentReference(fileTypeAttachments[3].name, fileTypeAttachments[3].id)} before shipping [2].`,
+    body: `Ask @Research to compare ${serializeAttachmentReference(longAttachment.name, longAttachment.id)} with ${serializeAttachmentReference(fileTypeAttachments[1].name, fileTypeAttachments[1].id)} and https://zoya.com.ai/docs. Keep the decision traceable to the primary paper [1], then verify the compressed handoff in ${serializeAttachmentReference(fileTypeAttachments[3].name, fileTypeAttachments[3].id)} before shipping [2].`,
     attachments: [longAttachment, fileTypeAttachments[1], fileTypeAttachments[3]],
     citations,
     onOpenAttachment: fn(),

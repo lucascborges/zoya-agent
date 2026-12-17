@@ -1,0 +1,9 @@
+FROM oven/bun:1.3.11 AS bun-runtime
+
+FROM node:24-bookworm-slim
+COPY --from=bun-runtime /usr/local/bin/bun /usr/local/bin/bun
+WORKDIR /app
+COPY . .
+RUN bun install --filter '@zoya/auth-api' --frozen-lockfile --ignore-scripts
+EXPOSE 3100
+CMD ["sh", "-c", "while [ ! -s /app/apps/auth-api/.dev.vars ]; do sleep 1; done; bun run --cwd apps/auth-api build && node apps/auth-api/node_modules/wrangler/bin/wrangler.js d1 migrations apply zoya-auth --local --config apps/auth-api/dist/server/wrangler.json && exec node apps/auth-api/node_modules/wrangler/bin/wrangler.js dev --config apps/auth-api/dist/server/wrangler.json --ip 0.0.0.0 --port 3100 --local-protocol http"]

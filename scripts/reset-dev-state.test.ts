@@ -25,7 +25,7 @@ describe("reset dev state", () => {
   it("deletes app, test-client, and legacy host data but keeps production data", async () => {
     const appDataRoot = await makeTemporaryDirectory();
     const [appPath, testClientPath, legacyHostPath] = developmentStatePaths(appDataRoot);
-    const productionPath = join(appDataRoot, "OpenBot");
+    const productionPath = join(appDataRoot, "Zoya");
 
     await Promise.all([
       mkdir(appPath, { recursive: true }),
@@ -34,19 +34,19 @@ describe("reset dev state", () => {
       mkdir(productionPath, { recursive: true }),
     ]);
     await Promise.all([
-      writeFile(join(appPath, "openbot.db"), "database"),
-      writeFile(join(appPath, "openbot.db-wal"), "wal"),
-      writeFile(join(appPath, "openbot.db-shm"), "shm"),
-      writeFile(join(testClientPath, "openbot.db"), "test-client database"),
-      writeFile(join(legacyHostPath, "openbot.db"), "legacy host database"),
-      writeFile(join(productionPath, "openbot.db"), "production database"),
+      writeFile(join(appPath, "zoya.db"), "database"),
+      writeFile(join(appPath, "zoya.db-wal"), "wal"),
+      writeFile(join(appPath, "zoya.db-shm"), "shm"),
+      writeFile(join(testClientPath, "zoya.db"), "test-client database"),
+      writeFile(join(legacyHostPath, "zoya.db"), "legacy host database"),
+      writeFile(join(productionPath, "zoya.db"), "production database"),
     ]);
 
     await expect(resetDevelopmentState(appDataRoot)).resolves.toEqual([appPath, testClientPath, legacyHostPath]);
     await expect(stat(appPath)).rejects.toMatchObject({ code: "ENOENT" });
     await expect(stat(testClientPath)).rejects.toMatchObject({ code: "ENOENT" });
     await expect(stat(legacyHostPath)).rejects.toMatchObject({ code: "ENOENT" });
-    await expect(stat(join(productionPath, "openbot.db"))).resolves.toBeDefined();
+    await expect(stat(join(productionPath, "zoya.db"))).resolves.toBeDefined();
   });
 
   it("is idempotent when no development data exists", async () => {
@@ -61,7 +61,7 @@ describe("reset dev state", () => {
 });
 
 async function makeTemporaryDirectory(): Promise<string> {
-  const directory = await mkdtemp(join(tmpdir(), "openbot-dev-reset-"));
+  const directory = await mkdtemp(join(tmpdir(), "zoya-dev-reset-"));
   temporaryDirectories.push(directory);
   return directory;
 }

@@ -1,8 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import { copyFile, mkdir, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, isAbsolute, join, relative } from "node:path";
-import { rewriteAttachmentReferences } from "@openbot/contracts/attachment-references";
-import { ATTACHMENT_LIMITS, INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { rewriteAttachmentReferences } from "@zoya/contracts/attachment-references";
+import { ATTACHMENT_LIMITS, INPUT_LIMITS } from "@zoya/contracts/input-limits";
 import type {
   AttachmentDataInput,
   AttachmentKind,
@@ -15,11 +15,11 @@ import type {
   QueueDeliveryStatus,
   QueuedMessageReceipt,
   QueueSnapshot,
-} from "@openbot/contracts/ipc";
-import { isMessageReaction } from "@openbot/contracts/ipc";
-import { isNumber, isString } from "@openbot/contracts/runtime-values";
-import { OpenBotDatabase } from "./openbot-database";
+} from "@zoya/contracts/ipc";
+import { isMessageReaction } from "@zoya/contracts/ipc";
+import { isNumber, isString } from "@zoya/contracts/runtime-values";
 import { isRecord } from "./protocol";
+import { ZoyaDatabase } from "./zoya-database";
 
 const MAX_ATTACHMENTS = INPUT_LIMITS.attachments;
 const MAX_FILE_BYTES = ATTACHMENT_LIMITS.fileBytes;
@@ -107,10 +107,10 @@ export class MailboxStore {
   readonly #statePath: string;
   readonly #draftsRoot: string;
   readonly #transfersRoot: string;
-  readonly #database: OpenBotDatabase;
+  readonly #database: ZoyaDatabase;
   #state: StoredState = structuredClone(EMPTY_STATE);
 
-  constructor(userDataPath: string, sharedRoot: string, database = new OpenBotDatabase(userDataPath)) {
+  constructor(userDataPath: string, sharedRoot: string, database = new ZoyaDatabase(userDataPath)) {
     this.#statePath = join(userDataPath, "mailbox.json");
     this.#draftsRoot = join(userDataPath, "attachment-drafts");
     this.#transfersRoot = join(sharedRoot, "Transfers");
@@ -962,7 +962,7 @@ export class MailboxStore {
     try {
       const value = JSON.parse(await readFile(this.#statePath, "utf8"));
       if (!isStoredState(value)) {
-        throw new Error("Mailbox state is corrupt or from a newer OpenBot version; refusing to overwrite it.");
+        throw new Error("Mailbox state is corrupt or from a newer Zoya version; refusing to overwrite it.");
       }
       return value;
     } catch (error) {
@@ -1084,7 +1084,7 @@ function attachmentMetadata(
 }
 
 function attachmentPreviewUrl(id: string): string {
-  return `openbot-attachment://file/${id}`;
+  return `zoya-attachment://file/${id}`;
 }
 
 function toAttachmentSummary(attachment: StoredAttachment): AttachmentSummary {

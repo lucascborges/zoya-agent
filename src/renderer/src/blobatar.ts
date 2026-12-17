@@ -1,4 +1,4 @@
-import type { BotAvatarHue } from "@openbot/contracts/ipc";
+import type { BotAvatarHue } from "@zoya/contracts/ipc";
 import { palette, traits } from "blobatar";
 import { blobatar, layout, type Shape } from "blobatar/blob";
 

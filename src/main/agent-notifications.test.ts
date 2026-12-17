@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import type { AgentEvent, BotSummary } from "@openbot/contracts/ipc";
+import type { AgentEvent, BotSummary } from "@zoya/contracts/ipc";
 import { describe, expect, it } from "vitest";
 import { notificationForAgentEvent } from "./agent-notifications";
 

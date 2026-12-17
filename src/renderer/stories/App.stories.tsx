@@ -3,16 +3,16 @@ import { expect, fireEvent, within } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { App } from "../src/App";
 import { STORY_AGENT_STATUS, STORY_BOT_SUMMARIES } from "./fixtures";
-import type { MockOpenBotOptions } from "./mock-openbot";
-import { createMockOpenBot } from "./mock-openbot";
+import type { MockZoyaOptions } from "./mock-zoya";
+import { createMockZoya } from "./mock-zoya";
 
-function MockedApp(props: { options?: MockOpenBotOptions }) {
-  const previousApi = window.openbot;
-  const mock = createMockOpenBot(props.options);
-  window.openbot = mock.api;
+function MockedApp(props: { options?: MockZoyaOptions }) {
+  const previousApi = window.zoya;
+  const mock = createMockZoya(props.options);
+  window.zoya = mock.api;
   onCleanup(() => {
     mock.dispose();
-    window.openbot = previousApi;
+    window.zoya = previousApi;
   });
   return <App />;
 }
@@ -82,8 +82,8 @@ export const CommandSearch: Story = {
     await canvas.findByRole("heading", { name: "Chief" });
     await fireEvent.keyDown(window, { key: "k", metaKey: true });
     const page = within(canvasElement.ownerDocument.body);
-    const dialog = await page.findByRole("dialog", { name: "Search OpenBot" });
-    const input = page.getByRole("combobox", { name: "Search OpenBot" });
+    const dialog = await page.findByRole("dialog", { name: "Search Zoya" });
+    const input = page.getByRole("combobox", { name: "Search Zoya" });
     await expect(dialog).toBeVisible();
     await expect(input).toHaveFocus();
 

@@ -8,80 +8,80 @@
   min-height: 100%;
   display: grid;
   align-content: start;
-  gap: var(--openbot-space-6);
-  padding: var(--openbot-space-8);
-  background: var(--openbot-bg-canvas);
-  color: var(--openbot-text-primary);
+  gap: var(--zoya-space-6);
+  padding: var(--zoya-space-8);
+  background: var(--zoya-bg-canvas);
+  color: var(--zoya-text-primary);
 }
 
 .foundation-story-section,
 .foundation-story-stack {
   display: grid;
-  gap: var(--openbot-space-3);
+  gap: var(--zoya-space-3);
 }
 
 .foundation-story-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--openbot-space-3);
+  gap: var(--zoya-space-3);
 }
 
 .foundation-story-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: var(--openbot-space-3);
+  gap: var(--zoya-space-3);
 }
 
 .foundation-token-card {
   display: grid;
-  gap: var(--openbot-space-2);
-  border: 1px solid var(--openbot-border);
-  border-radius: var(--openbot-radius-lg);
-  background: var(--openbot-bg-surface);
-  padding: var(--openbot-space-3);
+  gap: var(--zoya-space-2);
+  border: 1px solid var(--zoya-border);
+  border-radius: var(--zoya-radius-lg);
+  background: var(--zoya-bg-surface);
+  padding: var(--zoya-space-3);
 }
 
 .foundation-color-swatch {
   height: 64px;
-  border: 1px solid var(--openbot-border-strong);
-  border-radius: var(--openbot-radius-md);
+  border: 1px solid var(--zoya-border-strong);
+  border-radius: var(--zoya-radius-md);
   background: var(--foundation-color);
 }
 
 .foundation-spacing-sample {
   width: var(--foundation-space);
-  height: var(--openbot-control-xs);
-  border-radius: var(--openbot-radius-xs);
-  background: var(--openbot-accent);
+  height: var(--zoya-control-xs);
+  border-radius: var(--zoya-radius-xs);
+  background: var(--zoya-accent);
 }
 
 .foundation-form {
   width: min(420px, 100%);
   display: grid;
-  gap: var(--openbot-space-4);
+  gap: var(--zoya-space-4);
 }
 
 .foundation-surface-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--openbot-space-4);
+  gap: var(--zoya-space-4);
 }
 
 .foundation-surface-card {
   min-height: 128px;
   display: grid;
   align-content: start;
-  gap: var(--openbot-space-3);
+  gap: var(--zoya-space-3);
 }
 
 .foundation-skeleton-stack {
   display: grid;
-  gap: var(--openbot-space-2);
+  gap: var(--zoya-space-2);
 }
 
 .foundation-skeleton-line {
-  height: var(--openbot-space-3);
+  height: var(--zoya-space-3);
 }
 
 .foundation-skeleton-line-short {
@@ -93,112 +93,112 @@
   display: grid;
   align-content: start;
   justify-items: start;
-  gap: var(--openbot-space-4);
+  gap: var(--zoya-space-4);
 }
 
 .foundation-context-target {
   min-width: 220px;
-  border: 1px solid var(--openbot-border);
-  border-radius: var(--openbot-radius-md);
-  background: var(--openbot-bg-surface);
-  padding: var(--openbot-space-4);
-  color: var(--openbot-text-secondary);
+  border: 1px solid var(--zoya-border);
+  border-radius: var(--zoya-radius-md);
+  background: var(--zoya-bg-surface);
+  padding: var(--zoya-space-4);
+  color: var(--zoya-text-secondary);
   outline: none;
 }
 
 .foundation-overlay {
   position: fixed;
   inset: 0;
-  z-index: var(--openbot-layer-dialog);
+  z-index: var(--zoya-layer-dialog);
   display: grid;
   place-items: center;
-  padding: var(--openbot-space-6);
-  background: var(--openbot-bg-overlay);
+  padding: var(--zoya-space-6);
+  background: var(--zoya-bg-overlay);
 }
 
 .foundation-dialog,
 .foundation-popover,
 .foundation-menu,
 .foundation-picker-content {
-  z-index: var(--openbot-layer-popover);
-  border: 1px solid var(--openbot-border-strong);
-  border-radius: var(--openbot-radius-lg);
-  background: var(--openbot-bg-surface-raised);
-  box-shadow: var(--openbot-shadow-raised);
-  color: var(--openbot-text-primary);
+  z-index: var(--zoya-layer-popover);
+  border: 1px solid var(--zoya-border-strong);
+  border-radius: var(--zoya-radius-lg);
+  background: var(--zoya-bg-surface-raised);
+  box-shadow: var(--zoya-shadow-raised);
+  color: var(--zoya-text-primary);
 }
 
 .foundation-dialog {
   width: min(420px, 100%);
   display: grid;
-  gap: var(--openbot-space-4);
-  padding: var(--openbot-space-4);
+  gap: var(--zoya-space-4);
+  padding: var(--zoya-space-4);
 }
 
 .foundation-dialog-actions {
   display: flex;
   justify-content: flex-end;
-  gap: var(--openbot-space-2);
+  gap: var(--zoya-space-2);
 }
 
 .foundation-popover,
 .foundation-picker-content {
   width: 260px;
   display: grid;
-  gap: var(--openbot-space-2);
-  padding: var(--openbot-space-3);
+  gap: var(--zoya-space-2);
+  padding: var(--zoya-space-3);
   transform-origin: var(--kb-popover-content-transform-origin);
 }
 
 .foundation-menu {
   min-width: 180px;
-  padding: var(--openbot-space-1);
+  padding: var(--zoya-space-1);
   transform-origin: var(--kb-menu-content-transform-origin);
 }
 
 .foundation-menu-item,
 .foundation-listbox-item {
-  min-height: var(--openbot-control-sm);
+  min-height: var(--zoya-control-sm);
   display: flex;
   align-items: center;
-  border-radius: var(--openbot-radius-sm);
-  padding: 0 var(--openbot-space-2);
-  color: var(--openbot-text-secondary);
+  border-radius: var(--zoya-radius-sm);
+  padding: 0 var(--zoya-space-2);
+  color: var(--zoya-text-secondary);
   outline: none;
 }
 
 .foundation-menu-item[data-highlighted],
 .foundation-listbox-item[data-highlighted],
 .foundation-listbox-item[data-selected] {
-  background: var(--openbot-bg-control-hover);
-  color: var(--openbot-text-primary);
+  background: var(--zoya-bg-control-hover);
+  color: var(--zoya-text-primary);
 }
 
 .foundation-tabs {
   width: min(520px, 100%);
   display: grid;
-  gap: var(--openbot-space-3);
+  gap: var(--zoya-space-3);
 }
 
 .foundation-tabs-list {
   display: flex;
-  gap: var(--openbot-space-1);
-  border-bottom: 1px solid var(--openbot-border);
+  gap: var(--zoya-space-1);
+  border-bottom: 1px solid var(--zoya-border);
 }
 
 .foundation-tab {
-  min-height: var(--openbot-control-sm);
+  min-height: var(--zoya-control-sm);
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
-  padding: 0 var(--openbot-space-3);
-  color: var(--openbot-text-secondary);
+  padding: 0 var(--zoya-space-3);
+  color: var(--zoya-text-secondary);
   font: inherit;
 }
 
 .foundation-tab[data-selected] {
-  border-bottom-color: var(--openbot-accent);
-  color: var(--openbot-text-primary);
+  border-bottom-color: var(--zoya-accent);
+  color: var(--zoya-text-primary);
 }
 
 .foundation-tab-panel {
@@ -207,30 +207,30 @@
 
 .foundation-radio-group {
   display: grid;
-  gap: var(--openbot-space-2);
+  gap: var(--zoya-space-2);
 }
 
 .foundation-radio-item {
   display: flex;
   align-items: center;
-  gap: var(--openbot-space-2);
+  gap: var(--zoya-space-2);
 }
 
 .foundation-radio-control {
-  width: var(--openbot-icon-md);
-  height: var(--openbot-icon-md);
+  width: var(--zoya-icon-md);
+  height: var(--zoya-icon-md);
   display: grid;
   place-items: center;
-  border: 1px solid var(--openbot-border-strong);
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-bg-control);
+  border: 1px solid var(--zoya-border-strong);
+  border-radius: var(--zoya-radius-pill);
+  background: var(--zoya-bg-control);
 }
 
 .foundation-radio-control[data-checked]::after {
-  width: var(--openbot-space-2);
-  height: var(--openbot-space-2);
-  border-radius: var(--openbot-radius-pill);
-  background: var(--openbot-accent);
+  width: var(--zoya-space-2);
+  height: var(--zoya-space-2);
+  border-radius: var(--zoya-radius-pill);
+  background: var(--zoya-accent);
   content: "";
 }
 
@@ -241,22 +241,22 @@
 
 .foundation-combobox-control {
   display: grid;
-  gap: var(--openbot-space-2);
+  gap: var(--zoya-space-2);
 }
 
 .foundation-listbox {
   display: grid;
-  gap: var(--openbot-space-1);
+  gap: var(--zoya-space-1);
 }
 
 .foundation-tooltip {
-  z-index: var(--openbot-layer-popover);
+  z-index: var(--zoya-layer-popover);
   max-width: 240px;
-  border-radius: var(--openbot-radius-sm);
-  background: var(--openbot-bg-surface-raised);
-  padding: var(--openbot-space-1) var(--openbot-space-2);
-  color: var(--openbot-text-primary);
-  font-size: var(--openbot-text-xs);
+  border-radius: var(--zoya-radius-sm);
+  background: var(--zoya-bg-surface-raised);
+  padding: var(--zoya-space-1) var(--zoya-space-2);
+  color: var(--zoya-text-primary);
+  font-size: var(--zoya-text-xs);
 }
 
 .conversation-story-frame {
@@ -291,7 +291,7 @@
   width: 96px;
   height: 96px;
   overflow: hidden;
-  border: 1px solid var(--openbot-border-strong);
+  border: 1px solid var(--zoya-border-strong);
   border-radius: 27px;
 }
 
@@ -302,7 +302,7 @@
 }
 
 .app-logo-gallery-item figcaption {
-  color: var(--openbot-text-secondary);
+  color: var(--zoya-text-secondary);
   font-size: 12px;
   font-weight: 650;
   letter-spacing: 0.02em;

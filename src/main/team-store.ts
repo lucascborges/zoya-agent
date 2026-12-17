@@ -9,16 +9,16 @@ import {
 } from "node:crypto";
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { promisify } from "node:util";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
+import { INPUT_LIMITS } from "@zoya/contracts/input-limits";
 import type {
   CentralAuthUser,
   TeamInviteSummary,
   TeamMemberSummary,
   TeamRole,
   TeamSessionSummary,
-} from "@openbot/contracts/ipc";
-import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
-import { normalizeEmailAddress, slugifyTeamServerName } from "@openbot/contracts/validation";
+} from "@zoya/contracts/ipc";
+import { isDynamicRecord, isString } from "@zoya/contracts/runtime-values";
+import { normalizeEmailAddress, slugifyTeamServerName } from "@zoya/contracts/validation";
 
 const scrypt = promisify(scryptCallback);
 const INVITE_TTL_MS = 24 * 60 * 60 * 1_000;
@@ -125,10 +125,10 @@ export class TeamStore {
   assertOwnerAccount(user: CentralAuthUser): void {
     const owner = this.#state?.members.find((member) => member.role === "owner");
     if (!owner?.email) {
-      throw new Error("This host is not linked to an OpenBot owner account.");
+      throw new Error("This host is not linked to an Zoya owner account.");
     }
     if (normalizeEmail(user.email) !== normalizeEmail(owner.email)) {
-      throw new Error("Sign in with the OpenBot email that created this host.");
+      throw new Error("Sign in with the Zoya email that created this host.");
     }
   }
 
@@ -323,7 +323,7 @@ export class TeamStore {
     const member = state.members.find(
       (candidate) => (candidate.email === email || candidate.username === email) && !candidate.disabled,
     );
-    if (!member) throw new Error("This OpenBot account is not a member of the team.");
+    if (!member) throw new Error("This Zoya account is not a member of the team.");
     member.email = email;
     member.username = email;
     member.name = normalizeName(user.name);

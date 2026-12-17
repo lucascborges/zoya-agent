@@ -6,13 +6,13 @@ import { createRequire } from "node:module";
 import { createServer as createTcpServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
-import type { BotSummary, ConversationWithReadState, TeamPresenceSnapshot } from "@openbot/contracts/ipc";
-import { isBoolean, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+import { INPUT_LIMITS } from "@zoya/contracts/input-limits";
+import type { BotSummary, ConversationWithReadState, TeamPresenceSnapshot } from "@zoya/contracts/ipc";
+import { isBoolean, isDynamicRecord, isString } from "@zoya/contracts/runtime-values";
 import { afterEach, describe, expect, it } from "vitest";
 import type * as Ws from "ws";
-import { OpenBotDatabase } from "../backend/openbot-database";
 import { TeamChatStore } from "../backend/team-chat-store";
+import { ZoyaDatabase } from "../backend/zoya-database";
 import { TeamApiServer } from "./team-api-server";
 import { TeamStore } from "./team-store";
 
@@ -101,8 +101,8 @@ afterEach(async () => {
 });
 
 describe("TeamApiServer administration", () => {
-  it("joins an email-bound invitation with a verified OpenBot account", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-team-api-account-"));
+  it("joins an email-bound invitation with a verified Zoya account", async () => {
+    const root = await mkdtemp(join(tmpdir(), "zoya-team-api-account-"));
     roots.push(root);
     const store = new TeamStore(join(root, "team.json"));
     await store.initialize();
@@ -113,7 +113,7 @@ describe("TeamApiServer administration", () => {
       avatarUrl: null,
     });
     const invite = await store.createInvite("member", "alice@example.com");
-    const database = new OpenBotDatabase(root);
+    const database = new ZoyaDatabase(root);
     await database.initialize();
     const chat = new TeamChatStore(database);
     const agentEvents = new EventEmitter();
@@ -131,7 +131,7 @@ describe("TeamApiServer administration", () => {
               id: "alice-account",
               email: "alice@example.com",
               name: "Alice",
-              avatarUrl: "https://api.openbot.run/v1/avatars/alice-account?v=image-1",
+              avatarUrl: "https://api.zoya.com.ai/v1/avatars/alice-account?v=image-1",
             }
           : null,
       onPresence: (snapshot) => presenceSnapshots.push(snapshot),
@@ -155,13 +155,13 @@ describe("TeamApiServer administration", () => {
       expect(joined.member).toMatchObject({
         email: "alice@example.com",
         role: "member",
-        avatarUrl: "https://api.openbot.run/v1/avatars/alice-account?v=image-1",
+        avatarUrl: "https://api.zoya.com.ai/v1/avatars/alice-account?v=image-1",
       });
       expect(store.authenticate(joined.sessionToken)?.email).toBe("alice@example.com");
 
       const socket = new WebSocket(`ws://127.0.0.1:${port}/v1/events`, [
-        "openbot-events",
-        `openbot-token.${joined.sessionToken}`,
+        "zoya-events",
+        `zoya-token.${joined.sessionToken}`,
       ]);
       const initialPresence = nextJsonEvent(socket);
       await new Promise<void>((resolve, reject) => {
@@ -177,7 +177,7 @@ describe("TeamApiServer administration", () => {
             expect.objectContaining({
               email: "alice@example.com",
               online: true,
-              avatarUrl: "https://api.openbot.run/v1/avatars/alice-account?v=image-1",
+              avatarUrl: "https://api.zoya.com.ai/v1/avatars/alice-account?v=image-1",
             }),
           ]),
         },
@@ -270,7 +270,7 @@ describe("TeamApiServer administration", () => {
   });
 
   it("manages invites, members, sessions, and password changes on loopback", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-team-api-"));
+    const root = await mkdtemp(join(tmpdir(), "zoya-team-api-"));
     roots.push(root);
     const store = new TeamStore(join(root, "team.json"));
     await store.initialize();
@@ -343,7 +343,7 @@ describe("TeamApiServer administration", () => {
   });
 
   it("rejects oversized agent input before it reaches the agent service", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-team-api-limits-"));
+    const root = await mkdtemp(join(tmpdir(), "zoya-team-api-limits-"));
     roots.push(root);
     const store = new TeamStore(join(root, "team.json"));
     await store.initialize();
@@ -388,7 +388,7 @@ describe("TeamApiServer administration", () => {
   });
 
   it("publishes agents and conversations from the same local agent service", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-team-api-local-instance-"));
+    const root = await mkdtemp(join(tmpdir(), "zoya-team-api-local-instance-"));
     roots.push(root);
     const store = new TeamStore(join(root, "team.json"));
     await store.initialize();
@@ -480,7 +480,7 @@ describe("TeamApiServer administration", () => {
   });
 
   it("responds to an authenticated remote approval request", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-team-api-approval-"));
+    const root = await mkdtemp(join(tmpdir(), "zoya-team-api-approval-"));
     roots.push(root);
     const store = new TeamStore(join(root, "team.json"));
     await store.initialize();
@@ -526,7 +526,7 @@ describe("TeamApiServer administration", () => {
   });
 
   it("grants Remote Desktop through team membership and closes it after session revocation", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-team-api-desktop-"));
+    const root = await mkdtemp(join(tmpdir(), "zoya-team-api-desktop-"));
     roots.push(root);
     const store = new TeamStore(join(root, "team.json"));
     await store.initialize();
@@ -563,8 +563,8 @@ describe("TeamApiServer administration", () => {
       expect(access).toEqual({ configured: true, password: "deskpass" });
 
       const desktop = new NodeWebSocket(`ws://127.0.0.1:${port}/v1/remote-desktop`, [
-        "openbot-desktop",
-        `openbot-token.${login.sessionToken}`,
+        "zoya-desktop",
+        `zoya-token.${login.sessionToken}`,
       ]);
       await expect(nextWebSocketMessage(desktop)).resolves.toEqual(Buffer.from("RFB 003.889\n"));
       desktop.send(Buffer.from("hello"));

@@ -18,7 +18,7 @@ afterEach(async () => {
 
 describe("RemoteDesktopCredentialStore", () => {
   it("persists only an encrypted VNC password with private file permissions", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-desktop-credential-"));
+    const root = await mkdtemp(join(tmpdir(), "zoya-desktop-credential-"));
     roots.push(root);
     const path = join(root, "credential.json");
     const store = new RemoteDesktopCredentialStore(path, cipher);
@@ -36,7 +36,7 @@ describe("RemoteDesktopCredentialStore", () => {
   });
 
   it("rejects passwords that VNC cannot use", async () => {
-    const root = await mkdtemp(join(tmpdir(), "openbot-desktop-credential-"));
+    const root = await mkdtemp(join(tmpdir(), "zoya-desktop-credential-"));
     roots.push(root);
     const store = new RemoteDesktopCredentialStore(join(root, "credential.json"), cipher);
     await expect(store.setPassword("ninechars")).rejects.toThrow("1 to 8");

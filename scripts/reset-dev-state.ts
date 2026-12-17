@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { type DevelopmentProfile, developmentUserDataName } from "../src/main/development-profile";
 
 const developmentProfiles = ["app", "test-client"] as const satisfies readonly DevelopmentProfile[];
-const legacyDevelopmentStateNames = ["OpenBot Dev Host"] as const;
+const legacyDevelopmentStateNames = ["Zoya Dev Host"] as const;
 
 export function resolveDevelopmentAppDataRoot(
   platform: NodeJS.Platform = process.platform,
@@ -19,7 +19,7 @@ export function resolveDevelopmentAppDataRoot(
   if (platform === "win32") {
     const appData = environment.APPDATA?.trim();
     if (!appData) {
-      throw new Error("APPDATA is not set. OpenBot dev state was not changed.");
+      throw new Error("APPDATA is not set. Zoya dev state was not changed.");
     }
     return appData;
   }
@@ -39,7 +39,7 @@ export function developmentStatePaths(appDataRoot: string): string[] {
   ].map((name) => {
     const target = resolve(safeRoot, name);
     if (dirname(target) !== safeRoot) {
-      throw new Error(`Unsafe OpenBot dev state path: ${target}`);
+      throw new Error(`Unsafe Zoya dev state path: ${target}`);
     }
     return target;
   });
@@ -70,9 +70,9 @@ async function main(): Promise<void> {
   const deletedPaths = await resetDevelopmentState(appDataRoot);
 
   if (deletedPaths.length === 0) {
-    console.log("No OpenBot development state was found.");
+    console.log("No Zoya development state was found.");
   } else {
-    console.log("OpenBot development state reset:");
+    console.log("Zoya development state reset:");
     for (const deletedPath of deletedPaths) {
       console.log(`- ${deletedPath}`);
     }

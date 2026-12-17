@@ -3,14 +3,14 @@ import type { Meta, StoryObj } from "storybook-solidjs-vite";
 import { Heading, Text } from "../src/components/ui";
 
 const colors = [
-  ["Canvas", "var(--openbot-bg-canvas)"],
-  ["Surface", "var(--openbot-bg-surface)"],
-  ["Control", "var(--openbot-bg-control)"],
-  ["Border", "var(--openbot-border-strong)"],
-  ["Accent", "var(--openbot-accent)"],
-  ["Success", "var(--openbot-success)"],
-  ["Warning", "var(--openbot-warning)"],
-  ["Danger", "var(--openbot-danger)"],
+  ["Canvas", "var(--zoya-bg-canvas)"],
+  ["Surface", "var(--zoya-bg-surface)"],
+  ["Control", "var(--zoya-bg-control)"],
+  ["Border", "var(--zoya-border-strong)"],
+  ["Accent", "var(--zoya-accent)"],
+  ["Success", "var(--zoya-success)"],
+  ["Warning", "var(--zoya-warning)"],
+  ["Danger", "var(--zoya-danger)"],
 ] as const;
 
 const meta = {

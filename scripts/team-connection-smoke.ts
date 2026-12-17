@@ -3,28 +3,28 @@ import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { CentralAuthUser } from "@openbot/contracts/ipc";
-import { type DynamicRecord, isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+import type { CentralAuthUser } from "@zoya/contracts/ipc";
+import { type DynamicRecord, isDynamicRecord, isString } from "@zoya/contracts/runtime-values";
 import { AgentService } from "../src/backend/agent-service";
 import { BotStore } from "../src/backend/bot-store";
 import { MailboxStore } from "../src/backend/mailbox-store";
-import { OpenBotDatabase } from "../src/backend/openbot-database";
 import { TeamChatStore } from "../src/backend/team-chat-store";
+import { ZoyaDatabase } from "../src/backend/zoya-database";
 import { buildNamedTunnelArgs, waitForNamedTunnelConnection } from "../src/main/host-service";
 import { resolveCloudflaredExecutable, stopOwnedProcess } from "../src/main/remote-mac";
 import { RemoteServerManager } from "../src/main/remote-server-manager";
 import { TeamApiServer } from "../src/main/team-api-server";
 import { TeamStore } from "../src/main/team-store";
 
-const AUTH_API_URL = process.env.OPENBOT_AUTH_API_URL ?? "http://127.0.0.1:3100";
+const AUTH_API_URL = process.env.ZOYA_AUTH_API_URL ?? "http://127.0.0.1:3100";
 const REQUEST_TIMEOUT_MS = 15_000;
 
 async function main(): Promise<void> {
-  const root = await mkdtemp(join(tmpdir(), "openbot-team-smoke-"));
+  const root = await mkdtemp(join(tmpdir(), "zoya-team-smoke-"));
   let api: TeamApiServer | null = null;
   let tunnel: ReturnType<typeof spawn> | null = null;
   let remote: RemoteServerManager | null = null;
-  let database: OpenBotDatabase | null = null;
+  let database: ZoyaDatabase | null = null;
   let cleanup: { sessionToken: string; serverId: string } | null = null;
 
   try {
@@ -42,7 +42,7 @@ async function main(): Promise<void> {
     await provisionDevelopmentTunnel(ownerSession.sessionToken, identity.serverId, null);
     cleanup = { sessionToken: ownerSession.sessionToken, serverId: identity.serverId };
     await new Promise((resolve) => setTimeout(resolve, 3_000));
-    database = new OpenBotDatabase(join(root, "user-data"));
+    database = new ZoyaDatabase(join(root, "user-data"));
     await database.initialize();
     const botStore = new BotStore(join(root, "user-data"), join(root, "home"), database);
     const mailbox = new MailboxStore(join(root, "user-data"), botStore.sharedRoot, database);
@@ -84,7 +84,7 @@ async function main(): Promise<void> {
     const apiUrl = provisioned.apiUrl;
     await waitForPublicTunnel(apiUrl);
     const invite = await store.createInvite("member");
-    const inviteUrl = new URL("openbot://join");
+    const inviteUrl = new URL("zoya://join");
     inviteUrl.searchParams.set("api", apiUrl);
     inviteUrl.searchParams.set("server", identity.serverId);
     inviteUrl.searchParams.set("fingerprint", identity.fingerprint);

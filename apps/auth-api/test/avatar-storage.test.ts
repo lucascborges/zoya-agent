@@ -8,7 +8,7 @@ const PNG = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 describe("avatar storage", () => {
   it("accepts a bounded image and creates stable object keys", async () => {
     const upload = await readAvatarUpload(
-      new Request("https://api.openbot.run/v1/me/avatar", {
+      new Request("https://api.zoya.com.ai/v1/me/avatar", {
         method: "PUT",
         headers: { "Content-Type": "image/png" },
         body: PNG,
@@ -22,7 +22,7 @@ describe("avatar storage", () => {
   it("rejects invalid and unsupported image bodies", async () => {
     await expect(
       readAvatarUpload(
-        new Request("https://api.openbot.run/v1/me/avatar", {
+        new Request("https://api.zoya.com.ai/v1/me/avatar", {
           method: "PUT",
           headers: { "Content-Type": "image/png" },
           body: Uint8Array.from([0xff, 0xd8, 0xff]),
@@ -31,7 +31,7 @@ describe("avatar storage", () => {
     ).rejects.toBeInstanceOf(AvatarUploadError);
     await expect(
       readAvatarUpload(
-        new Request("https://api.openbot.run/v1/me/avatar", {
+        new Request("https://api.zoya.com.ai/v1/me/avatar", {
           method: "PUT",
           headers: { "Content-Type": "image/gif" },
           body: PNG,

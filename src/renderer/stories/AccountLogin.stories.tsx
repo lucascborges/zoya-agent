@@ -1,4 +1,4 @@
-import type { CentralAuthState } from "@openbot/contracts/ipc";
+import type { CentralAuthState } from "@zoya/contracts/ipc";
 import { createSignal } from "solid-js";
 import { expect, fn } from "storybook/test";
 import type { Meta, StoryObj } from "storybook-solidjs-vite";
@@ -116,7 +116,7 @@ export const HappyPath: Story = {
     await expect(canvas.getByRole("heading", { name: "Check your inbox" })).toBeInTheDocument();
     await expect(canvas.getByText(/person@example.com/)).toBeInTheDocument();
     await userEvent.type(canvas.getByRole("textbox", { name: "One-time code" }), "ABCDEFGH");
-    await expect(canvas.getByText("Verified. Opening OpenBot…")).toBeInTheDocument();
+    await expect(canvas.getByText("Verified. Opening Zoya…")).toBeInTheDocument();
   },
 };
 
@@ -177,7 +177,7 @@ export const ServiceUnavailable: Story = {
       status: "error",
       issue: {
         code: "auth_api_unavailable",
-        message: "OpenBot could not reach the account service. Check your connection and try again.",
+        message: "Zoya could not reach the account service. Check your connection and try again.",
       },
     },
   },

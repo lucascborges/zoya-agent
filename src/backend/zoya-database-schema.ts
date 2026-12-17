@@ -202,7 +202,7 @@ const SCHEMA_SQL = `
   );
 `;
 
-export function migrateOpenBotDatabase(db: DatabaseSync, appliedAt = new Date().toISOString()): void {
+export function migrateZoyaDatabase(db: DatabaseSync, appliedAt = new Date().toISOString()): void {
   db.exec(SCHEMA_SQL);
   const applied = db.prepare("SELECT version FROM schema_migrations WHERE version = ?").get(SCHEMA_VERSION);
   if (applied) return;

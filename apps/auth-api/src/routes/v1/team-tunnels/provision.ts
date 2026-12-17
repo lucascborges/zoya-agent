@@ -1,5 +1,5 @@
-import { isBoolean, isNumber, isString } from "@openbot/contracts/runtime-values";
 import { createFileRoute } from "@tanstack/solid-router";
+import { isBoolean, isNumber, isString } from "@zoya/contracts/runtime-values";
 import { CloudflareTunnelError } from "../../../server/cloudflare-tunnel-provider";
 import { readJsonObject } from "../../../server/json-body";
 import {
@@ -96,7 +96,7 @@ export const Route = createFileRoute("/v1/team-tunnels/provision")({
 
 function cloudflareError(error: CloudflareTunnelError): Response {
   if (error.code === "dns_hostname_conflict") {
-    return apiError(409, error.code, "The OpenBot hostname is already in use.");
+    return apiError(409, error.code, "The Zoya hostname is already in use.");
   }
   if (error.code === "cloudflare_permission_denied") {
     return apiError(503, error.code, "Cloudflare tunnel permissions are not configured.");
