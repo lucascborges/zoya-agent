@@ -314,104 +314,49 @@ export function AccountLogin(props: AccountLoginProps) {
           </Show>
 
           <Show
-              when={challenge() || verified()}
-              fallback={
-                <form
-                  class="account-login-form"
-                  data-auth-panel="email"
-                  aria-busy={emailBusy() ? "true" : "false"}
-                  novalidate
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    void submitEmail();
-                  }}
-                >
-                  <label class="sr-only" for="account-email">
-                    Email
-                  </label>
-                  <Input
-                    ref={(element) => (emailInput = element)}
-                    id="account-email"
-                    type="email"
-                    autocomplete="email"
-                    autocapitalize="none"
-                    inputmode="email"
-                    spellcheck={false}
-                    placeholder="you@example.com"
-                    maxlength={INPUT_LIMITS.email}
-                    value={email()}
-                    aria-invalid={displayedEmailError() ? "true" : undefined}
-                    aria-describedby={displayedEmailError() ? "account-email-error" : undefined}
-                    autofocus
-                    onBlur={() => {
-                      setEmailTouched(true);
-                      setEmailError(validateEmail(email()));
-                    }}
-                    onInput={(event) => handleEmailInput(event.currentTarget.value)}
-                  />
-                  <Show when={displayedEmailError()}>
-                    {(message) => (
-                      <p id="account-email-error" class="account-login-field-error" role="alert">
-                        {message()}
-                      </p>
-                    )}
-                  </Show>
-
-                  <Show when={formIssue()}>
-                    {(issue) => (
-                      <p class="account-login-error" role="alert">
-                        {issue().message}
-                      </p>
-                    )}
-                  </Show>
-                  <Show when={localError()}>
-                    {(message) => (
-                      <p class="account-login-error" role="alert">
-                        {message()}
-                      </p>
-                    )}
-                  </Show>
-
-                  <Button
-                    type="submit"
-                    class="account-login-primary"
-                    disabled={connecting() || unavailable() || emailBusy() || !email().trim() || emailRetryIn() > 0}
-                  >
-                    <Show
-                      when={emailBusy()}
-                      fallback={
-                        emailRetryIn() > 0 ? `Try again in ${formatTimer(emailRetryIn())}` : "Send sign-in code"
-                      }
-                    >
-                      <span class="account-login-button-spinner" aria-hidden="true" />
-                      Sending code…
-                    </Show>
-                  </Button>
-                </form>
-              }
-            >
-              <div
+            when={challenge() || verified()}
+            fallback={
+              <form
                 class="account-login-form"
-                data-auth-panel="code"
-                aria-busy={codeBusy() || resendBusy() ? "true" : "false"}
+                data-auth-panel="email"
+                aria-busy={emailBusy() ? "true" : "false"}
+                novalidate
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void submitEmail();
+                }}
               >
-                <OtpInput
-                  value={code()}
-                  status={otpStatus()}
-                  hint="Enter all 8 characters to continue."
-                  errorMessage={displayedCodeError()}
-                  successMessage="Verified. Opening Zoya…"
-                  disabled={codeNeedsReplacement() || resendBusy()}
+                <label class="sr-only" for="account-email">
+                  Email
+                </label>
+                <Input
+                  ref={(element) => (emailInput = element)}
+                  id="account-email"
+                  type="email"
+                  autocomplete="email"
+                  autocapitalize="none"
+                  inputmode="email"
+                  spellcheck={false}
+                  placeholder="you@example.com"
+                  maxlength={INPUT_LIMITS.email}
+                  value={email()}
+                  aria-invalid={displayedEmailError() ? "true" : undefined}
+                  aria-describedby={displayedEmailError() ? "account-email-error" : undefined}
                   autofocus
-                  onChange={handleCodeInput}
-                  onComplete={(value) => void submitCode(value)}
+                  onBlur={() => {
+                    setEmailTouched(true);
+                    setEmailError(validateEmail(email()));
+                  }}
+                  onInput={(event) => handleEmailInput(event.currentTarget.value)}
                 />
-
-                <Show when={challenge()?.developmentCode}>
-                  {(developmentCode) => (
-                    <p class="account-login-development-code">Development code: {developmentCode()}</p>
+                <Show when={displayedEmailError()}>
+                  {(message) => (
+                    <p id="account-email-error" class="account-login-field-error" role="alert">
+                      {message()}
+                    </p>
                   )}
                 </Show>
+
                 <Show when={formIssue()}>
                   {(issue) => (
                     <p class="account-login-error" role="alert">
@@ -427,58 +372,111 @@ export function AccountLogin(props: AccountLoginProps) {
                   )}
                 </Show>
 
-                <Show when={!verified()}>
-                  <Show when={codeNeedsReplacement()}>
-                    <Button
-                      type="button"
-                      class="account-login-primary"
-                      disabled={pendingAction() !== null || resendAvailableIn() > 0}
-                      onClick={() => void resendCode()}
-                    >
-                      <Show
-                        when={resendBusy()}
-                        fallback={
-                          resendAvailableIn() > 0
-                            ? `Send a new code in ${formatTimer(resendAvailableIn())}`
-                            : "Send a new code"
-                        }
-                      >
-                        <span class="account-login-button-spinner" aria-hidden="true" />
-                        Sending new code…
-                      </Show>
-                    </Button>
+                <Button
+                  type="submit"
+                  class="account-login-primary"
+                  disabled={connecting() || unavailable() || emailBusy() || !email().trim() || emailRetryIn() > 0}
+                >
+                  <Show
+                    when={emailBusy()}
+                    fallback={emailRetryIn() > 0 ? `Try again in ${formatTimer(emailRetryIn())}` : "Send sign-in code"}
+                  >
+                    <span class="account-login-button-spinner" aria-hidden="true" />
+                    Sending code…
                   </Show>
+                </Button>
+              </form>
+            }
+          >
+            <div
+              class="account-login-form"
+              data-auth-panel="code"
+              aria-busy={codeBusy() || resendBusy() ? "true" : "false"}
+            >
+              <OtpInput
+                value={code()}
+                status={otpStatus()}
+                hint="Enter all 8 characters to continue."
+                errorMessage={displayedCodeError()}
+                successMessage="Verified. Opening Zoya…"
+                disabled={codeNeedsReplacement() || resendBusy()}
+                autofocus
+                onChange={handleCodeInput}
+                onComplete={(value) => void submitCode(value)}
+              />
 
-                  <div class="account-login-code-actions">
+              <Show when={challenge()?.developmentCode}>
+                {(developmentCode) => (
+                  <p class="account-login-development-code">Development code: {developmentCode()}</p>
+                )}
+              </Show>
+              <Show when={formIssue()}>
+                {(issue) => (
+                  <p class="account-login-error" role="alert">
+                    {issue().message}
+                  </p>
+                )}
+              </Show>
+              <Show when={localError()}>
+                {(message) => (
+                  <p class="account-login-error" role="alert">
+                    {message()}
+                  </p>
+                )}
+              </Show>
+
+              <Show when={!verified()}>
+                <Show when={codeNeedsReplacement()}>
+                  <Button
+                    type="button"
+                    class="account-login-primary"
+                    disabled={pendingAction() !== null || resendAvailableIn() > 0}
+                    onClick={() => void resendCode()}
+                  >
+                    <Show
+                      when={resendBusy()}
+                      fallback={
+                        resendAvailableIn() > 0
+                          ? `Send a new code in ${formatTimer(resendAvailableIn())}`
+                          : "Send a new code"
+                      }
+                    >
+                      <span class="account-login-button-spinner" aria-hidden="true" />
+                      Sending new code…
+                    </Show>
+                  </Button>
+                </Show>
+
+                <div class="account-login-code-actions">
+                  <Button
+                    type="button"
+                    class="account-login-code-action account-login-code-action-change"
+                    variant="ghost"
+                    size="sm"
+                    disabled={pendingAction() !== null}
+                    onClick={() => void resetEmail()}
+                  >
+                    <ArrowLeft size={14} aria-hidden="true" />
+                    Change email
+                  </Button>
+                  <Show when={!codeNeedsReplacement()}>
                     <Button
                       type="button"
-                      class="account-login-code-action account-login-code-action-change"
+                      class="account-login-code-action account-login-code-action-resend"
                       variant="ghost"
                       size="sm"
-                      disabled={pendingAction() !== null}
-                      onClick={() => void resetEmail()}
+                      disabled={pendingAction() !== null || resendAvailableIn() > 0}
+                      loading={resendBusy()}
+                      loadingLabel="Sending…"
+                      onClick={() => void resendCode()}
                     >
-                      <ArrowLeft size={14} aria-hidden="true" />
-                      Change email
+                      <RefreshCw size={14} aria-hidden="true" />
+                      {resendAvailableIn() > 0 ? `Resend in ${formatTimer(resendAvailableIn())}` : "Resend code"}
                     </Button>
-                    <Show when={!codeNeedsReplacement()}>
-                      <Button
-                        type="button"
-                        class="account-login-code-action account-login-code-action-resend"
-                        variant="ghost"
-                        size="sm"
-                        disabled={pendingAction() !== null || resendAvailableIn() > 0}
-                        loading={resendBusy()}
-                        loadingLabel="Sending…"
-                        onClick={() => void resendCode()}
-                      >
-                        <RefreshCw size={14} aria-hidden="true" />
-                        {resendAvailableIn() > 0 ? `Resend in ${formatTimer(resendAvailableIn())}` : "Resend code"}
-                      </Button>
-                    </Show>
-                  </div>
-                </Show>
-              </div>
+                  </Show>
+                </div>
+              </Show>
+            </div>
           </Show>
         </section>
       </div>
