@@ -423,8 +423,9 @@ function isZoyaHostUrl(value: string): boolean {
   }
 }
 
-export function readCentralAuthApiUrl(value: string | undefined): string {
-  const url = new URL(value ?? "http://127.0.0.1:3100");
+export function readCentralAuthApiUrl(value: string | undefined, isPackaged = false): string {
+  const defaultUrl = isPackaged ? "https://api.zoya.com.ai" : "http://127.0.0.1:3100";
+  const url = new URL(value ?? defaultUrl);
   const loopback = url.hostname === "127.0.0.1" || url.hostname === "localhost";
   if ((url.protocol !== "https:" && !(url.protocol === "http:" && loopback)) || url.pathname !== "/") {
     throw new Error("ZOYA_AUTH_API_URL must be HTTPS or an HTTP loopback origin.");

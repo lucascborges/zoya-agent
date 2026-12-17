@@ -857,7 +857,7 @@ if (!hasSingleInstanceLock) {
       configureContentSecurityPolicy();
       mainWindow = createWindow();
       centralAuthManager = new CentralAuthManager({
-        apiUrl: readCentralAuthApiUrl(process.env.ZOYA_AUTH_API_URL),
+        apiUrl: readCentralAuthApiUrl(process.env.ZOYA_AUTH_API_URL, app.isPackaged),
         storagePath: join(app.getPath("userData"), CENTRAL_AUTH_FILE),
         encrypt: (value) => {
           if (!safeStorage.isEncryptionAvailable()) {

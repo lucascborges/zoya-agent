@@ -5,6 +5,13 @@ All notable changes to Zoya Agent will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.1.13] - 2026-12-17
+
+### Fixed
+
+- Connect packaged desktop installs to the hosted Zoya account API by default.
+- Accept team hostnames under `zoya.com.ai` for account and tunnel validation.
+
 ## [0.1.12] - 2026-12-17
 
 ### Changed
