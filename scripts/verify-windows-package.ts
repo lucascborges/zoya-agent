@@ -13,9 +13,14 @@ if (process.platform !== "win32") {
 }
 
 const requireUpdateMetadata = process.argv.includes("--require-update-metadata");
+const packageJson = JSON.parse(await readFile("package.json", "utf8"));
+if (!isDynamicRecord(packageJson)) throw new Error("package.json is not a JSON object.");
+if (!isString(packageJson.version)) throw new Error("package.json version is missing.");
+if (!isString(packageJson.productName)) throw new Error("package.json product name is missing.");
+
 const appPathArgument = process.argv.slice(2).find((argument) => !argument.startsWith("--"));
 const appPath = resolve(appPathArgument ?? "dist/win-unpacked");
-const executablePath = resolve(appPath, "Zoya.exe");
+const executablePath = resolve(appPath, `${packageJson.productName}.exe`);
 const resourcesPath = resolve(appPath, "resources");
 
 await Promise.all([
@@ -24,10 +29,6 @@ await Promise.all([
   access(resolve(resourcesPath, "licenses/Electron-LICENSE")),
   access(resolve(resourcesPath, "licenses/LICENSES.chromium.html")),
 ]);
-
-const packageJson = JSON.parse(await readFile("package.json", "utf8"));
-if (!isDynamicRecord(packageJson)) throw new Error("package.json is not a JSON object.");
-if (!isString(packageJson.version)) throw new Error("package.json version is missing.");
 
 const executable = await readFile(executablePath);
 if (executable.toString("ascii", 0, 2) !== "MZ") throw new Error("The executable has no MZ header.");
@@ -50,8 +51,8 @@ const versionInfo = JSON.parse(
   ]),
 );
 if (!isDynamicRecord(versionInfo)) throw new Error("Windows version metadata is invalid.");
-expectEqual(versionInfo.ProductName, "Zoya", "product name");
-expectEqual(versionInfo.FileDescription, "Zoya", "file description");
+expectEqual(versionInfo.ProductName, packageJson.productName, "product name");
+expectEqual(versionInfo.FileDescription, packageJson.productName, "file description");
 if (!String(versionInfo.ProductVersion).startsWith(packageJson.version)) {
   throw new Error(
     `Unexpected product version: ${String(versionInfo.ProductVersion)} (expected ${packageJson.version})`,
