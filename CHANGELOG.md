@@ -5,6 +5,14 @@ All notable changes to Zoya Agent will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.1.19] - 2026-12-21
+
+### Added
+
+- Install managed Windows x64 copies of Codex, Claude Code and OpenCode or select an existing executable.
+- Connect OpenAI-compatible chat APIs through OpenCode and choose a connection for each agent.
+- Preserve existing conversation links when migrating the local session database.
+
 ## [0.1.18] - 2026-12-21
 
 ### Changed
