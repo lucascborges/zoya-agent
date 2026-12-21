@@ -1571,12 +1571,14 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         if (client) void this.#refreshUsage(client).catch(() => undefined);
         return;
       }
-      case "error":
       case "warning": {
-        const message = getString(params, "message") ?? notification.method;
-        if (notification.method === "warning" && isNonActionableCodexWarning(message)) return;
-        this.#emitError(`agent_${notification.method}`, message, botId);
+        const message = getString(params, "message") ?? "warning";
+        if (!isNonActionableCodexWarning(message)) this.#emit({ type: "warning", botId, message });
+        return;
       }
+      case "error":
+        this.#emitError("agent_error", getString(params, "message") ?? "error", botId);
+        return;
     }
   }
 

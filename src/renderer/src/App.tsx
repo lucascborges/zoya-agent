@@ -554,8 +554,17 @@ export function App() {
           [event.approval.botId]: event.approval,
         }));
         return;
+      case "warning":
       case "error":
-        if (event.botId) appendUiError(event.botId, event.message, "Error");
+        if (!event.botId) return;
+        if (event.type === "warning" || event.code === "agent_warning") {
+          const body = formatAgentWarning(event.message);
+          if (!uiErrors()[event.botId]?.some((item) => item.status === "Warning" && item.body === body)) {
+            appendUiError(event.botId, body, "Warning");
+          }
+          return;
+        }
+        appendUiError(event.botId, event.message, "Error");
     }
   }
 
@@ -1707,6 +1716,19 @@ export function App() {
       </Show>
     </Show>
   );
+}
+
+function formatAgentWarning(message: string): string {
+  if (
+    message.startsWith("failed to parse plugin hooks config ") &&
+    /[\\/]oh-my-claudecode[\\/]/i.test(message) &&
+    message.includes("unknown field `modules`")
+  ) {
+    return "Codex could not load OMC hooks. The modules field is unsupported. Update or disable OMC in Codex.";
+  }
+  const change = /^This session was recorded with model `([^`]+)` but is resuming with `([^`]+)`\./.exec(message);
+  if (change) return `Resumed with ${change[2]} instead of ${change[1]}. Switch back if responses change.`;
+  return message;
 }
 
 function toBotProfile(stored: BotSummary): BotProfile {

@@ -232,6 +232,29 @@ describe.sequential("AgentService", () => {
     });
   });
 
+  it("routes provider warnings separately from errors", async () => {
+    const clients = new Map<AgentProvider, FakeAgentClient>();
+    const { store, mailbox } = stores();
+    service = new AgentService(store, mailbox, fakeBrowser(), null, 30_000, "codex", (provider) => {
+      const client = new FakeAgentClient(provider);
+      clients.set(provider, client);
+      return client;
+    });
+    const events: AgentEvent[] = [];
+    service.on("event", (event) => events.push(event));
+    await service.initialize();
+    await service.sendMessage({ botId: "chief", text: "Ask me a question" });
+    await waitFor(() => events.some((event) => event.type === "turn-started"));
+
+    const client = clients.get("codex");
+    if (!client) throw new Error("Codex client was not created.");
+    const threadId = store.activeProviderSession("chief")?.externalSessionId;
+    client.emit("notification", notification("warning", { threadId, message: "Plugin unavailable" }));
+    client.emit("notification", notification("error", { threadId, message: "Turn failed" }));
+    expect(events).toContainEqual({ type: "warning", botId: "chief", message: "Plugin unavailable" });
+    expect(events).toContainEqual({ type: "error", botId: "chief", code: "agent_error", message: "Turn failed" });
+  });
+
   it("provides a default-mode ask_user tool that resolves through the Questions card", async () => {
     const clients = new Map<AgentProvider, FakeAgentClient>();
     const { store, mailbox } = stores();

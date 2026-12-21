@@ -427,6 +427,7 @@ export type AgentEvent =
   | { type: "approval"; approval: AgentApproval }
   | { type: "browser-changed"; tabs: BrowserTab[]; activeTabId: string | null }
   | { type: "browser-control-changed"; state: BrowserControlState }
+  | { type: "warning"; botId?: string; message: string }
   | { type: "error"; botId?: string; code: string; message: string };
 
 export function isAgentEvent(value: unknown): value is AgentEvent {
@@ -469,6 +470,8 @@ export function isAgentEvent(value: unknown): value is AgentEvent {
       return Array.isArray(value.tabs) && (value.activeTabId === null || isString(value.activeTabId));
     case "browser-control-changed":
       return isDynamicRecord(value.state);
+    case "warning":
+      return (value.botId === undefined || isString(value.botId)) && isString(value.message);
     case "error":
       return isString(value.code) && isString(value.message);
     default:

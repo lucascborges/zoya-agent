@@ -1396,6 +1396,27 @@ describe("Zoya connected desktop shell", () => {
     expect(within(picker).getByRole("option", { name: "Claude Opus 5, default" })).toBeDisabled();
   });
 
+  it("separates Codex warnings from errors and avoids duplicate notices", async () => {
+    render(() => <App />);
+    await screen.findByRole("heading", { name: "Chief" });
+    const message =
+      "failed to parse plugin hooks config C:\\omc\\oh-my-claudecode\\5.29.0\\hooks\\hooks.json: unknown field `modules`";
+    emitAgentEvent?.({ type: "warning", botId: "chief", message });
+    emitAgentEvent?.({ type: "error", code: "agent_warning", botId: "chief", message });
+    emitAgentEvent?.({
+      type: "warning",
+      botId: "chief",
+      message: "This session was recorded with model `gpt-5.6-luna` but is resuming with `gpt-5.6-terra`.",
+    });
+    expect(await screen.findByText(/Codex could not load OMC hooks/)).toBeInTheDocument();
+    expect(screen.getByText(/Resumed with gpt-5.6-terra instead of gpt-5.6-luna/)).toBeInTheDocument();
+    expect(screen.getAllByText("Warning")).toHaveLength(2);
+    expect(screen.queryByText("Error")).not.toBeInTheDocument();
+    emitAgentEvent?.({ type: "error", code: "agent_error", botId: "chief", message: "Connection failed" });
+    expect(await screen.findByText("Error")).toBeInTheDocument();
+    expect(screen.getByText("Connection failed")).toBeInTheDocument();
+  });
+
   it("does not remount settings or discard an in-progress edit on bot list refresh", async () => {
     render(() => <App />);
     await screen.findByRole("heading", { name: "Chief" });
