@@ -5,6 +5,13 @@ All notable changes to Zoya Agent will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.1.18] - 2026-12-21
+
+### Changed
+
+- Refresh conversations, agent customization and onboarding with the Zoya Studio design.
+- Add a responsive agent gallery and a dashboard for queued tasks and approvals.
+
 ## [0.1.17] - 2026-12-21
 
 ### Fixed
