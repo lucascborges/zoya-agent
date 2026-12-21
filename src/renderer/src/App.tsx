@@ -470,10 +470,6 @@ export function App() {
         .catch((error) => {
           setAgentStatus((current) => ({ ...current, message: String(error) }));
         }),
-      window.zoya.agent
-        .listConversationReads()
-        .then(applyConversationReads)
-        .catch(() => undefined),
     ]);
     void window.zoya.browser
       .listTabs()
@@ -506,17 +502,43 @@ export function App() {
     return cleanup;
   });
 
+  const readerId = createMemo(() => {
+    const state = centralAuth();
+    return state.status === "signed_in" ? state.user.id : null;
+  });
+
+  createEffect(readerId, (id) => {
+    if (!id) return;
+    let current = true;
+    void window.zoya.agent
+      .listConversationReads()
+      .then((reads) => {
+        if (current) applyConversationReads(reads);
+      })
+      .catch(() => undefined);
+    return () => {
+      current = false;
+    };
+  });
+
   createEffect(
-    () => ({ botId: activeBotId(), agentPhase: agentStatus().phase }),
-    ({ botId }) => {
-      if (!botId) return;
+    () => ({ botId: activeBotId(), agentPhase: agentStatus().phase, reader: readerId() }),
+    ({ botId, reader }) => {
+      if (!botId || !reader) return;
+      let current = true;
       void Promise.all([window.zoya.agent.readConversation(botId), window.zoya.agent.listQueue(botId)])
         .then(([snapshot, queue]) => {
+          if (!current) return;
           setQueues((current) => ({ ...current, [botId]: queue }));
           if (snapshot.readState) applyConversationReadState(botId, snapshot.readState);
           scheduleConversation(snapshot);
         })
-        .catch((error) => appendUiError(botId, error, "Load failed"));
+        .catch((error) => {
+          if (current) appendUiError(botId, error, "Load failed");
+        });
+      return () => {
+        current = false;
+      };
     },
   );
 
@@ -791,6 +813,7 @@ export function App() {
   }
 
   async function loadGlobalSearchConversations(): Promise<void> {
+    if (!readerId()) return;
     const missingBots = botList().filter((bot) => conversationLoaded()[bot.id] !== true);
     const snapshots = await Promise.allSettled(missingBots.map((bot) => window.zoya.agent.readConversation(bot.id)));
     for (const result of snapshots) {
@@ -1092,7 +1115,7 @@ export function App() {
   }
 
   async function markAgentMessagesRead(botId = activeBot()?.id, throughMessageId?: string | null): Promise<void> {
-    if (!botId) return;
+    if (!botId || !readerId()) return;
     const boundary =
       throughMessageId ??
       liveMessages()

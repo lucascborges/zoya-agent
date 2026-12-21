@@ -499,6 +499,20 @@ describe("Zoya connected desktop shell", () => {
     );
   });
 
+  it("waits for sign-in before loading the active conversation and read states", async () => {
+    vi.mocked(window.zoya.auth.getState).mockResolvedValueOnce({ status: "signed_out" });
+    render(() => <App />);
+    await screen.findByRole("heading", { name: "Sign in to Zoya" });
+    expect(window.zoya.agent.readConversation).not.toHaveBeenCalled();
+    expect(window.zoya.agent.listConversationReads).not.toHaveBeenCalled();
+    emitAuth?.({
+      status: "signed_in",
+      user: { id: "user-1", email: "person@example.com", name: null, avatarUrl: null },
+    });
+    await waitFor(() => expect(window.zoya.agent.readConversation).toHaveBeenCalledTimes(1));
+    expect(window.zoya.agent.listConversationReads).toHaveBeenCalledTimes(1);
+  });
+
   it("lets a user request an email code from the initial screen", async () => {
     vi.mocked(window.zoya.getSetupState).mockResolvedValueOnce({
       completed: false,

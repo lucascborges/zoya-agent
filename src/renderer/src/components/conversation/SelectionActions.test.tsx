@@ -34,6 +34,29 @@ describe("selection instruction messages", () => {
 });
 
 describe("message text selection", () => {
+  it("preserves the composer caret and text selection on pointer and keyboard events", async () => {
+    render(() => (
+      <>
+        <MessageSelectionActions contextKey="chat" disabled={false} onSend={async () => true} />
+        <div contenteditable="true" data-testid="draft">
+          teste
+        </div>
+      </>
+    ));
+    const editor = screen.getByTestId("draft");
+    const selection = window.getSelection();
+    const text = editor.firstChild;
+    if (!selection || !text) throw new Error("Missing editor selection");
+    selection.collapse(text, 2);
+    await fireEvent.pointerUp(editor);
+    expect(selection.anchorNode).toBe(text);
+    await fireEvent.keyUp(editor, { key: "e" });
+    expect(selection.anchorOffset).toBe(2);
+    selection.extend(text, 4);
+    await fireEvent.keyUp(editor, { key: "ArrowRight", shiftKey: true });
+    expect(selection.toString()).toBe("st");
+  });
+
   it("accepts plain text inside one eligible message block", () => {
     const paragraph = testParagraph("A concise answer for review.", "message-1");
     const text = paragraph.firstChild;

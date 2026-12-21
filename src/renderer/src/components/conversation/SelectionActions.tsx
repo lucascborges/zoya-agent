@@ -119,7 +119,9 @@ export function MessageSelectionActions(props: {
   const dismiss = () => {
     setSelection(null);
     clearPersistentHighlight();
-    window.getSelection()?.removeAllRanges();
+    // Global keyup and pointerup also fire for the composer. Its caret is a DOM range.
+    const nativeSelection = window.getSelection();
+    if (messageTextSelection(nativeSelection)) nativeSelection?.removeAllRanges();
   };
 
   const captureSelection = () => {
