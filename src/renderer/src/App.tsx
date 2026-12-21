@@ -45,6 +45,7 @@ import { JoinServerDialog } from "./components/JoinServerDialog";
 import { PanelResizer, readPanelWidth, savePanelWidth } from "./components/PanelResizer";
 import { ServerRail } from "./components/ServerRail";
 import { Sidebar, type SidebarAgentState } from "./components/Sidebar";
+import { Studio, type StudioPage } from "./components/Studio";
 import type { BotMessage, BotProfile } from "./data";
 
 const FALLBACK_STATUS: AgentStatus = {
@@ -141,19 +142,19 @@ function updateStored(store: StoredValue, value: StoredValue): void {
 }
 
 const ONBOARDING_PROFILES: Record<string, { role: string; description: string; firstMessage: string }> = {
-  "Work & projects": {
+  "Trabalho e projetos": {
     role: "Work & projects",
     description:
       "Helps plan, organize, and execute ongoing work and projects while keeping priorities, next steps, and deliverables clear.",
     firstMessage: "Focus on my work and projects. Help me plan, organize, and execute them proactively.",
   },
-  "Research & writing": {
+  "Pesquisa e escrita": {
     role: "Research & writing",
     description: "Researches topics, synthesizes reliable sources, and helps draft, edit, and refine clear writing.",
     firstMessage:
       "Focus on research and writing. Help me investigate topics and turn the findings into clear, useful writing.",
   },
-  "Sales & outreach": {
+  "Vendas e prospecção": {
     role: "Sales & outreach",
     description: "Supports prospect research, sales preparation, personalized outreach, and organized follow-up work.",
     firstMessage:
@@ -179,6 +180,29 @@ export function App() {
   const [browserControlState, setBrowserControlState] = createSignal<BrowserControlState>({
     sessions: [],
   });
+  const [studioPage, setStudioPage] = createSignal<StudioPage>("Central");
+  const [refreshingQueues, setRefreshingQueues] = createSignal(false);
+  const [partialQueues, setPartialQueues] = createSignal(false);
+  let refreshId = 0;
+  function navigateStudio(page: StudioPage) {
+    setStudioPage(page);
+    const request = ++refreshId;
+    if (page !== "Automações") return;
+    setRefreshingQueues(true);
+    setPartialQueues(false);
+    const before = queues();
+    void Promise.allSettled(
+      botList().map(async (bot) => {
+        const queue = await window.zoya.agent.listQueue(bot.id);
+        if (request === refreshId && queues()[bot.id] === before[bot.id])
+          setQueues((current) => ({ ...current, [bot.id]: queue }));
+      }),
+    ).then((results) => {
+      if (request !== refreshId) return;
+      setRefreshingQueues(false);
+      setPartialQueues(results.some((r) => r.status === "rejected"));
+    });
+  }
   const [agentPickerOpen, setAgentPickerOpen] = createSignal(false);
   const [creatingAgent, setCreatingAgent] = createSignal(false);
   const [settingsRequest, setSettingsRequest] = createSignal<{
@@ -614,7 +638,7 @@ export function App() {
   }
 
   function isAgentChatOpen(botId: string): boolean {
-    return !agentPickerOpen() && !activeDirectMemberId() && activeBot()?.id === botId;
+    return studioPage() === "Central" && !agentPickerOpen() && !activeDirectMemberId() && activeBot()?.id === botId;
   }
 
   function autoMarkAgentMessageRead(botId: string, messageId: string): void {
@@ -749,6 +773,7 @@ export function App() {
   }
 
   function selectBot(botId: string) {
+    navigateStudio("Central");
     setAgentPickerOpen(false);
     const directMemberId = activeDirectMemberId();
     if (directMemberId) {
@@ -760,6 +785,7 @@ export function App() {
   }
 
   function setGlobalSearchVisibility(open: boolean): void {
+    if (open) navigateStudio("Central");
     setGlobalSearchOpen(open);
     if (open) void loadGlobalSearchConversations();
   }
@@ -1288,6 +1314,7 @@ export function App() {
   }
 
   async function logoutCentralAccount(): Promise<void> {
+    navigateStudio("Central");
     applyCentralAuthState(await window.zoya.auth.logout());
   }
 
@@ -1306,6 +1333,7 @@ export function App() {
   }
 
   async function selectServer(serverId: string): Promise<void> {
+    navigateStudio("Central");
     directConversationRequest += 1;
     const nextServers = await window.zoya.servers.select(serverId);
     setServers(nextServers);
@@ -1509,9 +1537,29 @@ export function App() {
               />
             }
           >
+            <Studio
+              page={studioPage()}
+              mac={appInfo()?.platform === "darwin"}
+              bots={botList()}
+              queues={queues()}
+              waiting={(id) => Boolean(pendingApprovals()[id] || pendingPrompts()[id])}
+              working={(id) => sidebarAgentStates()[id]?.kind === "working"}
+              creating={creatingAgent()}
+              loading={refreshingQueues()}
+              partial={partialQueues()}
+              onPage={navigateStudio}
+              onSearch={() => setGlobalSearchVisibility(true)}
+              onNew={() => {
+                navigateStudio("Central");
+                void createAgent();
+              }}
+              onChat={selectBot}
+              onEdit={editBot}
+            />
             <div
               class={[
                 "app-frame",
+                { "studio-hidden": studioPage() !== "Central" },
                 {
                   "app-frame-sidebar-compact": leftPanelCompact(),
                   "app-frame-with-server-rail": appInfo()?.platform === "darwin" || appInfo()?.platform === "win32",
@@ -1620,7 +1668,7 @@ export function App() {
                   approval={activeBot() ? pendingApprovals()[activeBot()?.id ?? ""] : undefined}
                   activeTurnId={activeBot() ? activeTurns()[activeBot()?.id ?? ""] : null}
                   agentPickerOpen={agentPickerOpen()}
-                  globalOverlayOpen={globalSearchOpen()}
+                  globalOverlayOpen={globalSearchOpen() || studioPage() !== "Central"}
                   creatingAgent={creatingAgent()}
                   settingsRequest={settingsRequest()}
                   onboardingRequest={onboardingRequest()}

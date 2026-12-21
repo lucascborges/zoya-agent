@@ -127,3 +127,52 @@ export const AgentStarting: Story = {
     />
   ),
 };
+
+export const Studio: Story = {
+  render: () => (
+    <MockedApp
+      options={{
+        browserTabs: [],
+        browserControlState: { sessions: [] },
+        directThreads: [],
+        presence: { serverId: "team", updatedAt: new Date(0).toISOString(), members: [] },
+        bots: [
+          ...STORY_BOT_SUMMARIES.map((bot, index) => ({
+            ...bot,
+            ...[
+              {
+                name: "Mochi",
+                role: "Código & Ops",
+                avatarSeed: "zoya:mochi",
+                description: "Acompanha deploys e investiga mudanças de desempenho.",
+              },
+              {
+                name: "Pipoca",
+                role: "Pesquisa & Radar",
+                avatarSeed: "zoya:pipoca",
+                description: "Organiza referências e resume as novidades do mercado.",
+              },
+              {
+                name: "Biscoito",
+                role: "Triagem & Suporte",
+                avatarSeed: "zoya:biscoito",
+                description: "Classifica solicitações e prepara respostas para revisão.",
+              },
+            ][index],
+            avatarHue: null,
+          })),
+          {
+            ...STORY_BOT_SUMMARIES[0],
+            id: "lumi",
+            name: "Lumi",
+            role: "Métricas & Resumos",
+            avatarSeed: "zoya:lumi",
+            avatarHue: null,
+            description: "Transforma dados em relatórios para a equipe.",
+            threadId: null,
+          },
+        ],
+      }}
+    />
+  ),
+};

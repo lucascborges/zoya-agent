@@ -462,7 +462,7 @@ export function Sidebar(props: SidebarProps) {
             type="search"
             value={query()}
             onInput={(event) => setQuery(event.currentTarget.value)}
-            placeholder="Search"
+            placeholder="Pesquisar"
             aria-label="Search chats"
             tabindex={props.compact ? -1 : 0}
             maxlength={INPUT_LIMITS.agentName}
@@ -553,9 +553,12 @@ export function Sidebar(props: SidebarProps) {
               aria-label={filteredPeople().length > 0 ? undefined : "Agents"}
               aria-labelledby={filteredPeople().length > 0 ? "sidebar-agents-heading" : undefined}
             >
-              <Show when={filteredPeople().length > 0}>
-                <header>
-                  <h2 id="sidebar-agents-heading">Agents</h2>
+              <Show when={!props.compact}>
+                <header class="studio-agents">
+                  <h2 id="sidebar-agents-heading" aria-label="Agents">
+                    Seus Agentes
+                  </h2>
+                  <span>{filteredBots().length}</span>
                 </header>
               </Show>
               <For each={filteredBots()}>

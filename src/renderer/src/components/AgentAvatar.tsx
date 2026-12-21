@@ -3,8 +3,11 @@ import { createEffect, createMemo, createSignal, Show } from "solid-js";
 import { type AvatarMotion, buildAnimatedAvatarSvg } from "../blobatar";
 import type { BotProfile } from "../data";
 
+import { mascot } from "./mascots";
+
 interface AgentAvatarProps {
-  bot?: Pick<BotProfile, "avatarSeed" | "avatarHue" | "avatarUrl">;
+  defaultId?: string;
+  bot?: Pick<BotProfile, "avatarSeed" | "avatarHue" | "avatarUrl"> & { id?: string };
   seed?: string;
   hue?: BotAvatarHue | null;
   url?: string | null;
@@ -17,7 +20,9 @@ export function AgentAvatar(props: AgentAvatarProps) {
   const seed = () => props.seed ?? props.bot?.avatarSeed ?? "agent";
   const hue = () => (props.hue !== undefined ? props.hue : (props.bot?.avatarHue ?? null));
   const motion = () => props.motion ?? "hover";
-  const url = () => (props.url !== undefined ? props.url : (props.bot?.avatarUrl ?? null));
+  const url = () =>
+    (props.url !== undefined ? props.url : props.bot?.avatarUrl) ??
+    (hue() === null ? mascot(seed(), props.defaultId ?? props.bot?.id)?.src : undefined);
   const [imageFailed, setImageFailed] = createSignal(false);
   const markup = createMemo(() => buildAnimatedAvatarSvg(seed(), hue(), motion()));
   createEffect(

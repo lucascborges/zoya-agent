@@ -46,7 +46,7 @@ export function ServerRail(props: ServerRailProps) {
                   onClick={() => props.onSelect(server.id)}
                 >
                   <span class="server-rail-mark" />
-                  <span class="server-rail-local">O</span>
+                  <span class="server-rail-local">Z</span>
                   <span class={`server-rail-state server-rail-state-${server.state}`} />
                 </ContextMenu.Trigger>
                 <ContextMenu.Portal>

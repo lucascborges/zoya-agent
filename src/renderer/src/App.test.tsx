@@ -62,7 +62,7 @@ async function confirmOnboardingModel(): Promise<void> {
   await fireEvent.click(trigger);
   const picker = screen.getByRole("dialog", { name: "Choose agent model" });
   await fireEvent.click(within(picker).getByRole("option", { name: "Luna, default" }));
-  await screen.findByRole("radiogroup", { name: "What do you want me helping with most?" });
+  await screen.findByRole("radiogroup", { name: "O que seu agente deve fazer por você?" });
 }
 
 describe("Zoya connected desktop shell", () => {
@@ -754,16 +754,14 @@ describe("Zoya connected desktop shell", () => {
   it("uses the backend bot list and shows local onboarding for a real empty snapshot", async () => {
     render(() => <App />);
     expect(await screen.findByRole("heading", { name: "Chief" })).toBeInTheDocument();
-    expect(await screen.findByText("Choose a model to get started.")).toBeInTheDocument();
-    expect(
-      screen.queryByRole("radiogroup", { name: "What do you want me helping with most?" }),
-    ).not.toBeInTheDocument();
+    expect(await screen.findByText("Escolha o modelo")).toBeInTheDocument();
+    expect(screen.queryByRole("radiogroup", { name: "O que seu agente deve fazer por você?" })).not.toBeInTheDocument();
     expect(screen.getByLabelText("Message Chief")).toHaveAttribute("contenteditable", "false");
     expect(screen.getByRole("button", { name: "Attach a file" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Send message" })).toBeDisabled();
 
     await confirmOnboardingModel();
-    expect(screen.getByRole("radiogroup", { name: "What do you want me helping with most?" })).toBeInTheDocument();
+    expect(screen.getByRole("radiogroup", { name: "O que seu agente deve fazer por você?" })).toBeInTheDocument();
     expect(screen.getByLabelText("Message Chief")).toHaveAttribute("contenteditable", "true");
     expect(screen.getByRole("button", { name: "Attach a file" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Send message" })).toBeEnabled();
@@ -983,7 +981,20 @@ describe("Zoya connected desktop shell", () => {
     expect(screen.getByRole("heading", { name: "Sales Outbound" })).toBeInTheDocument();
   });
 
-  it("shows agent role badges without a redundant standalone heading", async () => {
+  it("filters the studio gallery and opens the correct agent from the dashboard", async () => {
+    render(() => <App />);
+    await screen.findByRole("heading", { name: "Chief" });
+    await fireEvent.click(screen.getByRole("button", { name: "Galeria de Agentes" }));
+    const gallery = screen.getByRole("main", { name: "Galeria de Agentes" });
+    await fireEvent.input(within(gallery).getByRole("textbox"), { target: { value: "Outbound specialist" } });
+    expect(within(gallery).getAllByRole("button", { name: "Abrir chat" })).toHaveLength(1);
+    await fireEvent.click(screen.getByRole("button", { name: "Automações" }));
+    const tasks = screen.getByRole("main", { name: "Automações" });
+    await fireEvent.click(within(tasks).getAllByRole("button", { name: "Abrir chat" })[1]);
+    expect(await screen.findByRole("heading", { name: BOTS[1].name })).toBeInTheDocument();
+  });
+
+  it("shows agent role badges and the studio heading with or without teammates", async () => {
     vi.mocked(window.zoya.agent.listBots).mockResolvedValueOnce([BOTS[0], { ...BOTS[1], role: "   " }]);
     render(() => <App />);
     await screen.findByRole("heading", { name: "Chief" });
@@ -991,7 +1002,7 @@ describe("Zoya connected desktop shell", () => {
     expect(screen.getByText("Chief of staff")).toHaveClass("bot-role-badge");
     expect(screen.getByText("Chief of staff")).toHaveAttribute("title", "Chief of staff");
     expect(screen.queryByText("Outbound specialist")).not.toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Agents" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Agents" })).toHaveTextContent("Seus Agentes");
 
     emitPresence?.({
       serverId: "server-1",
@@ -1016,7 +1027,7 @@ describe("Zoya connected desktop shell", () => {
     expect(await screen.findByRole("heading", { name: "New agent" })).toBeInTheDocument();
     expect(screen.queryByRole("complementary", { name: "Agent settings" })).not.toBeInTheDocument();
     expect(
-      await screen.findByRole("radiogroup", { name: "What do you want me helping with most?" }),
+      await screen.findByRole("radiogroup", { name: "O que seu agente deve fazer por você?" }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Message New agent")).toHaveAttribute("contenteditable", "true");
   });
@@ -1156,9 +1167,7 @@ describe("Zoya connected desktop shell", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not change model. Try again.");
     expect(screen.getByRole("button", { name: "Agent model: Luna" })).toBeEnabled();
-    expect(
-      screen.queryByRole("radiogroup", { name: "What do you want me helping with most?" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("radiogroup", { name: "O que seu agente deve fazer por você?" })).not.toBeInTheDocument();
     expect(screen.getByLabelText("Message Chief")).toHaveAttribute("contenteditable", "false");
   });
 
@@ -2051,9 +2060,9 @@ describe("Zoya connected desktop shell", () => {
 
     expect(await screen.findByText("Show this message", { selector: ".message-copy" })).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.queryByText("Choose a model to get started.")).not.toBeInTheDocument();
+      expect(screen.queryByText("Escolha o modelo")).not.toBeInTheDocument();
       expect(
-        screen.queryByRole("radiogroup", { name: "What do you want me helping with most?" }),
+        screen.queryByRole("radiogroup", { name: "O que seu agente deve fazer por você?" }),
       ).not.toBeInTheDocument();
     });
   });
@@ -2649,7 +2658,7 @@ describe("Zoya connected desktop shell", () => {
     render(() => <App />);
     await screen.findByRole("heading", { name: "Chief" });
     await confirmOnboardingModel();
-    await fireEvent.click(screen.getByRole("radio", { name: /Work & projects/ }));
+    await fireEvent.click(screen.getByRole("radio", { name: /Trabalho e projetos/ }));
     await waitFor(() =>
       expect(window.zoya.agent.updateBot).toHaveBeenCalledWith({
         botId: "chief",
@@ -2676,7 +2685,7 @@ describe("Zoya connected desktop shell", () => {
     render(() => <App />);
     await screen.findByRole("heading", { name: "Chief" });
     await confirmOnboardingModel();
-    await fireEvent.click(await screen.findByRole("radio", { name: /Something else/ }));
+    await fireEvent.click(await screen.findByRole("radio", { name: /Outra tarefa/ }));
     expect(window.zoya.agent.sendMessage).not.toHaveBeenCalled();
 
     const customAnswer = screen.getByRole("textbox", { name: "Custom answer" });

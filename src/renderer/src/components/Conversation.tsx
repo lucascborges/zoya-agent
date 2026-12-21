@@ -65,6 +65,7 @@ import {
   UnreadMessagesDivider,
   unreadMessagesDividerIsVisible,
 } from "./conversation/UnreadMessages";
+import { mascot, mascots } from "./mascots";
 import { PanelResizer, readPanelWidth, savePanelWidth } from "./PanelResizer";
 import { ProviderModelPicker } from "./ProviderModelPicker";
 import {
@@ -158,7 +159,7 @@ const EMPTY_DRAFT: ComposerDraft = {
   attachments: [],
   replyToMessageId: null,
 };
-const ONBOARDING_CHOICES = ["Work & projects", "Research & writing", "Sales & outreach", "Something else"];
+const ONBOARDING_CHOICES = ["Trabalho e projetos", "Pesquisa e escrita", "Vendas e prospecção", "Outra tarefa"];
 const SETTINGS_PANEL_STORAGE_KEY = "zoya:settings-panel-width";
 const SETTINGS_PANEL_DEFAULT = 296;
 const SETTINGS_PANEL_MIN = 180;
@@ -539,8 +540,17 @@ export function Conversation(props: ConversationProps) {
 
   async function selectGeneratedAvatar(seed: string): Promise<void> {
     if (avatarUrl() && !(await setCustomAvatar(null))) return;
+    const picked = mascot(seed);
+    const oldSeed = avatarSeed();
+    const oldHue = avatarHue();
+    const id = props.bot?.id;
     setAvatarSeed(seed);
-    await saveBotPatch({ avatarSeed: seed });
+    if (picked) setAvatarHue(null);
+    const saved = await saveBotPatch({ avatarSeed: seed, ...(picked ? { avatarHue: null } : {}) });
+    if (!saved && props.bot?.id === id && avatarSeed() === seed) {
+      setAvatarSeed(oldSeed);
+      setAvatarHue(oldHue);
+    }
   }
 
   async function selectModel(model: AgentModelId, persist = true, reportComposerError = false): Promise<boolean> {
@@ -1417,6 +1427,29 @@ export function Conversation(props: ConversationProps) {
     }
   }
 
+  function mascotChoices() {
+    return (
+      <div class="studio-mascots">
+        <For each={mascots}>
+          {(m) => (
+            <Button
+              type="button"
+              disabled={avatarUploadBusy()}
+              aria-pressed={
+                !avatarUrl() && avatarHue() === null && mascot(avatarSeed(), props.bot?.id)?.seed === m.seed
+                  ? "true"
+                  : "false"
+              }
+              onClick={() => void selectGeneratedAvatar(m.seed)}
+            >
+              <AgentAvatar seed={m.seed} />
+              {m.name}
+            </Button>
+          )}
+        </For>
+      </div>
+    );
+  }
   function attachmentAction(attachment: AttachmentSummary, action: "open" | "reveal" | "download") {
     void window.zoya.agent
       .openAttachment({ attachmentId: attachment.id, action })
@@ -1451,6 +1484,63 @@ export function Conversation(props: ConversationProps) {
         setDropActive(false);
       }}
     >
+      <Show when={props.bot && !props.agentPickerOpen && activeRightPanel() === "none"}>
+        <aside class="studio-inspector" aria-label="Atividade do agente">
+          <section>
+            <h2>Execução autônoma</h2>
+            <p class="studio-chip">
+              {props.approval
+                ? "Aguardando aprovação"
+                : props.prompt
+                  ? "Aguardando resposta"
+                  : agentActivity() === "Working"
+                    ? "Em missão"
+                    : props.queue?.paused
+                      ? "Fila pausada"
+                      : agentActivity() === "Queued"
+                        ? "Na fila"
+                        : agentReady()
+                          ? "Disponível"
+                          : "Conectando"}
+            </p>
+            <dl>
+              <dt>Modelo</dt>
+              <dd>{selectedModel()?.name ?? settingsModel()}</dd>
+              <dt>Na fila</dt>
+              <dd>{props.queue?.deliveries.filter((d) => d.status === "queued").length ?? 0}</dd>
+            </dl>
+            <Button type="button" onClick={() => setActiveRightPanel("settings")}>
+              Customizar agente
+            </Button>
+          </section>
+          <section>
+            <h2>Missões recentes</h2>
+            <For
+              each={props.queue?.deliveries.slice(-4).reverse()}
+              fallback={<p>As próximas tarefas aparecerão aqui.</p>}
+            >
+              {(delivery) => (
+                <div class="studio-mission">
+                  <strong>
+                    {
+                      {
+                        completed: "Concluída",
+                        queued: "Na fila",
+                        running: "Em execução",
+                        starting: "Iniciando",
+                        failed: "Falhou",
+                        cancelled: "Cancelada",
+                        interrupted: "Interrompida",
+                      }[delivery.status]
+                    }
+                  </strong>
+                  <p>{delivery.text || "Anexo"}</p>
+                </div>
+              )}
+            </For>
+          </section>
+        </aside>
+      </Show>
       <MessageSelectionActions
         contextKey={props.bot?.id}
         disabled={!props.bot || !agentReady() || onboardingModelRequired() || submitting()}
@@ -1687,10 +1777,10 @@ export function Conversation(props: ConversationProps) {
           </Show>
           <Show when={agentReady() && onboardingActive() && !props.activeTurnId}>
             <article class="message-entry message-entry-animated message-entry-bot onboarding-message">
-              <div class="bot-bubble">
-                <p class="message-copy">Choose a model to get started.</p>
-              </div>
+              <h2>Escolha seu companheiro</h2>
+              {mascotChoices()}
               <div class="onboarding-model-picker">
+                <span>Escolha o modelo</span>
                 <ProviderModelPicker
                   ariaLabel="Onboarding model"
                   value={settingsModel()}
@@ -1702,10 +1792,10 @@ export function Conversation(props: ConversationProps) {
               <Show when={onboardingModelConfirmed()}>
                 <div class="onboarding-specialty-step message-entry-animated">
                   <ChoiceCard
-                    title="What do you want me helping with most?"
-                    hint="This becomes my ongoing specialty. You can change it later in Settings."
+                    title="O que seu agente deve fazer por você?"
+                    hint="Você pode mudar a especialidade depois em Customizar agente."
                     choices={ONBOARDING_CHOICES}
-                    customChoice="Something else"
+                    customChoice="Outra tarefa"
                     pending={submitting()}
                     onSubmit={async (answer) => {
                       if (submitting()) return false;
@@ -1983,7 +2073,7 @@ export function Conversation(props: ConversationProps) {
                   !agentReady()
                     ? "Complete agent CLI setup to start"
                     : onboardingModelRequired()
-                      ? "Choose a model to continue"
+                      ? "Escolha um modelo para continuar"
                       : replyTarget()
                         ? "Reply…"
                         : `Message ${props.agentPickerOpen ? "agent" : (props.bot?.name ?? "agent")}`
@@ -2285,7 +2375,7 @@ export function Conversation(props: ConversationProps) {
             >
               <BackIcon />
             </Button>
-            <h2>Settings</h2>
+            <h2 aria-label="Settings">Customizar agente</h2>
             <Button
               type="button"
               class="agent-settings-nav-button"
@@ -2310,7 +2400,13 @@ export function Conversation(props: ConversationProps) {
                 }}
               >
                 <Popover.Trigger class="agent-settings-avatar" aria-label="Edit agent avatar">
-                  <AgentAvatar seed={avatarSeed()} hue={avatarHue()} url={avatarUrl()} motion="always" />
+                  <AgentAvatar
+                    defaultId={props.bot?.id}
+                    seed={avatarSeed()}
+                    hue={avatarHue()}
+                    url={avatarUrl()}
+                    motion="always"
+                  />
                 </Popover.Trigger>
                 <Popover.Content class="avatar-editor" aria-hidden={avatarPickerOpen() ? undefined : "true"}>
                   <Popover.Title class="sr-only">Avatar editor</Popover.Title>
@@ -2347,7 +2443,12 @@ export function Conversation(props: ConversationProps) {
                           </svg>
                         }
                       >
-                        <AgentAvatar seed={avatarSeed()} hue={avatarHue()} url={avatarUrl()} />
+                        <AgentAvatar
+                          defaultId={props.bot?.id}
+                          seed={avatarSeed()}
+                          hue={avatarHue()}
+                          url={avatarUrl()}
+                        />
                       </Show>
                     </span>
                     <span>
@@ -2448,8 +2549,9 @@ export function Conversation(props: ConversationProps) {
                 </Popover.Content>
               </Popover.Root>
             </div>
+            {mascotChoices()}
             <label class="agent-settings-field">
-              <span>Name</span>
+              <span>Nome do agente</span>
               <Input
                 ref={(element) => (settingsNameInput = element)}
                 defaultValue={settingsName()}
@@ -2463,7 +2565,7 @@ export function Conversation(props: ConversationProps) {
               />
             </label>
             <label class="agent-settings-field">
-              <span>Title</span>
+              <span>Especialidade</span>
               <Input
                 ref={(element) => (settingsTitleInput = element)}
                 defaultValue={settingsTitle()}
@@ -2478,7 +2580,7 @@ export function Conversation(props: ConversationProps) {
               />
             </label>
             <label class="agent-settings-field agent-settings-description">
-              <span>Description</span>
+              <span>Personalidade e instruções</span>
               <Textarea
                 ref={(element) => (settingsDescriptionInput = element)}
                 rows="4"
@@ -2495,8 +2597,8 @@ export function Conversation(props: ConversationProps) {
             </label>
             <section class="agent-settings-model" aria-labelledby="agent-model-heading">
               <div class="agent-settings-section-heading">
-                <strong id="agent-model-heading">Runtime</strong>
-                <span>Choose how this agent runs</span>
+                <strong id="agent-model-heading">Motor e provedor</strong>
+                <span>Escolha como o agente trabalha</span>
               </div>
               <div class="agent-settings-model-controls">
                 <div class="agent-settings-model-option">
@@ -2519,7 +2621,7 @@ export function Conversation(props: ConversationProps) {
                   </Show>
                 </div>
                 <label class="agent-settings-model-row agent-settings-thinking-row">
-                  <span>Reasoning</span>
+                  <span>Raciocínio</span>
                   <NativeSelect
                     value={settingsReasoning()}
                     aria-label="Agent reasoning level"
@@ -2546,8 +2648,8 @@ export function Conversation(props: ConversationProps) {
             </Show>
             <div class="agent-settings-notifications">
               <div>
-                <strong>Notifications</strong>
-                <span>Get notified when this agent finishes or needs input</span>
+                <strong>Notificações</strong>
+                <span>Receba um aviso ao concluir a tarefa ou quando o agente precisar de você.</span>
               </div>
               <Switch
                 size="sm"

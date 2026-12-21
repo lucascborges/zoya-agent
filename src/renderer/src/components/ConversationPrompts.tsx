@@ -67,7 +67,7 @@ export function ChoiceCard(props: {
         ref={(element) => (customInput = element)}
         class="choice-input"
         value={answer()}
-        placeholder="Type your own answer"
+        placeholder="Escreva sua resposta"
         aria-label="Custom answer"
         maxlength={INPUT_LIMITS.promptAnswerText}
         disabled={props.pending}
