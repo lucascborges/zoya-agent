@@ -1,7 +1,7 @@
 {
   "name": "zoya-agent",
   "productName": "Zoya Agent",
-  "version": "0.1.14",
+  "version": "0.1.15",
   "description": "A local-first multi-agent desktop workspace for Codex and Claude.",
   "author": {
     "name": "Norbert Bodziony",

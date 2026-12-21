@@ -5,6 +5,12 @@ All notable changes to Zoya Agent will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.1.15] - 2026-12-21
+
+### Fixed
+
+- Mark conversations read through the agent delivery ID after sending a message.
+
 ## [0.1.14] - 2026-12-17
 
 ### Fixed
