@@ -1043,8 +1043,9 @@ export function App() {
         ...(replyToMessageId ? { replyToMessageId } : {}),
       });
       setUiErrors((current) => ({ ...current, [botId]: [] }));
+      const delivery = receipt.deliveries.find((item) => item.recipientBotId === botId);
       try {
-        await markAgentMessagesRead(botId, receipt.messageId);
+        if (delivery) await markAgentMessagesRead(botId, delivery.id);
       } catch (error) {
         appendUiError(botId, error, "Read state failed");
       }

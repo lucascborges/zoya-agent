@@ -1800,7 +1800,7 @@ describe("Zoya connected desktop shell", () => {
     await waitFor(() =>
       expect(window.zoya.agent.markConversationRead).toHaveBeenCalledWith({
         botId: "chief",
-        throughMessageId: "message-1",
+        throughMessageId: "delivery-1",
       }),
     );
     await waitFor(() => expect(composer).toHaveTextContent(""));
