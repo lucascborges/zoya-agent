@@ -1,5 +1,6 @@
 export const IPC_CHANNELS = {
   getAppInfo: "app:get-info",
+  providerManager: "app:provider-manager",
   getSetupState: "app:get-setup-state",
   saveSetup: "app:save-setup",
   getMacPermissions: "app:get-mac-permissions",

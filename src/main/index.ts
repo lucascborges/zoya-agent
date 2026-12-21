@@ -16,6 +16,7 @@ import {
   type SendMessageInput,
   type UpdateBotInput,
 } from "@zoya/contracts/ipc";
+import { isDynamicRecord } from "@zoya/contracts/runtime-values";
 import {
   app,
   BrowserWindow,
@@ -79,6 +80,7 @@ import {
 } from "./ipc/server-inputs";
 import { isObject, requireString } from "./ipc/validation";
 import { exportDiagnostics, exportZoyaData } from "./maintenance-service";
+import { providerManager } from "./provider-manager";
 import { RemoteDesktopCredentialStore } from "./remote-desktop-credential-store";
 import { RemoteMacManager } from "./remote-mac";
 import {
@@ -878,6 +880,31 @@ if (!hasSingleInstanceLock) {
       await browserHost.restore();
       const setupFile = join(app.getPath("userData"), SETUP_FILE);
       const setupState = await readSetupState(setupFile);
+      const manage = await providerManager(
+        join(app.getPath("userData"), "providers"),
+        safeStorage,
+        async () => {
+          const result = await dialog.showOpenDialog({
+            properties: ["openFile"],
+            filters: process.platform === "win32" ? [{ name: "Executável", extensions: ["exe"] }] : [],
+          });
+          return result.filePaths[0];
+        },
+        (provider) => {
+          for (const bot of store.list())
+            if (bot.threadId && store.activeProviderSession(bot.id)?.provider === provider)
+              store.database.deactivateProviderSessions(bot.threadId);
+        },
+      );
+      handleTrusted(IPC_CHANNELS.providerManager, async (input) => {
+        if (
+          isDynamicRecord(input) &&
+          input.action === "remove" &&
+          store.list().some((bot) => bot.model === `api:${input.id}`)
+        )
+          throw Error("Troque primeiro o modelo dos agentes que usam esta conexão.");
+        return manage(input);
+      });
       agentService = new AgentService(
         store,
         mailboxStore,

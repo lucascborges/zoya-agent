@@ -4,6 +4,7 @@ import { access } from "node:fs/promises";
 import { homedir } from "node:os";
 import { extname, join, win32 } from "node:path";
 import { promisify } from "node:util";
+import { profileEnv, profiles } from "./provider-profiles";
 
 const execFileAsync = promisify(execFile);
 const MINIMUM_CODEX_VERSION = [0, 144, 1] as const;
@@ -28,8 +29,8 @@ export class CodexCliError extends Error {
   }
 }
 
-export async function resolveCodexCli(): Promise<CodexCliInfo> {
-  const candidates = await collectCandidates("codex", process.env.ZOYA_CODEX_PATH);
+export async function resolveCodexCli(path = profiles.codex?.executable): Promise<CodexCliInfo> {
+  const candidates = await collectCandidates("codex", path || process.env.ZOYA_CODEX_PATH);
   const failures: CodexCliError[] = [];
 
   for (const candidate of candidates) {
@@ -64,8 +65,8 @@ export async function resolveCodexCli(): Promise<CodexCliInfo> {
   throw new CodexCliError("Codex CLI was not found. Install Codex, run `codex login`, then restart Zoya.", "missing");
 }
 
-export async function resolveClaudeCli(): Promise<ClaudeCliInfo> {
-  const candidates = await collectCandidates("claude", process.env.ZOYA_CLAUDE_PATH);
+export async function resolveClaudeCli(path = profiles.claude?.executable): Promise<ClaudeCliInfo> {
+  const candidates = await collectCandidates("claude", path || process.env.ZOYA_CLAUDE_PATH);
   let foundCandidate = false;
 
   for (const candidate of candidates) {
@@ -114,7 +115,10 @@ function isMinimumVersion(version: string): boolean {
   return true;
 }
 
-async function collectCandidates(command: "codex" | "claude", configuredPath: string | undefined): Promise<string[]> {
+async function collectCandidates(
+  command: "codex" | "claude" | "opencode",
+  configuredPath: string | undefined,
+): Promise<string[]> {
   const candidates: string[] = [];
   const override = configuredPath?.trim();
   if (override) return [override];
@@ -152,7 +156,7 @@ async function collectCandidates(command: "codex" | "claude", configuredPath: st
 }
 
 export function windowsFallbackPaths(
-  command: "codex" | "claude",
+  command: "codex" | "claude" | "opencode",
   userHome = homedir(),
   environment: NodeJS.ProcessEnv = process.env,
 ): string[] {
@@ -179,7 +183,7 @@ export function windowsFallbackPaths(
   return paths;
 }
 
-function posixFallbackPaths(command: "codex" | "claude"): string[] {
+function posixFallbackPaths(command: "codex" | "claude" | "opencode"): string[] {
   const paths = [join(homedir(), ".local", "bin", command)];
   if (command === "claude") paths.push(join(homedir(), ".claude", "local", "claude"));
   paths.push(`/opt/homebrew/bin/${command}`, `/usr/local/bin/${command}`);
@@ -200,6 +204,7 @@ async function readCliVersion(candidate: string): Promise<string> {
   }
 
   const { stdout } = await execFileAsync(candidate, ["--version"], {
+    env: profileEnv(Object.values(profiles).find((p) => p.executable === candidate)?.home),
     timeout: 5_000,
     maxBuffer: 64 * 1024,
     windowsHide: process.platform === "win32",
@@ -214,4 +219,14 @@ async function isExecutable(path: string): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+export async function resolveOpenCodeCli(path = profiles.opencode?.executable) {
+  for (const executable of await collectCandidates("opencode", path || process.env.ZOYA_OPENCODE_PATH)) {
+    if (!(await isExecutable(executable)) || /\.(cmd|bat)$/i.test(executable)) continue;
+    try {
+      return { executable, version: parseClaudeVersion(await readCliVersion(executable)) };
+    } catch {}
+  }
+  throw new CodexCliError("Instale ou localize o executável do OpenCode.", "missing");
 }

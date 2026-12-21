@@ -1,6 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 
-const SCHEMA_VERSION = 3;
+const READ_BASELINE_VERSION = 3;
+const PROVIDER_VERSION = 4;
 
 const SCHEMA_SQL = `
   CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -204,7 +205,49 @@ const SCHEMA_SQL = `
 
 export function migrateZoyaDatabase(db: DatabaseSync, appliedAt = new Date().toISOString()): void {
   db.exec(SCHEMA_SQL);
-  const applied = db.prepare("SELECT version FROM schema_migrations WHERE version = ?").get(SCHEMA_VERSION);
+  migrateReadBaselines(db, appliedAt);
+  if (db.prepare("SELECT version FROM schema_migrations WHERE version=?").get(PROVIDER_VERSION)) return;
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    // Dropping the old table clears turn references through ON DELETE SET NULL.
+    // Save and restore those references within the same transaction.
+    db.exec(`
+      CREATE TEMP TABLE saved_provider_links AS
+        SELECT turn_id,provider_session_id FROM projection_turns WHERE provider_session_id IS NOT NULL;
+      CREATE TABLE provider_sessions_v4 (
+        id TEXT PRIMARY KEY,
+        thread_id TEXT NOT NULL REFERENCES projection_threads(thread_id) ON DELETE CASCADE,
+        provider TEXT NOT NULL CHECK(provider IN ('codex', 'claude', 'opencode')),
+        external_session_id TEXT NOT NULL,
+        model TEXT NOT NULL,
+        effort TEXT NOT NULL,
+        state TEXT NOT NULL CHECK(state IN ('active', 'inactive', 'failed')),
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        resume_cursor TEXT,
+        last_event_sequence INTEGER NOT NULL,
+        UNIQUE(provider,external_session_id)
+      );
+      INSERT INTO provider_sessions_v4 SELECT id,thread_id,provider,external_session_id,model,effort,state,
+        created_at,updated_at,resume_cursor,last_event_sequence FROM projection_provider_sessions;
+      DROP TABLE projection_provider_sessions;
+      ALTER TABLE provider_sessions_v4 RENAME TO projection_provider_sessions;
+      CREATE INDEX provider_sessions_thread ON projection_provider_sessions(thread_id,provider,state);
+      UPDATE projection_turns SET provider_session_id = saved.provider_session_id
+        FROM saved_provider_links AS saved WHERE saved.turn_id=projection_turns.turn_id;
+      DROP TABLE saved_provider_links;
+    `);
+    if (db.prepare("PRAGMA foreign_key_check(projection_turns)").get())
+      throw Error("Invalid provider session reference");
+    db.prepare("INSERT INTO schema_migrations(version, applied_at) VALUES (?, ?)").run(PROVIDER_VERSION, appliedAt);
+    db.exec("COMMIT");
+  } catch (e) {
+    db.exec("ROLLBACK");
+    throw e;
+  }
+}
+function migrateReadBaselines(db: DatabaseSync, appliedAt: string) {
+  const applied = db.prepare("SELECT version FROM schema_migrations WHERE version = ?").get(READ_BASELINE_VERSION);
   if (applied) return;
   db.prepare(
     `INSERT OR IGNORE INTO projection_thread_read_baselines (
@@ -235,5 +278,5 @@ export function migrateZoyaDatabase(db: DatabaseSync, appliedAt = new Date().toI
      SELECT thread_id, member_b_id, last_event_sequence, ?
      FROM projection_direct_threads`,
   ).run(appliedAt);
-  db.prepare("INSERT INTO schema_migrations(version, applied_at) VALUES (?, ?)").run(SCHEMA_VERSION, appliedAt);
+  db.prepare("INSERT INTO schema_migrations(version, applied_at) VALUES (?, ?)").run(READ_BASELINE_VERSION, appliedAt);
 }

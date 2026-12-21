@@ -12,6 +12,7 @@ import {
   type RpcError,
   type RpcMessage,
 } from "./protocol";
+import { profileEnv, profiles } from "./provider-profiles";
 
 interface PendingRequest {
   resolve: (value: unknown) => void;
@@ -64,8 +65,8 @@ export class CodexAppServerClient extends EventEmitter<ClientEvents> {
     this.#decoder = new JsonLineDecoder();
     const child = spawn(this.#executable, ["app-server", "--listen", "stdio://"], {
       stdio: ["pipe", "pipe", "pipe"],
-      env: process.env,
-      shell: process.platform === "win32",
+      env: profileEnv(profiles.codex?.home),
+      shell: process.platform === "win32" && /\.(cmd|bat)$/i.test(this.#executable),
       windowsHide: true,
     });
     this.#process = child;

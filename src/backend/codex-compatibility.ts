@@ -28,7 +28,7 @@ export async function recordedCodexModel(client: AgentClient, threadId: string) 
     const thread = getRecord(result, "thread");
     if (getString(thread, "id") !== threadId) return;
     const model = getString(thread, "model");
-    if (isAgentModel(model) && !isClaudeModel(model)) return model;
+    if (isAgentModel(model) && !model.startsWith("api:") && !isClaudeModel(model)) return model;
   } catch {
     // Older servers and archived threads may not provide metadata before resume.
   }

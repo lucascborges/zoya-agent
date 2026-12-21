@@ -315,6 +315,23 @@ describe("BotStore", () => {
     expect(opus.threadId).toBe(threadId);
   });
 
+  it("keeps API sessions separate across restarts and connection changes", async () => {
+    const root = await mkdtemp(join(tmpdir(), "zoya-store-"));
+    temporaryRoots.push(root);
+    const store = new BotStore(join(root, "user-data"), join(root, "home"));
+    await store.initialize();
+    await store.getOrCreate("chief");
+    const threadId = await store.ensureThreadId("chief");
+    await store.updateBot({ botId: "chief", model: "api:00000000-0000-4000-8000-000000000001" });
+    store.bindProviderSession("chief", "api-session");
+    const restored = new BotStore(join(root, "user-data"), join(root, "home"));
+    await restored.initialize();
+    expect(restored.activeProviderSession("chief")?.provider).toBe("opencode");
+    const bot = await restored.updateBot({ botId: "chief", model: "api:00000000-0000-4000-8000-000000000002" });
+    expect(bot.threadId).toBe(threadId);
+    expect(restored.activeProviderSession("chief")).toBeNull();
+  });
+
   it("keeps provider sessions private and creates a new session when returning", async () => {
     const root = await mkdtemp(join(tmpdir(), "zoya-store-"));
     temporaryRoots.push(root);

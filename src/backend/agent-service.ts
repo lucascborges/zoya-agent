@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
+import { join as profileJoin } from "node:path";
 import { expandAttachmentReferences } from "@zoya/contracts/attachment-references";
 import { ATTACHMENT_LIMITS } from "@zoya/contracts/input-limits";
 import type {
@@ -44,7 +45,14 @@ import { AppServerError, CodexAppServerClient } from "./app-server-client";
 import type { BotStore } from "./bot-store";
 import { BROWSER_DYNAMIC_TOOLS, ZOYA_BROWSER_NAMESPACE } from "./browser-host";
 import { ClaudeAgentClient } from "./claude-client";
-import { type ClaudeCliInfo, CodexCliError, type CodexCliInfo, resolveClaudeCli, resolveCodexCli } from "./cli";
+import {
+  type ClaudeCliInfo,
+  CodexCliError,
+  type CodexCliInfo,
+  resolveClaudeCli,
+  resolveCodexCli,
+  resolveOpenCodeCli,
+} from "./cli";
 import { codexPluginOverrides, recordedCodexModel } from "./codex-compatibility";
 import { ConversationReadStore } from "./conversation-read-store";
 import {
@@ -55,6 +63,7 @@ import {
   sortConversationMessages,
 } from "./conversation-snapshots";
 import type { DeliveryContext, MailboxStore } from "./mailbox-store";
+import { OpenCodeClient } from "./opencode-client";
 import {
   type AccountRateLimitResult,
   type AccountRateLimitsReadResult,
@@ -77,6 +86,7 @@ import {
   type ResponseDecoder,
   type ThreadItem,
 } from "./protocol";
+import { connections, profiles } from "./provider-profiles";
 
 interface AgentServiceEvents {
   event: [event: AgentEvent];
@@ -284,8 +294,16 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   }
 
   async createBot(): Promise<BotSummary> {
+    if (this.#preferredProvider === "opencode" && !connections.length)
+      throw Error("Configure uma API e reinicie a Zoya antes de criar o agente.");
     let bot = await this.#store.createBot();
-    if (this.#preferredProvider === "claude") {
+    if (this.#preferredProvider === "opencode" && connections[0]) {
+      bot = await this.#store.updateBot({
+        botId: bot.id,
+        model: `api:${connections[0].id}`,
+        reasoningEffort: "medium",
+      });
+    } else if (this.#preferredProvider === "claude") {
       bot = await this.#store.updateBot({
         botId: bot.id,
         model: "claude-opus-5",
@@ -297,8 +315,15 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   }
 
   async updateBot(input: UpdateBotInput): Promise<BotSummary> {
+    if (input.model?.startsWith("api:") && !connections.some((api) => input.model === `api:${api.id}`))
+      throw Error("Conexão de API não encontrada.");
     const previous = this.#store.list().find((bot) => bot.id === input.botId);
-    if (input.model && previous && providerForModel(input.model) !== providerForBot(previous)) {
+    if (
+      input.model &&
+      previous &&
+      (providerForModel(input.model) !== providerForBot(previous) ||
+        (input.model.startsWith("api:") && input.model !== previous.model))
+    ) {
       const hasPendingWork = this.#mailbox
         .listQueue(input.botId)
         .deliveries.some((delivery) => ["queued", "starting", "running"].includes(delivery.status));
@@ -318,7 +343,12 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       input.reasoningEffort !== undefined;
     const bot = await this.#store.updateBot(input);
     const activeSession = this.#store.activeProviderSession(bot.id);
-    if (previous?.threadId && input.model && providerForModel(input.model) !== providerForBot(previous)) {
+    if (
+      previous?.threadId &&
+      input.model &&
+      (providerForModel(input.model) !== providerForBot(previous) ||
+        (input.model.startsWith("api:") && input.model !== previous.model))
+    ) {
       this.#store.database.deactivateProviderSessions(previous.threadId);
     } else if (activeSession && (input.model || input.reasoningEffort)) {
       this.#store.database.updateProviderSessionConfig(
@@ -381,7 +411,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     await this.#mailbox.initialize();
     this.#recoverPersistedTurns();
     this.#initialized = true;
-    await this.#connect("starting", ["codex", "claude"]);
+    await this.#connect("starting", connections.length ? ["codex", "claude", "opencode"] : ["codex", "claude"]);
   }
 
   async setPreferredProvider(provider: AgentProvider): Promise<void> {
@@ -393,9 +423,11 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     this.#setStatus({
       cliVersion: this.#cli.get(provider)?.version ?? null,
       auth:
-        provider === "codex"
-          ? { kind: "chatgpt", email: account.email ?? null }
-          : { kind: "claude", email: account.email ?? null },
+        provider === "opencode"
+          ? { kind: "opencode" }
+          : provider === "codex"
+            ? { kind: "chatgpt", email: account.email ?? null }
+            : { kind: "claude", email: account.email ?? null },
     });
   }
 
@@ -714,12 +746,19 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       let client: AgentClient | null = null;
       let cli: CodexCliInfo | ClaudeCliInfo | null = null;
       try {
-        cli = provider === "codex" ? await resolveCodexCli() : await resolveClaudeCli();
-        client = this.#clientFactory
-          ? this.#clientFactory(provider, cli)
-          : provider === "codex"
-            ? new CodexAppServerClient(cli.executable, this.#requestTimeoutMs)
-            : new ClaudeAgentClient(cli);
+        const adapters = {
+          codex: {
+            resolve: () => resolveCodexCli(),
+            create: (c: CodexCliInfo) => new CodexAppServerClient(c.executable, this.#requestTimeoutMs),
+          },
+          claude: { resolve: () => resolveClaudeCli(), create: (c: ClaudeCliInfo) => new ClaudeAgentClient(c) },
+          opencode: {
+            resolve: () => resolveOpenCodeCli(),
+            create: (c: ClaudeCliInfo) => new OpenCodeClient(c.executable),
+          },
+        };
+        cli = await adapters[provider].resolve();
+        client = this.#clientFactory ? this.#clientFactory(provider, cli) : adapters[provider].create(cli);
         this.#bindClient(client);
         client.start();
         await client.request(
@@ -734,7 +773,11 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         const account = await client.request("account/read", { refreshToken: false }, decodeAccountReadResult);
         if (!account.account) {
           const message =
-            provider === "codex" ? "Run `codex login` to use Codex." : "Run `claude auth login` to use Claude.";
+            provider === "opencode"
+              ? "Adicione uma conexão de API."
+              : provider === "codex"
+                ? "Run `codex login` to use Codex."
+                : "Run `claude auth login` to use Claude.";
           setProviderStatus(providerStatuses, provider, {
             state: "sign-in-required",
             version: cli.version,
@@ -783,7 +826,9 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       ? this.#preferredProvider
       : this.#clients.has("codex")
         ? "codex"
-        : "claude";
+        : this.#clients.has("claude")
+          ? "claude"
+          : "opencode";
     const primaryAccount = this.#accounts.get(primaryProvider);
     const codexClient = this.#clients.get("codex");
     const computerUse = codexClient ? await this.#probeComputerUse(codexClient) : "unavailable";
@@ -792,9 +837,11 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       phase: "ready",
       cliVersion: this.#cli.get(primaryProvider)?.version ?? null,
       auth:
-        primaryProvider === "codex"
-          ? { kind: "chatgpt", email: primaryAccount?.email ?? null }
-          : { kind: "claude", email: primaryAccount?.email ?? null },
+        primaryProvider === "opencode"
+          ? { kind: "opencode" }
+          : primaryProvider === "codex"
+            ? { kind: "chatgpt", email: primaryAccount?.email ?? null }
+            : { kind: "claude", email: primaryAccount?.email ?? null },
       providers: providerStatuses,
       capabilities: { chat: "ready", browser: "ready", computerUse },
       message: null,
@@ -890,7 +937,9 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     const response = await client.request(
       "thread/start",
       {
-        ...(client.provider === "codex" ? await codexPluginOverrides() : {}),
+        ...(client.provider === "codex"
+          ? await codexPluginOverrides(profiles.codex?.home ? profileJoin(profiles.codex.home, ".codex") : undefined)
+          : {}),
         model: currentBot.model,
         effort: currentBot.reasoningEffort,
         cwd: currentBot.workspacePath,
@@ -919,7 +968,9 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     const codex = client.provider === "codex";
     const recorded = codex ? await recordedCodexModel(client, externalThreadId) : undefined;
     const params = {
-      ...(codex ? await codexPluginOverrides() : {}),
+      ...(codex
+        ? await codexPluginOverrides(profiles.codex?.home ? profileJoin(profiles.codex.home, ".codex") : undefined)
+        : {}),
       threadId: externalThreadId,
       model: recorded ?? bot.model,
       effort: bot.reasoningEffort,
@@ -1251,7 +1302,9 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         {
           threadId,
           model:
-            client.provider === "codex" && isAgentModel(selected) && !isClaudeModel(selected) ? selected : bot.model,
+            client.provider === "codex" && isAgentModel(selected) && providerForModel(selected) === "codex"
+              ? selected
+              : bot.model,
           effort: bot.reasoningEffort,
           clientUserMessageId: delivery.id,
           input,
@@ -1321,6 +1374,15 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     }
     const discoveredById = new Map(discovered.map((model) => [model.id, model]));
     this.#models = FALLBACK_MODELS.map((fallback) => discoveredById.get(fallback.id) ?? fallback);
+    if (this.#clients.has("opencode"))
+      for (const api of connections)
+        this.#models.push({
+          id: `api:${api.id}`,
+          name: `${api.name} · ${api.model}`,
+          description: "OpenCode",
+          defaultReasoningEffort: "medium",
+          supportedReasoningEfforts: ["medium"],
+        });
   }
 
   async #reconcileUnresolvedDeliveries(): Promise<void> {
@@ -2660,14 +2722,15 @@ function cleanModelName(value: string | undefined, fallback: string): string {
 }
 
 function providerForModel(model: BotSummary["model"]): AgentProvider {
-  return isClaudeModel(model) ? "claude" : "codex";
+  return model.startsWith("api:") ? "opencode" : isClaudeModel(model) ? "claude" : "codex";
 }
 
 function providerForBot(bot: BotSummary): AgentProvider {
   return providerForModel(bot.model);
 }
 
-function providerLabel(provider: AgentProvider): "Claude" | "Codex" {
+function providerLabel(provider: AgentProvider) {
+  if (provider === "opencode") return "OpenCode";
   return provider === "claude" ? "Claude" : "Codex";
 }
 

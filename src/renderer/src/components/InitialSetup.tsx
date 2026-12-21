@@ -10,6 +10,7 @@ import type {
   MacPermissionsState,
 } from "@zoya/contracts/ipc";
 import { createEffect, createMemo, createSignal, For, flush, onCleanup, Show, untrack } from "solid-js";
+import { ProviderManager } from "./ProviderManager";
 import { ProviderPicker, type ProviderPickerOption } from "./ProviderPicker";
 import { Button, Dialog, Textarea } from "./ui";
 
@@ -30,6 +31,7 @@ type SetupRoute = "local" | "remote";
 const PROVIDERS: Array<{ id: AgentProviderId; name: string }> = [
   { id: "codex", name: "Codex" },
   { id: "claude", name: "Claude" },
+  { id: "opencode", name: "OpenCode" },
 ];
 
 const PERMISSIONS: Array<{
@@ -273,6 +275,9 @@ export function InitialSetup(props: InitialSetupProps) {
                 focusFirst
                 onChange={setSelectedProvider}
               />
+              <Show when={window.zoya?.providerManager}>
+                {(manage) => <ProviderManager manage={manage()} provider={selectedProvider()} />}
+              </Show>
 
               <Show when={props.platform === "darwin"}>
                 <section class="mac-permissions" aria-labelledby="mac-permissions-title">
@@ -405,8 +410,8 @@ function permissionLabel(
   return "Allow";
 }
 
-function providerName(provider: AgentProviderId | null): "Claude" | "Codex" {
-  return provider === "claude" ? "Claude" : "Codex";
+function providerName(provider: AgentProviderId | null) {
+  return provider === "opencode" ? "OpenCode" : provider === "claude" ? "Claude" : "Codex";
 }
 
 function fallbackProviderState(status: AgentStatus): AgentProviderState {

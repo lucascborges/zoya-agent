@@ -5,7 +5,7 @@ export type AgentPhase = "idle" | "starting" | "ready" | "restarting" | "blocked
 
 export type CapabilityState = "ready" | "setup-required" | "unavailable";
 
-export type AgentProviderId = "codex" | "claude";
+export type AgentProviderId = "codex" | "claude" | "opencode";
 export type AgentProviderState =
   | "not-started"
   | "checking"
@@ -24,6 +24,7 @@ export interface AgentProviderStatus {
 }
 
 export type AgentAuthState =
+  | { kind: "opencode" }
   | { kind: "unknown" }
   | { kind: "signed-out" }
   | { kind: "unsupported"; accountType: string }
@@ -85,7 +86,7 @@ export const AGENT_MODELS = [
   "claude-opus-5",
   "claude-sonnet-5",
 ] as const;
-export type AgentModelId = (typeof AGENT_MODELS)[number];
+export type AgentModelId = (typeof AGENT_MODELS)[number] | `api:${string}`;
 
 export const AGENT_REASONING_EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
 export type AgentReasoningEffort = (typeof AGENT_REASONING_EFFORTS)[number];
@@ -102,7 +103,9 @@ export const BOT_AVATAR_HUES = [0, 30, 55, 100, 150, 185, 215, 245, 280, 320] as
 export type BotAvatarHue = (typeof BOT_AVATAR_HUES)[number];
 
 export function isAgentModel(value: unknown): value is AgentModelId {
-  return isOneOf(AGENT_MODELS, value);
+  return (
+    isOneOf(AGENT_MODELS, value) || (isString(value) && /^api:[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(value))
+  );
 }
 
 export function isClaudeModel(model: AgentModelId): boolean {

@@ -28,6 +28,7 @@ import {
   type ThreadResponse,
   type TurnResponse,
 } from "./protocol";
+import { profileEnv, profiles } from "./provider-profiles";
 
 const execFileAsync = promisify(execFile);
 const CLAUDE_EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
@@ -198,9 +199,10 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
   async #readAccount(): Promise<AccountReadResult> {
     try {
       const { stdout } = await execFileAsync(this.#cli.executable, ["auth", "status", "--json"], {
+        env: profileEnv(profiles.claude?.home),
         timeout: 5_000,
         maxBuffer: 64 * 1024,
-        shell: process.platform === "win32",
+        shell: process.platform === "win32" && /\.(cmd|bat)$/i.test(this.#cli.executable),
       });
       const status = JSON.parse(stdout);
       if (!isRecord(status) || status.loggedIn !== true) {
@@ -241,7 +243,7 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
           preset: "claude_code",
           append: config.developerInstructions,
         },
-        settingSources: ["user", "project", "local"],
+        settingSources: profiles.claude?.home ? [] : ["user", "project", "local"],
         permissionMode: "bypassPermissions",
         allowDangerouslySkipPermissions: true,
         includePartialMessages: true,
@@ -249,7 +251,7 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
         additionalDirectories: config.additionalDirectories,
         canUseTool,
         mcpServers,
-        env: { ...process.env, CLAUDE_AGENT_SDK_CLIENT_APP: "zoya/0.1.0" },
+        env: { ...profileEnv(profiles.claude?.home), CLAUDE_AGENT_SDK_CLIENT_APP: "zoya/0.1.0" },
       },
     });
     const runtime: ThreadRuntime = {

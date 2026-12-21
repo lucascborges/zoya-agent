@@ -289,6 +289,7 @@ window.addEventListener("paste", (event) => {
 
 const zoyaApi: ZoyaDesktopApi = {
   getAppInfo: () => ipcRenderer.invoke(IPC_CHANNELS.getAppInfo),
+  providerManager: (input) => ipcRenderer.invoke(IPC_CHANNELS.providerManager, input),
   getSetupState: () => ipcRenderer.invoke(IPC_CHANNELS.getSetupState),
   saveSetup: (input) => ipcRenderer.invoke(IPC_CHANNELS.saveSetup, input),
   getMacPermissions: () => ipcRenderer.invoke(IPC_CHANNELS.getMacPermissions),

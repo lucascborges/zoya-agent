@@ -264,7 +264,8 @@ export class BotStore {
   activeProviderSession(id: string): ProviderSession | null {
     const bot = this.#requireBot(id);
     if (!bot.threadId) return null;
-    return this.#database.activeProviderSession(bot.threadId, providerForStoredModel(bot.model));
+    const session = this.#database.activeProviderSession(bot.threadId, providerForStoredModel(bot.model));
+    return session?.provider === "opencode" && session.model !== bot.model ? null : session;
   }
 
   bindProviderSession(id: string, externalSessionId: string): ProviderSession {
