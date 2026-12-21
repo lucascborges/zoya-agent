@@ -5,6 +5,13 @@ All notable changes to Zoya Agent will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.1.17] - 2026-12-21
+
+### Fixed
+
+- Restore the recorded Codex model on resume and respect explicit model changes.
+- Disable incompatible OMC plugins only in Zoya threads when their hooks declare an unsupported modules field.
+
 ## [0.1.16] - 2026-12-21
 
 ### Fixed
