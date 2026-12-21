@@ -541,9 +541,21 @@ export class ZoyaDatabase {
     );
   }
 
+  hasSessionConfigChange(sessionId: string): boolean {
+    return Boolean(
+      this.connection
+        .prepare(
+          `SELECT 1 FROM projection_provider_sessions s
+           JOIN orchestration_events e ON e.sequence = s.last_event_sequence
+           WHERE s.id = ? AND e.event_type = 'provider-session.config-updated'`,
+        )
+        .get(sessionId),
+    );
+  }
+
   updateProviderSessionConfig(sessionId: string, threadId: string, model: string, effort: string): void {
     this.dispatch(
-      `provider-session:config:${sessionId}:${model}:${effort}`,
+      `provider-session:config:${sessionId}:${randomUUID()}`,
       [
         {
           aggregateType: "thread",

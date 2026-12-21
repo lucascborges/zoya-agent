@@ -2,7 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
-import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { serializeAttachmentReference } from "@zoya/contracts/attachment-references";
@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { AgentClient, AgentProvider } from "./agent-client";
 import { AgentService } from "./agent-service";
 import { BotStore } from "./bot-store";
+import { codexPluginOverrides } from "./codex-compatibility";
 import { MailboxStore } from "./mailbox-store";
 import { type AppServerNotification, getString, type RequestId, type ResponseDecoder, type RpcError } from "./protocol";
 
@@ -1157,6 +1158,60 @@ describe.sequential("AgentService", () => {
     expect(events).toContainEqual(expect.objectContaining({ type: "error", code: "delivery_start_unconfirmed" }));
   });
 
+  it("isolates incompatible OMC hooks and restores the plugin after a compatible update", async () => {
+    const cache = join(root, "plugins", "cache", "omc", "oh-my-claudecode");
+    expect(await codexPluginOverrides(root)).toEqual({});
+    const hooks = join(cache, "5.29.0", "hooks");
+    await mkdir(hooks, { recursive: true });
+    const source = '{"modules":[],"hooks":{}}';
+    await writeFile(join(hooks, "hooks.json"), source);
+    expect(await codexPluginOverrides(root)).toEqual({ config: { "plugins.oh-my-claudecode@omc.enabled": false } });
+    expect(await readFile(join(hooks, "hooks.json"), "utf8")).toBe(source);
+    const updated = join(cache, "5.100.0", "hooks");
+    await mkdir(updated, { recursive: true });
+    await writeFile(join(updated, "hooks.json"), '{"hooks":{}}');
+    expect(await codexPluginOverrides(root)).toEqual({});
+  });
+
+  it("keeps the recorded model across turns when the profile differs without a session override", async () => {
+    const { store, mailbox } = stores();
+    const client = new FakeAgentClient("codex");
+    service = new AgentService(store, mailbox, fakeBrowser(), null, 30_000, "codex", () => client);
+    await service.initialize();
+    await store.getOrCreate("chief");
+    await service.updateBot({ botId: "chief", model: "gpt-5.6-terra" });
+    await store.ensureThreadId("chief");
+    store.bindProviderSession("chief", "previous");
+    client.recordedModel = "gpt-5.6-luna";
+    for (const index of [0, 1]) {
+      await service.sendMessage({ botId: "chief", text: "Continue" });
+      await waitFor(() => service?.listQueue("chief").deliveries[index]?.status === "completed");
+    }
+    const turns = client.requests.filter((r) => r.method === "turn/start");
+    expect(turns).toHaveLength(2);
+    for (const turn of turns) expect(turn.params).toMatchObject({ model: "gpt-5.6-luna" });
+  });
+
+  it("restores the recorded Codex model and applies explicit changes only at turn start", async () => {
+    const { store, mailbox } = stores();
+    const client = new FakeAgentClient("codex");
+    service = new AgentService(store, mailbox, fakeBrowser(), null, 30_000, "codex", () => client);
+    await service.initialize();
+    await service.sendMessage({ botId: "chief", text: "First" });
+    await waitFor(() => service?.listQueue("chief").deliveries[0]?.status === "completed");
+    client.recordedModel = "gpt-5.6-luna";
+    for (const model of ["gpt-5.6-terra", "gpt-5.6-luna", "gpt-5.6-terra"] as const) {
+      await service.updateBot({ botId: "chief", model });
+      expect(store.activeProviderSession("chief")?.model).toBe(model);
+    }
+    await service.sendMessage({ botId: "chief", text: "Continue" });
+    await waitFor(() => service?.listQueue("chief").deliveries[1]?.status === "completed");
+    expect(client.requests.find((r) => r.method === "thread/resume")?.params).toMatchObject({ model: "gpt-5.6-luna" });
+    expect(client.requests.filter((r) => r.method === "turn/start").at(-1)?.params).toMatchObject({
+      model: "gpt-5.6-terra",
+    });
+  });
+
   it("resumes stored threads and does not replay an uncertain running delivery", async () => {
     const { store, mailbox } = stores();
     service = new AgentService(store, mailbox, fakeBrowser());
@@ -1261,6 +1316,7 @@ describe.sequential("AgentService", () => {
 class FakeAgentClient extends EventEmitter implements AgentClient {
   readonly requests: Array<{ method: string; params: unknown }> = [];
   readonly responses: Array<{ id: RequestId; result: unknown }> = [];
+  recordedModel?: string;
   #threadCounter = 0;
   running = false;
 
@@ -1313,7 +1369,7 @@ class FakeAgentClient extends EventEmitter implements AgentClient {
       result = { thread: { id: stringParam(params, "threadId") } };
     }
     if (method === "thread/read") {
-      result = { thread: { id: stringParam(params, "threadId"), turns: [] } };
+      result = { thread: { id: stringParam(params, "threadId"), model: this.recordedModel, turns: [] } };
     }
     if (method === "thread/compact/start" || method === "turn/interrupt") result = {};
     if (method === "turn/steer") {

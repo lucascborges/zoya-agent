@@ -37,7 +37,7 @@ import type {
   UpdateBotInput,
   UpdateQueuedMessageInput,
 } from "@zoya/contracts/ipc";
-import { isClaudeModel, isImageGenerationAspectRatio, isReasoningEffort } from "@zoya/contracts/ipc";
+import { isAgentModel, isClaudeModel, isImageGenerationAspectRatio, isReasoningEffort } from "@zoya/contracts/ipc";
 import { type DynamicRecord, isBoolean, isNumber, isString } from "@zoya/contracts/runtime-values";
 import type { AgentClient, AgentProvider } from "./agent-client";
 import { AppServerError, CodexAppServerClient } from "./app-server-client";
@@ -45,6 +45,7 @@ import type { BotStore } from "./bot-store";
 import { BROWSER_DYNAMIC_TOOLS, ZOYA_BROWSER_NAMESPACE } from "./browser-host";
 import { ClaudeAgentClient } from "./claude-client";
 import { type ClaudeCliInfo, CodexCliError, type CodexCliInfo, resolveClaudeCli, resolveCodexCli } from "./cli";
+import { codexPluginOverrides, recordedCodexModel } from "./codex-compatibility";
 import { ConversationReadStore } from "./conversation-read-store";
 import {
   mergeConversationSnapshots,
@@ -211,7 +212,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   readonly #clientFactory: AgentClientFactory | null;
   readonly #snapshots = new Map<string, ConversationSnapshot>();
   readonly #threadToBot = new Map<string, string>();
-  readonly #loadedThreads = new Set<string>();
+  readonly #loadedThreads = new Map<string, BotSummary["model"] | undefined>();
   readonly #pendingPrompts = new Map<RequestId, PendingPrompt>();
   readonly #pendingApprovals = new Map<RequestId, PendingApproval>();
   readonly #itemTurns = new Map<string, string>();
@@ -889,6 +890,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     const response = await client.request(
       "thread/start",
       {
+        ...(client.provider === "codex" ? await codexPluginOverrides() : {}),
         model: currentBot.model,
         effort: currentBot.reasoningEffort,
         cwd: currentBot.workspacePath,
@@ -905,7 +907,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     const externalThreadId = response.thread.id;
     this.#store.bindProviderSession(bot.id, externalThreadId);
     this.#threadToBot.set(externalThreadId, bot.id);
-    this.#loadedThreads.add(externalThreadId);
+    this.#loadedThreads.set(externalThreadId, undefined);
     this.#ensureSnapshot(bot.id, publicThreadId);
     const handoff = this.#buildProviderHandoff(bot.id, publicThreadId);
     if (handoff) this.#pendingHandoffs.set(externalThreadId, handoff);
@@ -913,9 +915,13 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   }
 
   async #resumeThread(bot: BotSummary, client: AgentClient, externalThreadId: string): Promise<void> {
+    // Restore the recorded context first. Explicit agent choices apply at turn/start.
+    const codex = client.provider === "codex";
+    const recorded = codex ? await recordedCodexModel(client, externalThreadId) : undefined;
     const params = {
+      ...(codex ? await codexPluginOverrides() : {}),
       threadId: externalThreadId,
-      model: bot.model,
+      model: recorded ?? bot.model,
       effort: bot.reasoningEffort,
       cwd: bot.workspacePath,
       runtimeWorkspaceRoots: [bot.workspacePath, this.#store.sharedRoot],
@@ -932,7 +938,12 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       await client.request("thread/unarchive", { threadId: externalThreadId }, decodeRecordResponse);
       await client.request("thread/resume", params, decodeRecordResponse);
     }
-    this.#loadedThreads.add(externalThreadId);
+    const session = this.#store.activeProviderSession(bot.id);
+    const keepRecorded =
+      recorded &&
+      session?.externalSessionId === externalThreadId &&
+      !this.#store.database.hasSessionConfigChange(session.id);
+    this.#loadedThreads.set(externalThreadId, keepRecorded ? recorded : undefined);
   }
 
   async #requestWithArchivedThreadRecovery<T>(
@@ -1146,6 +1157,9 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       await this.ensureProvider(providerForBot(bot));
       const client = this.#requireReadyClient(providerForBot(bot));
       const threadId = await this.#ensureThread(bot, client);
+      const session = this.#store.activeProviderSession(bot.id);
+      const selected =
+        this.#loadedThreads.get(threadId) ?? (session?.externalSessionId === threadId ? session.model : undefined);
       const snapshot = this.#ensureSnapshot(bot.id, threadId);
       if (snapshot.activeTurnId) {
         await this.#mailbox.markTerminal(delivery.id, "failed", "The recipient already has an active turn.");
@@ -1236,7 +1250,8 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         "turn/start",
         {
           threadId,
-          model: bot.model,
+          model:
+            client.provider === "codex" && isAgentModel(selected) && !isClaudeModel(selected) ? selected : bot.model,
           effort: bot.reasoningEffort,
           clientUserMessageId: delivery.id,
           input,
