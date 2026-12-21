@@ -5,6 +5,12 @@ All notable changes to Zoya Agent will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.1.16] - 2026-12-21
+
+### Fixed
+
+- Distinguish Codex warnings from errors and avoid duplicate notices about OMC hooks and model changes.
+
 ## [0.1.15] - 2026-12-21
 
 ### Fixed
