@@ -5,6 +5,13 @@ All notable changes to Zoya Agent will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.1.20] - 2026-12-22
+
+### Fixed
+
+- Keep the caret and text selection in the chat editor while typing.
+- Wait for sign-in before loading conversations and read states.
+
 ## [0.1.19] - 2026-12-21
 
 ### Added
