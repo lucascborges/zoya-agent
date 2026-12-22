@@ -93,6 +93,14 @@ jobs:
           if ($installers.Count -ne 1 -or -not (Test-Path dist/latest.yml)) {
             Write-Error "Expected one EXE installer and latest.yml."
           }
+          $updater = Get-Content -Raw dist/latest.yml
+          $expectedName = [regex]::Escape($installers[0].Name)
+          if (
+            $updater -notmatch "(?m)^[ \t]*-[ \t]*url:[ \t]+$expectedName[ \t]*$" -or
+            $updater -notmatch "(?m)^path:[ \t]+$expectedName[ \t]*$"
+          ) {
+            Write-Error "Updater metadata does not reference the published installer."
+          }
           $signature = Get-AuthenticodeSignature -LiteralPath $installers[0].FullName
           if ($signature.Status -ne "NotSigned") {
             Write-Error "The unsigned release contract changed: $($signature.Status)."
