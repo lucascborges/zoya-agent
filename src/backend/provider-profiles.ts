@@ -2,8 +2,11 @@ import { join } from "node:path";
 import type { AgentProviderId } from "@zoya/contracts/ipc";
 
 export interface Connection {
+  endpointId: string;
+  providerId: string;
   id: string;
   name: string;
+  modelName: string;
   url: string;
   model: string;
   key: string;

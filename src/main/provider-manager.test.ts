@@ -46,29 +46,125 @@ it.each([
   "file:///tmp/foo",
   "http://localhost.example.org",
 ])("rejects unsafe base %s", (url) => expect(() => endpoint(url)).toThrow());
-it("stores distinct encrypted connections and reloads them without exposing keys", async () => {
+it("discovers, stores, edits and removes custom providers without exposing keys", async () => {
   const root = await mkdtemp(join(tmpdir(), "zoya-manager-"));
   try {
     const manage = await providerManager(root, storage, async () => undefined);
-    const args = { name: "test", url: "http://127.0.0.1:1234/v1/", model: "demo", key: "test-key" };
-    const mock = vi.fn(async () => Response.json({ data: [{ id: "demo" }] }));
+    const args = {
+      providerId: "local-llm",
+      name: "test",
+      url: "http://127.0.0.1:1234/v1/",
+      key: "test-key",
+      models: JSON.stringify([{ model: "demo", name: "Demo" }]),
+    };
+    const mock = vi.fn(async () => Response.json({ data: [{ id: "demo", name: "Demo model" }] }));
     vi.stubGlobal("fetch", mock);
-    await manage({ ...args, action: "test" });
+    const discovered = await manage({ ...args, action: "discover" });
     expect(mock).toHaveBeenCalledWith(
       "http://127.0.0.1:1234/v1/models",
       expect.objectContaining({ redirect: "error" }),
     );
+    expect(discovered.discoveredModels).toEqual([{ model: "demo", name: "Demo model" }]);
     expect((await manage({ action: "list" })).apis).toHaveLength(0);
     await manage({ ...args, action: "add" });
-    const result = await manage({ ...args, name: "other", action: "add" });
+    const result = await manage({
+      ...args,
+      providerId: "other",
+      name: "other",
+      key: "",
+      models: JSON.stringify([{ model: "demo", name: "Other model" }]),
+      action: "add",
+    });
     expect(result.apis[0].id).not.toBe(result.apis[1].id);
+    expect(result.apis[0].providerId).toBe("local-llm");
+    expect(result.apis[0].models).toHaveLength(1);
     expect(isAgentModel(`api:${result.apis[0].id}`)).toBe(true);
     expect(isAgentModel("api:bad")).toBe(false);
     expect(JSON.stringify(result)).not.toContain("test-key");
     expect(await readFile(join(root, "settings.json"), "utf8")).not.toContain("test-key");
     const reload = await providerManager(root, storage, async () => undefined);
-    expect(connections[1].key).toBe("test-key");
-    expect((await reload({ action: "remove", id: result.apis[0].id })).apis).toHaveLength(1);
+    expect(connections[0].key).toBe("test-key");
+    expect(connections[0]).toMatchObject({
+      providerId: "local-llm",
+      model: "demo",
+      modelName: "Demo",
+      key: "test-key",
+    });
+    const first = result.apis[0];
+    const edited = await reload({
+      action: "edit",
+      id: first.id,
+      providerId: "renamed-provider",
+      name: "Renamed",
+      url: "http://127.0.0.1:1234/v1",
+      key: "",
+      models: JSON.stringify([
+        { ...first.models[0], name: "Renamed model" },
+        { model: "second", name: "Second" },
+      ]),
+    });
+    expect(edited.apis[0].providerId).toBe("renamed-provider");
+    expect(edited.apis[0].hasKey).toBe(true);
+    expect(connections[0]).toMatchObject({ name: "Renamed", modelName: "Renamed model", key: "test-key" });
+    expect(connections).toHaveLength(3);
+    const laterModelId = edited.apis[0].models[1].id;
+    const guarded = await providerManager(
+      root,
+      storage,
+      async () => undefined,
+      undefined,
+      undefined,
+      undefined,
+      (modelIds) => modelIds.includes(laterModelId),
+    );
+    await expect(guarded({ action: "remove", id: edited.apis[0].id })).rejects.toThrow(
+      "Troque primeiro o modelo dos agentes que usam este provedor.",
+    );
+    await expect(
+      guarded({
+        ...args,
+        action: "edit",
+        id: edited.apis[0].id,
+        providerId: edited.apis[0].providerId,
+        name: edited.apis[0].name,
+        url: edited.apis[0].url,
+        models: JSON.stringify([edited.apis[0].models[0]]),
+      }),
+    ).rejects.toThrow("Troque primeiro o modelo dos agentes que usam este modelo.");
+    expect((await reload({ action: "remove", id: edited.apis[0].id })).apis).toHaveLength(1);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+it("loads persisted 0.1.24 custom connections without changing their model IDs", async () => {
+  const root = await mkdtemp(join(tmpdir(), "zoya-legacy-provider-"));
+  const id = "00000000-0000-4000-8000-000000000001";
+  try {
+    await writeFile(
+      join(root, "settings.json"),
+      JSON.stringify({
+        tools: {},
+        retired: [],
+        changed: [],
+        apis: [
+          {
+            id,
+            name: "Local endpoint",
+            url: "http://localhost:1234/v1",
+            model: "chat",
+            key: Buffer.from("yek").toString("base64"),
+          },
+        ],
+      }),
+    );
+    const manage = await providerManager(root, storage, async () => undefined);
+    const result = await manage({ action: "list" });
+    expect(result.apis[0]).toMatchObject({
+      providerId: "local-endpoint",
+      models: [{ id, model: "chat", name: "chat" }],
+      hasKey: true,
+    });
+    expect(connections[0]).toMatchObject({ id, model: "chat", key: "key" });
   } finally {
     await rm(root, { recursive: true, force: true });
   }

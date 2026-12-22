@@ -6,9 +6,47 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { isString } from "@zoya/contracts/runtime-values";
 import { expect, it } from "vitest";
-import { OpenCodeClient } from "./opencode-client";
+import { OpenCodeClient, openCodeSessionConfig } from "./opencode-client";
 import { decodeThreadResponse, decodeTurnResponse } from "./protocol";
 import { connections, profiles } from "./provider-profiles";
+
+it("configures OpenCode with the selected model and only the local bridge URL", () => {
+  expect(openCodeSessionConfig("deepseek-v4", "http://127.0.0.1:4567/session-token")).toEqual({
+    enabled_providers: ["zoya"],
+    model: "zoya/deepseek-v4",
+    provider: {
+      zoya: {
+        npm: "@ai-sdk/openai-compatible",
+        name: "Zoya",
+        options: { baseURL: "http://127.0.0.1:4567/session-token", apiKey: "local" },
+        models: { "deepseek-v4": { name: "deepseek-v4" } },
+      },
+    },
+    permission: { "*": "deny", "zoya_*": "allow" },
+  });
+});
+
+it("lists each custom model under its provider display name", async () => {
+  const id = randomUUID();
+  connections.push({
+    endpointId: randomUUID(),
+    providerId: "local-llm",
+    id,
+    name: "Local Server",
+    modelName: "Chat",
+    model: "chat-v1",
+    url: "http://localhost:1234/v1",
+    key: "",
+  });
+  try {
+    const client = new OpenCodeClient("");
+    expect(await client.request("model/list", {}, (value) => value)).toEqual({
+      data: [{ model: `api:${id}`, displayName: "Local Server · Chat" }],
+    });
+  } finally {
+    connections.pop();
+  }
+});
 
 it.runIf(process.env.ZOYA_TEST_OPENCODE)(
   "streams through ACP to a local fixture and resumes",
@@ -25,7 +63,10 @@ it.runIf(process.env.ZOYA_TEST_OPENCODE)(
       let body = "";
       for await (const part of req) body += part;
       const fn = body.match(/"name":"(\w*list_agents)"/)?.[1];
-      seen = req.headers.authorization === "Bearer test-only" && req.url === "/v1/chat/completions";
+      seen =
+        req.headers.authorization === "Bearer test-only" &&
+        req.url === "/v1/chat/completions" &&
+        body.includes('"model":"demo"');
       res.writeHead(200, { "content-type": "text/event-stream" });
       if (fn && !called) {
         const delta = {
@@ -62,13 +103,19 @@ it.runIf(process.env.ZOYA_TEST_OPENCODE)(
     const id = randomUUID();
     profiles.opencode = { home: root, executable: "" };
     connections.push({
+      endpointId: id,
+      providerId: "fixture",
       id,
       name: "Fixture",
+      modelName: "Demo",
       model: "demo",
       url: `http://127.0.0.1:${addr.port}/v1`,
       key: "test-only",
     });
     try {
+      expect(await client.request("model/list", {}, (value) => value)).toEqual({
+        data: [{ model: `api:${id}`, displayName: "Fixture · Demo" }],
+      });
       client.start();
       const args = {
         model: `api:${id}`,

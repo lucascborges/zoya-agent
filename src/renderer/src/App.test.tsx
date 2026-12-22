@@ -826,6 +826,15 @@ describe("Zoya connected desktop shell", () => {
     await waitFor(() => expect(window.zoya.openExternal).toHaveBeenCalledWith("message"));
   });
 
+  it("explains when weekly usage is unavailable", async () => {
+    vi.mocked(window.zoya.agent.getUsage).mockResolvedValueOnce({ limits: [] });
+    render(() => <App />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Open account menu" }));
+
+    expect(await screen.findByText("Unavailable")).toBeInTheDocument();
+  });
+
   it("removes a custom account avatar from the account menu", async () => {
     vi.mocked(window.zoya.auth.getState).mockResolvedValueOnce({
       status: "signed_in",

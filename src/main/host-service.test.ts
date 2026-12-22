@@ -3,9 +3,14 @@
 import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
 import { describe, expect, it } from "vitest";
-import { buildNamedTunnelArgs, buildNamedTunnelEnvironment, waitForNamedTunnelConnection } from "./host-service";
+import {
+  buildNamedTunnelArgs,
+  buildNamedTunnelEnvironment,
+  localConversationReaderId,
+  waitForNamedTunnelConnection,
+} from "./host-service";
 
-describe("host tunnel commands", () => {
+describe("host service", () => {
   it("runs one remotely managed named tunnel", () => {
     expect(buildNamedTunnelArgs()).toEqual(["tunnel", "--protocol", "quic", "run"]);
     expect(buildNamedTunnelArgs().join(" ")).not.toContain("secret");
@@ -22,5 +27,10 @@ describe("host tunnel commands", () => {
     const connected = waitForNamedTunnelConnection(child, 1_000);
     stderr.write("INF Registered tunnel connection connIndex=0");
     await expect(connected).resolves.toBe(true);
+  });
+
+  it("uses a local reader for conversations when the user has not signed in", () => {
+    expect(localConversationReaderId(null)).toBe("local-user:anonymous");
+    expect(localConversationReaderId({ id: "user-1" })).toBe("local-user:user-1");
   });
 });

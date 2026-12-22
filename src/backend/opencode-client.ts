@@ -22,6 +22,21 @@ function required(data: unknown, key: string) {
   if (!value) throw Error(`OpenCode: ${key} ausente.`);
   return value;
 }
+export function openCodeSessionConfig(model: string, baseURL: string) {
+  return {
+    enabled_providers: ["zoya"],
+    model: `zoya/${model}`,
+    provider: {
+      zoya: {
+        npm: "@ai-sdk/openai-compatible",
+        name: "Zoya",
+        options: { baseURL, apiKey: "local" },
+        models: { [model]: { name: model } },
+      },
+    },
+    permission: { "*": "deny", "zoya_*": "allow" },
+  };
+}
 interface Session {
   close: () => void;
   call: (method: string, params: unknown) => Promise<unknown>;
@@ -61,7 +76,12 @@ export class OpenCodeClient extends EventEmitter {
       case "account/read":
         return decode({ account: connections.length ? { type: "opencode" } : null });
       case "model/list":
-        return decode({ data: connections.map((x) => ({ model: `api:${x.id}`, displayName: x.name })) });
+        return decode({
+          data: connections.map((x) => ({
+            model: `api:${x.id}`,
+            displayName: `${x.name} · ${x.modelName}`,
+          })),
+        });
       case "thread/start":
       case "thread/resume":
         return decode({ thread: { id: await this.open(params) } });
@@ -238,19 +258,7 @@ export class OpenCodeClient extends EventEmitter {
     const addr = bridge.address();
     if (!addr || isString(addr)) throw Error("OpenCode bridge");
     const baseURL = `http://127.0.0.1:${addr.port}/${token}`;
-    const config = {
-      enabled_providers: ["zoya"],
-      model: `zoya/${api.model}`,
-      provider: {
-        zoya: {
-          npm: "@ai-sdk/openai-compatible",
-          name: "Zoya",
-          options: { baseURL, apiKey: "local" },
-          models: { [api.model]: { name: api.model } },
-        },
-      },
-      permission: { "*": "deny", "zoya_*": "allow" },
-    };
+    const config = openCodeSessionConfig(api.model, baseURL);
     const child = spawn(this.executable, ["acp"], {
       cwd,
       windowsHide: true,

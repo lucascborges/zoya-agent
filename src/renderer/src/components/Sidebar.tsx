@@ -726,7 +726,7 @@ export function Sidebar(props: SidebarProps) {
               >
                 <UsageIcon />
                 <span>{usageLoading() ? "Updating usage…" : "Weekly usage"}</span>
-                <small>{weeklyUsageRemaining() === null ? "—" : `${weeklyUsageRemaining()}%`}</small>
+                <small>{weeklyUsageRemaining() === null ? "Unavailable" : `${weeklyUsageRemaining()}%`}</small>
               </Button>
               <div class="account-menu-separator" />
               <Button

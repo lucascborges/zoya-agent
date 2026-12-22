@@ -88,6 +88,20 @@ import {
 } from "./protocol";
 import { connections, profiles } from "./provider-profiles";
 
+export function customProviderModelOptions(
+  apis: readonly Pick<(typeof connections)[number], "id" | "name" | "modelName" | "providerId">[],
+  opencodeAvailable: boolean,
+): AgentModelOption[] {
+  if (!opencodeAvailable) return [];
+  return apis.map((api) => ({
+    id: `api:${api.id}`,
+    name: `${api.name} · ${api.modelName}`,
+    description: `Custom provider · ${api.providerId} · OpenCode`,
+    defaultReasoningEffort: "medium",
+    supportedReasoningEfforts: ["medium"],
+  }));
+}
+
 interface AgentServiceEvents {
   event: [event: AgentEvent];
 }
@@ -290,7 +304,9 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   }
 
   listModels(): AgentModelOption[] {
-    return structuredClone(this.#models);
+    const models = structuredClone(this.#models);
+    models.push(...customProviderModelOptions(connections, this.#clients.has("opencode")));
+    return models;
   }
 
   async createBot(): Promise<BotSummary> {
@@ -1374,15 +1390,6 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     }
     const discoveredById = new Map(discovered.map((model) => [model.id, model]));
     this.#models = FALLBACK_MODELS.map((fallback) => discoveredById.get(fallback.id) ?? fallback);
-    if (this.#clients.has("opencode"))
-      for (const api of connections)
-        this.#models.push({
-          id: `api:${api.id}`,
-          name: `${api.name} · ${api.model}`,
-          description: "OpenCode",
-          defaultReasoningEffort: "medium",
-          supportedReasoningEfforts: ["medium"],
-        });
   }
 
   async #reconcileUnresolvedDeliveries(): Promise<void> {

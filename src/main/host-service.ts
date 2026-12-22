@@ -54,6 +54,7 @@ interface HostServiceOptions {
   publicReadyTimeoutMs?: number;
   logDirectory?: string;
   getSignedInUser: () => CentralAuthUser;
+  getSignedInUserIfAvailable?: () => CentralAuthUser | null;
   redeemCentralTicket: (ticket: string, serverId: string) => Promise<CentralAuthUser | null>;
   sendTeamInviteEmail: (input: {
     email: string;
@@ -77,6 +78,10 @@ export function buildNamedTunnelArgs(): string[] {
 
 export function buildNamedTunnelEnvironment(token: string, base: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
   return { ...base, TUNNEL_TOKEN: token };
+}
+
+export function localConversationReaderId(user: Pick<CentralAuthUser, "id"> | null): string {
+  return `local-user:${user?.id ?? "anonymous"}`;
 }
 
 export class HostService extends EventEmitter<HostEvents> {
@@ -437,7 +442,10 @@ export class HostService extends EventEmitter<HostEvents> {
   }
 
   #currentAgentReaderId(): string {
-    const accountReaderId = `local-user:${this.#options.getSignedInUser().id}`;
+    const user = this.#options.getSignedInUserIfAvailable
+      ? this.#options.getSignedInUserIfAvailable()
+      : this.#options.getSignedInUser();
+    const accountReaderId = localConversationReaderId(user);
     const memberId = this.#findCurrentMemberId();
     if (!memberId) return accountReaderId;
     this.#options.agents.adoptConversationReads(accountReaderId, memberId);

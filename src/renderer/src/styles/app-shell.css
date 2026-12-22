@@ -2885,6 +2885,13 @@ textarea {
   outline-offset: -2px;
 }
 
+.account-menu-row > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .account-update-row {
   color: var(--zoya-text-primary);
 }
@@ -2905,9 +2912,12 @@ textarea {
 }
 
 .account-menu-row small {
+  max-width: 76px;
+  overflow: hidden;
   color: var(--zoya-text-muted);
   font-size: var(--zoya-text-md);
   font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 

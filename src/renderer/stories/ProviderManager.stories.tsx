@@ -9,7 +9,16 @@ const meta = {
     manage: async () => ({
       windows: true,
       tools: {},
-      apis: [{ id: "demo", name: "API de demonstração", model: "chat", url: "http://localhost:1234/v1" }],
+      apis: [
+        {
+          id: "00000000-0000-4000-8000-000000000001",
+          providerId: "demo",
+          name: "API de demonstração",
+          url: "http://localhost:1234/v1",
+          hasKey: true,
+          models: [{ id: "00000000-0000-4000-8000-000000000002", model: "chat", name: "Chat" }],
+        },
+      ],
     }),
   },
 } satisfies Meta<typeof ProviderManager>;

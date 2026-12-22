@@ -169,9 +169,17 @@ export interface ZoyaDesktopApi {
   getAppInfo: () => Promise<AppInfo>;
   providerManager?: (input: Record<string, string>) => Promise<{
     tools: Record<string, { executable: string; version?: string; home?: string }>;
-    apis: Array<{ id: string; name: string; url: string; model: string }>;
+    apis: Array<{
+      id: string;
+      providerId: string;
+      name: string;
+      url: string;
+      hasKey: boolean;
+      models: Array<{ id: string; model: string; name: string }>;
+    }>;
     windows: boolean;
     connected?: boolean;
+    discoveredModels?: Array<{ model: string; name: string }>;
   }>;
   getSetupState: () => Promise<AppSetupState>;
   saveSetup: (input: SaveSetupInput) => Promise<AppSetupState>;

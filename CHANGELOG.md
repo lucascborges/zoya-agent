@@ -7,9 +7,18 @@ All notable changes to Zoya Agent will be documented here. The project follows
 
 ## [0.1.24] - 2026-12-22
 
+### Added
+
+- Add custom OpenAI-compatible provider connections with model discovery, protected keys, and multiple models.
+
 ### Fixed
 
 - Align the Windows provider sign-in test with Claude Code's interactive first-run flow.
+- Open local OpenCode conversations without requiring a Zoya account sign-in.
+- Show an explicit unavailable state for weekly usage when the provider supplies no usage data.
+- Prevent removing custom provider models that are still assigned to agents.
+- Refresh the Zoya app, window, and taskbar branding with the new logos.
+- Keep account-menu update labels from overlapping their icons.
 
 ## [0.1.23] - 2026-12-22
 

@@ -10,7 +10,7 @@ import type { AgentEvent, BrowserControlState, BrowserTab } from "@zoya/contract
 import { type DynamicRecord, isDynamicRecord, isString } from "@zoya/contracts/runtime-values";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { AgentClient, AgentProvider } from "./agent-client";
-import { AgentService } from "./agent-service";
+import { AgentService, customProviderModelOptions } from "./agent-service";
 import { BotStore } from "./bot-store";
 import { codexPluginOverrides } from "./codex-compatibility";
 import { MailboxStore } from "./mailbox-store";
@@ -51,6 +51,23 @@ afterEach(async () => {
 });
 
 describe.sequential("AgentService", () => {
+  it("only exposes custom models when the OpenCode runtime is initialized", () => {
+    const api = {
+      id: "00000000-0000-4000-8000-000000000001",
+      providerId: "local-llm",
+      name: "Local Server",
+      modelName: "Chat",
+    };
+    expect(customProviderModelOptions([api], false)).toEqual([]);
+    expect(customProviderModelOptions([api], true)).toMatchObject([
+      {
+        id: `api:${api.id}`,
+        name: "Local Server · Chat",
+        description: "Custom provider · local-llm · OpenCode",
+      },
+    ]);
+  });
+
   it("does not surface the skills context-budget notice as an agent error", async () => {
     process.env.ZOYA_FAKE_WARNING = "Skill descriptions were shortened to fit the skills context budget.";
     const { store, mailbox } = stores();

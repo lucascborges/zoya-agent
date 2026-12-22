@@ -154,12 +154,35 @@ const pins = {
 };
 const tool = z.enum(["codex", "claude", "opencode"]);
 const text = z.string().trim().min(1).max(128);
-const custom = z.object({
+const providerId = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,63}$/);
+const customModel = z.object({
+  id: z.string().uuid(),
+  model: z
+    .string()
+    .trim()
+    .min(1)
+    .max(256)
+    .regex(/^[\w.:/@+-]+$/),
   name: text,
-  model: text.regex(/^[\w.:/-]+$/),
-  url: z.string().max(2048).url(),
-  key: z.string().max(8192),
 });
+const custom = z
+  .object({
+    id: z.string().uuid(),
+    providerId: providerId.optional(),
+    name: text,
+    url: z.string().max(2048).url(),
+    key: z.string().max(8192),
+    models: z.array(customModel).min(1).max(100).optional(),
+    // Version 0.1.24 stored one model directly on each connection.
+    model: z
+      .string()
+      .trim()
+      .min(1)
+      .max(256)
+      .regex(/^[\w.:/@+-]+$/)
+      .optional(),
+  })
+  .refine((api) => Boolean(api.models?.length || api.model), "A custom provider must define at least one model.");
 const schema = z.object({
   tools: z.partialRecord(
     tool,
@@ -167,13 +190,30 @@ const schema = z.object({
   ),
   retired: z.array(z.string()).default([]),
   changed: z.array(tool).default([]),
-  apis: z.array(custom.extend({ id: z.string().uuid() })),
+  apis: z.array(custom),
 });
+type StoredApi = {
+  id: string;
+  providerId: string;
+  name: string;
+  url: string;
+  key: string;
+  models: Array<{ id: string; model: string; name: string }>;
+};
+type ProviderManagerData = Omit<z.infer<typeof schema>, "apis"> & { apis: StoredApi[] };
 type ProviderManagerView = {
   tools: z.infer<typeof schema>["tools"];
-  apis: Array<{ id: string; name: string; url: string; model: string }>;
+  apis: Array<{
+    id: string;
+    providerId: string;
+    name: string;
+    url: string;
+    hasKey: boolean;
+    models: Array<{ id: string; model: string; name: string }>;
+  }>;
   windows: boolean;
   connected?: boolean;
+  discoveredModels?: Array<{ model: string; name: string }>;
 };
 export function endpoint(raw: string) {
   const url = new URL(raw);
@@ -201,10 +241,11 @@ export async function providerManager(
   switched: (provider: z.infer<typeof tool>) => void = () => {},
   execute: ProviderCommandRunner = runCommand,
   launchLogin: ProviderLoginLauncher = launchWindowsLogin,
+  modelInUse: (modelIds: string[]) => boolean = () => false,
 ) {
   await mkdir(root, { recursive: true });
   const file = join(root, "settings.json");
-  const data = schema.parse(
+  const parsed = schema.parse(
     JSON.parse(
       await readFile(file, "utf8").catch((e) => {
         if (e.code === "ENOENT") return '{"tools":{},"apis":[]}';
@@ -212,6 +253,32 @@ export async function providerManager(
       }),
     ),
   );
+  const data: ProviderManagerData = {
+    ...parsed,
+    apis: (() => {
+      const usedProviderIds = new Set<string>();
+      return parsed.apis.map((api) => {
+        const derivedId = api.name
+          .toLowerCase()
+          .replace(/[^a-z0-9_-]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .slice(0, 64);
+        const baseId =
+          api.providerId ?? (derivedId && /^[a-z0-9]/.test(derivedId) ? derivedId : `custom-${api.id.slice(0, 8)}`);
+        const nextId = usedProviderIds.has(baseId) ? `${baseId.slice(0, 55)}-${api.id.slice(0, 8)}` : baseId;
+        usedProviderIds.add(nextId);
+        const models = api.models ?? (api.model ? [{ id: api.id, model: api.model, name: api.model }] : []);
+        return {
+          id: api.id,
+          providerId: nextId,
+          name: api.name,
+          url: api.url,
+          key: api.key,
+          models,
+        };
+      });
+    })(),
+  };
   // A running CLI can hold its files open on Windows. Retire only managed binaries on the next startup.
   const retired = [];
   for (const folder of data.retired) {
@@ -233,20 +300,44 @@ export async function providerManager(
   Object.assign(profiles, structuredClone(data.tools));
   if (data.apis.length)
     profiles.opencode = { executable: data.tools.opencode?.executable ?? "", home: join(root, "connections") };
-  for (const api of data.apis)
-    try {
-      connections.push({
-        ...api,
-        url: endpoint(api.url),
-        key: api.key ? storage.decryptString(Buffer.from(api.key, "base64")) : "",
-      });
-    } catch {
-      console.warn("Conexão de API indisponível. Confira o armazenamento seguro.");
-    }
+  const refreshConnections = () => {
+    connections.splice(0, connections.length);
+    if (data.apis.length)
+      profiles.opencode = {
+        executable: data.tools.opencode?.executable ?? profiles.opencode?.executable ?? "",
+        home: join(root, "connections"),
+      };
+    for (const api of data.apis)
+      try {
+        const url = endpoint(api.url);
+        const key = api.key ? storage.decryptString(Buffer.from(api.key, "base64")) : "";
+        for (const model of api.models)
+          connections.push({
+            endpointId: api.id,
+            providerId: api.providerId,
+            id: model.id,
+            name: api.name,
+            modelName: model.name,
+            url,
+            model: model.model,
+            key,
+          });
+      } catch {
+        console.warn("Conexão de API indisponível. Confira o armazenamento seguro.");
+      }
+  };
+  refreshConnections();
   let active: AbortController | undefined;
   const view = (): ProviderManagerView => ({
     tools: data.tools,
-    apis: data.apis.map(({ id, name, model, url }) => ({ id, name, model, url })),
+    apis: data.apis.map(({ id, providerId, name, url, key, models }) => ({
+      id,
+      providerId,
+      name,
+      url,
+      hasKey: Boolean(key),
+      models,
+    })),
     windows: process.platform === "win32" && process.arch === "x64",
   });
   return async (input: unknown) => {
@@ -370,27 +461,87 @@ export async function providerManager(
         }
         // Never return CLI output (which can include account details) over IPC.
         return { ...view(), connected: await checkStatus() };
-      } else if (action === "add" || action === "test") {
-        const api = custom.parse(input);
-        api.url = endpoint(api.url);
-        if (action === "test") {
-          const result = await fetch(`${api.url}/models`, {
-            headers: api.key ? { Authorization: `Bearer ${api.key}` } : {},
-            redirect: "error",
-            signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
-          });
-          if (!result.ok) throw Error(`Consulta de modelos falhou (HTTP ${result.status}).`);
-          const models = z.object({ data: z.array(z.object({ id: z.string() })) }).parse(await result.json());
-          if (!models.data.some((x) => x.id === api.model))
-            throw Error("Modelo ausente na lista. Confira o nome ou salve manualmente.");
-          return view();
-        }
-        if (api.key && !storage.isEncryptionAvailable()) throw Error("Armazenamento seguro indisponível.");
-        next.apis.push({
-          ...api,
-          id: randomUUID(),
-          key: api.key ? storage.encryptString(api.key).toString("base64") : "",
+      } else if (action === "discover") {
+        const api = z.object({ url: z.string().max(2048).url(), key: z.string().max(8192).default("") }).parse(input);
+        const url = endpoint(api.url);
+        const result = await fetch(`${url}/models`, {
+          headers: api.key ? { Authorization: `Bearer ${api.key}` } : {},
+          redirect: "error",
+          signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
         });
+        if (!result.ok) throw Error(`Consulta de modelos falhou (HTTP ${result.status}).`);
+        const response = z
+          .object({ data: z.array(z.object({ id: z.string().trim().min(1), name: z.string().optional() })) })
+          .parse(await result.json());
+        return {
+          ...view(),
+          discoveredModels: response.data.map(({ id, name }) => ({ model: id, name: name?.trim() || id })),
+        };
+      } else if (action === "add" || action === "edit") {
+        const request = z
+          .object({
+            id: z.string().uuid().optional(),
+            providerId: providerId,
+            name: text,
+            url: z.string().max(2048).url(),
+            key: z.string().max(8192).default(""),
+            clearKey: z.preprocess((value) => value === true || value === "true", z.boolean()).default(false),
+            models: z
+              .string()
+              .transform((value, context) => {
+                try {
+                  return JSON.parse(value);
+                } catch {
+                  context.addIssue({ code: "custom", message: "Invalid model list." });
+                  return z.NEVER;
+                }
+              })
+              .pipe(
+                z
+                  .array(z.object({ id: z.string().uuid().optional(), model: z.string(), name: text }))
+                  .min(1)
+                  .max(100),
+              ),
+          })
+          .parse(input);
+        const url = endpoint(request.url);
+        const index = request.id ? next.apis.findIndex((api) => api.id === request.id) : -1;
+        if (action === "edit" && index < 0) throw Error("Provedor personalizado não encontrado.");
+        if (next.apis.some((api, apiIndex) => apiIndex !== index && api.providerId === request.providerId))
+          throw Error("Este ID de provedor já está em uso.");
+        const previous = index >= 0 ? next.apis[index] : undefined;
+        const id = previous?.id ?? randomUUID();
+        const modelIds = new Set<string>();
+        const models = request.models.map((model, modelIndex) => {
+          const parsed = customModel.parse({
+            ...model,
+            id: model.id ?? (modelIndex === 0 ? id : randomUUID()),
+          });
+          if (modelIds.has(parsed.model)) throw Error("Cada ID de modelo deve ser único neste provedor.");
+          modelIds.add(parsed.model);
+          return parsed;
+        });
+        const removedModelIds = previous?.models
+          .filter((model) => !models.some((nextModel) => nextModel.id === model.id))
+          .map((model) => model.id);
+        if (removedModelIds?.length && modelInUse(removedModelIds))
+          throw Error("Troque primeiro o modelo dos agentes que usam este modelo.");
+        if (request.key && !storage.isEncryptionAvailable()) throw Error("Armazenamento seguro indisponível.");
+        const key = request.key
+          ? storage.encryptString(request.key).toString("base64")
+          : request.clearKey
+            ? ""
+            : (previous?.key ?? "");
+        const api: StoredApi = {
+          id,
+          providerId: request.providerId,
+          name: request.name,
+          url,
+          key,
+          models,
+        };
+        if (index >= 0) next.apis[index] = api;
+        else next.apis.push(api);
       } else if (action === "default") {
         const { id } = z.object({ id: z.string().uuid() }).parse(input);
         const index = next.apis.findIndex((api) => api.id === id);
@@ -398,6 +549,10 @@ export async function providerManager(
         next.apis.unshift(...next.apis.splice(index, 1));
       } else if (action === "remove") {
         const { id } = z.object({ id: z.string().uuid() }).parse(input);
+        const api = next.apis.find((entry) => entry.id === id);
+        if (!api) throw Error("Conexão desconhecida.");
+        if (modelInUse(api.models.map((model) => model.id)))
+          throw Error("Troque primeiro o modelo dos agentes que usam este provedor.");
         next.apis = next.apis.filter((api) => api.id !== id);
       } else throw Error("Ação inválida.");
       if (current?.home && next.tools[provider]?.executable !== current.executable) {
@@ -409,6 +564,7 @@ export async function providerManager(
       await writeFile(`${file}.tmp`, JSON.stringify(next), { mode: 0o600 });
       await rename(`${file}.tmp`, file);
       Object.assign(data, next);
+      refreshConnections();
       return view();
     } finally {
       active = undefined;

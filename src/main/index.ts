@@ -16,7 +16,6 @@ import {
   type SendMessageInput,
   type UpdateBotInput,
 } from "@zoya/contracts/ipc";
-import { isDynamicRecord } from "@zoya/contracts/runtime-values";
 import {
   app,
   BrowserWindow,
@@ -895,14 +894,14 @@ if (!hasSingleInstanceLock) {
             if (bot.threadId && store.activeProviderSession(bot.id)?.provider === provider)
               store.database.deactivateProviderSessions(bot.threadId);
         },
+        undefined,
+        undefined,
+        (modelIds) => {
+          const used = new Set(modelIds.map((id) => `api:${id}`));
+          return store.list().some((bot) => used.has(bot.model));
+        },
       );
       handleTrusted(IPC_CHANNELS.providerManager, async (input) => {
-        if (
-          isDynamicRecord(input) &&
-          input.action === "remove" &&
-          store.list().some((bot) => bot.model === `api:${input.id}`)
-        )
-          throw Error("Troque primeiro o modelo dos agentes que usam esta conexão.");
         return manage(input);
       });
       agentService = new AgentService(
@@ -941,6 +940,10 @@ if (!hasSingleInstanceLock) {
         getSignedInUser: () => {
           if (!centralAuthManager) throw new Error("The account service is not ready.");
           return centralAuthManager.getSignedInUser();
+        },
+        getSignedInUserIfAvailable: () => {
+          const authState = centralAuthManager?.getState();
+          return authState?.status === "signed_in" ? authState.user : null;
         },
         redeemCentralTicket: (ticket, serverId) => {
           if (!centralAuthManager) return Promise.resolve(null);

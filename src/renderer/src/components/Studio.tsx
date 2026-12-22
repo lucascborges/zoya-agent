@@ -6,6 +6,8 @@ import { ProviderManager } from "./ProviderManager";
 import { Button, Input } from "./ui";
 import { ArrowRight, Plus, Search, Settings } from "./ui/icons";
 
+const wordmark = new URL("../assets/zoya-wordmark.png", import.meta.url).href;
+
 export type StudioPage = "Central" | "Galeria de Agentes" | "Automações" | "Provedores";
 const pages: StudioPage[] = ["Central", "Galeria de Agentes", "Automações", "Provedores"];
 export function Studio(props: {
@@ -46,7 +48,10 @@ export function Studio(props: {
   return (
     <>
       <header class={["studio-bar window-drag", { "studio-mac": props.mac }]}>
-        <strong class="studio-logo">zoya</strong>
+        <span class="studio-logo" role="img" aria-label="Zoya">
+          <img src={wordmark} alt="" />
+          <img src={wordmark} alt="" aria-hidden="true" />
+        </span>
         <nav class="no-drag" aria-label="Navegação principal">
           <For each={pages}>
             {(page) => (
