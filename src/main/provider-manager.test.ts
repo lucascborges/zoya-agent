@@ -76,19 +76,17 @@ it("stores distinct encrypted connections and reloads them without exposing keys
 it.each([
   {
     provider: "codex" as const,
-    loginArgs: ["login"],
     statusArgs: ["login", "status"],
     statusOutput: "Logged in using ChatGPT for account@example.com",
   },
   {
     provider: "claude" as const,
-    loginArgs: ["auth", "login"],
     statusArgs: ["auth", "status", "--json"],
     statusOutput: JSON.stringify({ loggedIn: true, email: "account@example.com" }),
   },
 ])(
   "runs $provider browser sign-in in its managed profile and hides account output",
-  async ({ provider, loginArgs, statusArgs, statusOutput }) => {
+  async ({ provider, statusArgs, statusOutput }) => {
     const root = await mkdtemp(join(tmpdir(), "zoya-auth-"));
     const home = join(root, "profiles", provider);
     await mkdir(home, { recursive: true });
@@ -115,7 +113,7 @@ it.each([
       expect(result.connected).toBe(true);
       expect(launchLogin).toHaveBeenCalledWith(
         join(root, `${provider}-cli`),
-        loginArgs,
+        providerLoginArgs(provider, "win32"),
         expect.objectContaining({ cwd: home }),
       );
       expect(execute.mock.calls.map(([, args]) => args)).toEqual([statusArgs]);

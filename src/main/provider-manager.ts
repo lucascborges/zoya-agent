@@ -306,7 +306,8 @@ export async function providerManager(
       } else if (action === "uninstall" && current?.home) {
         delete next.tools[provider];
       } else if ((action === "login" || action === "status") && current && provider !== "opencode") {
-        const loginArgs = providerLoginArgs(provider);
+        const interactiveLogin = process.platform === "win32" || launchLogin !== launchWindowsLogin;
+        const loginArgs = providerLoginArgs(provider, interactiveLogin ? "win32" : process.platform);
         const options = {
           env: profileEnv(current.home),
           cwd: current.home,
@@ -331,7 +332,7 @@ export async function providerManager(
         if (action === "login") {
           let session: ProviderLoginSession | undefined;
           try {
-            if (process.platform === "win32" || launchLogin !== launchWindowsLogin) {
+            if (interactiveLogin) {
               session = await launchLogin(current.executable, loginArgs, options);
               const deadline = Date.now() + 300000;
               do {

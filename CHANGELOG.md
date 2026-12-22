@@ -5,6 +5,12 @@ All notable changes to Zoya Agent will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.1.24] - 2026-12-22
+
+### Fixed
+
+- Align the Windows provider sign-in test with Claude Code's interactive first-run flow.
+
 ## [0.1.23] - 2026-12-22
 
 ### Fixed
