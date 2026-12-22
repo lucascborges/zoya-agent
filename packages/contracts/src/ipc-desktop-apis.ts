@@ -171,6 +171,7 @@ export interface ZoyaDesktopApi {
     tools: Record<string, { executable: string; version?: string; home?: string }>;
     apis: Array<{ id: string; name: string; url: string; model: string }>;
     windows: boolean;
+    connected?: boolean;
   }>;
   getSetupState: () => Promise<AppSetupState>;
   saveSetup: (input: SaveSetupInput) => Promise<AppSetupState>;

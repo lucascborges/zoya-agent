@@ -3,7 +3,7 @@ import { createSignal, For, onSettled, Show } from "solid-js";
 import { Button, Input } from "./ui";
 
 type Manage = NonNullable<ZoyaDesktopApi["providerManager"]>;
-export function ProviderManager(props: { manage: Manage; provider: AgentProviderId | null }) {
+export function ProviderManager(props: { manage: Manage; provider: AgentProviderId | null; selectable?: boolean }) {
   const [data, setData] = createSignal<Awaited<ReturnType<Manage>>>();
   const [busy, setBusy] = createSignal("");
   const [notice, setNotice] = createSignal("");
@@ -12,20 +12,36 @@ export function ProviderManager(props: { manage: Manage; provider: AgentProvider
   const [url, setUrl] = createSignal("");
   const [model, setModel] = createSignal("");
   const [key, setKey] = createSignal("");
-  const provider = () => props.provider ?? "codex";
+  const [selected, setSelected] = createSignal<AgentProviderId>("codex");
+  const provider = () => props.provider ?? selected();
+  const labels = { codex: "Codex", claude: "Claude Code", opencode: "OpenCode" };
+  const label = () => labels[provider()];
   const tool = () => data()?.tools[provider()];
   async function act(action: string, id = "") {
     setNotice("");
     setBusy(action);
+    const target = provider();
     try {
-      setData(
-        await props.manage({
-          action,
-          provider: provider(),
-          id,
-          ...(action === "add" || action === "test" ? { name: name(), url: url(), model: model(), key: key() } : {}),
-        }),
-      );
+      const result = await props.manage({
+        action,
+        provider: provider(),
+        id,
+        ...(action === "add" || action === "test" ? { name: name(), url: url(), model: model(), key: key() } : {}),
+      });
+      setData(result);
+      if (target !== provider()) return;
+      if (action === "login" || action === "status") {
+        setNotice(
+          result.connected
+            ? "Conta conectada. Se mudou a instalação, reabra a Zoya para aplicá-la."
+            : "Login não confirmado. Entre pelo navegador e verifique novamente.",
+        );
+        return;
+      }
+      if (action === "install" && target !== "opencode") {
+        setNotice("Instalação verificada. Entre pelo navegador e depois reabra a Zoya.");
+        return;
+      }
       if (action === "add") {
         setName("");
         setUrl("");
@@ -39,7 +55,7 @@ export function ProviderManager(props: { manage: Manage; provider: AgentProvider
             : "Feche e reabra a Zoya para aplicar as alterações.",
         );
     } catch (e) {
-      setNotice(e instanceof Error ? e.message : "Operação indisponível.");
+      if (target === provider()) setNotice(e instanceof Error ? e.message : "Operação indisponível.");
     } finally {
       setBusy("");
       setRemove("");
@@ -50,9 +66,33 @@ export function ProviderManager(props: { manage: Manage; provider: AgentProvider
   });
   return (
     <section class="provider-manager" aria-label="Gerenciar provedores">
-      <strong>
-        Configurar {provider() === "codex" ? "Codex" : provider() === "claude" ? "Claude Code" : "OpenCode"}
-      </strong>
+      <Show when={props.selectable}>
+        <div class="provider-actions">
+          <For each={["codex", "claude", "opencode"] as const}>
+            {(id) => (
+              <Button
+                type="button"
+                aria-pressed={provider() === id ? "true" : "false"}
+                disabled={!!busy()}
+                onClick={() => {
+                  setSelected(id);
+                  setNotice("");
+                  setRemove("");
+                  setKey("");
+                }}
+              >
+                {labels[id]}
+              </Button>
+            )}
+          </For>
+        </div>
+      </Show>
+      <strong>Configurar {label()}</strong>
+      <Show when={data() && !data()?.windows}>
+        <small>
+          A instalação gerenciada está disponível no Windows x64. Neste sistema, use uma instalação existente.
+        </small>
+      </Show>
       <small>
         {tool()
           ? `${tool()?.home ? "Instalação da Zoya" : "Instalação local"} ${tool()?.version ?? ""} · ${tool()?.executable}`
@@ -61,7 +101,7 @@ export function ProviderManager(props: { manage: Manage; provider: AgentProvider
       <div class="provider-actions">
         <Show when={data()?.windows}>
           <Button type="button" size="sm" variant="primary" disabled={!!busy()} onClick={() => void act("install")}>
-            {tool()?.home ? "Reinstalar versão gerenciada" : "Instalação limpa · recomendada"}
+            {tool()?.home ? `Reinstalar ${label()}` : `Instalar ${label()} · recomendado`}
           </Button>
         </Show>
         <Button type="button" size="sm" disabled={!!busy()} onClick={() => void act("local")}>
@@ -82,13 +122,16 @@ export function ProviderManager(props: { manage: Manage; provider: AgentProvider
         </Show>
         <Show when={tool() && provider() !== "opencode"}>
           <Button type="button" size="sm" disabled={!!busy()} onClick={() => void act("login")}>
-            Entrar no navegador
+            Entrar com {provider() === "codex" ? "ChatGPT" : "Claude"} no navegador
+          </Button>
+          <Button type="button" size="sm" disabled={!!busy()} onClick={() => void act("status")}>
+            Verificar login
           </Button>
         </Show>
       </div>
       <small>
-        A cópia gerenciada usa um perfil separado. A instalação local de Codex ou Claude usa suas configurações
-        pessoais.
+        A instalação limpa usa um perfil separado e preserva a conta ao reinstalar. A instalação local de Codex ou
+        Claude usa suas configurações pessoais.
       </small>
       <Show when={provider() === "opencode"}>
         <strong>API personalizada · OpenCode</strong>
@@ -157,7 +200,13 @@ export function ProviderManager(props: { manage: Manage; provider: AgentProvider
       </Show>
       <Show when={busy()}>
         <div class="provider-actions">
-          <span>{busy() === "install" ? "Baixando e verificando…" : "Aguarde…"}</span>
+          <span>
+            {busy() === "install"
+              ? "Baixando e verificando…"
+              : busy() === "login"
+                ? "Conclua o login no navegador. Aguardando confirmação…"
+                : "Aguarde…"}
+          </span>
           <Button type="button" size="xs" onClick={() => void props.manage({ action: "cancel" })}>
             Cancelar
           </Button>

@@ -1,10 +1,10 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { isAgentModel } from "@zoya/contracts/ipc";
 import { afterEach, expect, it, vi } from "vitest";
 import { connections, profileEnv, profiles } from "../backend/provider-profiles";
-import { endpoint, providerManager } from "./provider-manager";
+import { endpoint, type ProviderCommandOptions, type ProviderCommandRunner, providerManager } from "./provider-manager";
 
 const storage = {
   isEncryptionAvailable: () => true,
@@ -59,6 +59,87 @@ it("stores distinct encrypted connections and reloads them without exposing keys
     expect(connections[1].key).toBe("test-key");
     expect((await reload({ action: "remove", id: result.apis[0].id })).apis).toHaveLength(1);
   } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+it.each([
+  {
+    provider: "codex" as const,
+    loginArgs: ["login"],
+    statusArgs: ["login", "status"],
+    statusOutput: "Logged in using ChatGPT for account@example.com",
+  },
+  {
+    provider: "claude" as const,
+    loginArgs: ["auth", "login"],
+    statusArgs: ["auth", "status", "--json"],
+    statusOutput: JSON.stringify({ loggedIn: true, email: "account@example.com" }),
+  },
+])(
+  "runs $provider browser sign-in in its managed profile and hides account output",
+  async ({ provider, loginArgs, statusArgs, statusOutput }) => {
+    const root = await mkdtemp(join(tmpdir(), "zoya-auth-"));
+    const home = join(root, "profiles", provider);
+    await mkdir(home, { recursive: true });
+    await writeFile(
+      join(root, "settings.json"),
+      JSON.stringify({
+        tools: { [provider]: { executable: join(root, `${provider}-cli`), home, version: "1.0.0" } },
+        retired: [],
+        changed: [],
+        apis: [],
+      }),
+    );
+    const execute = vi.fn(async (_file: string, args: string[], _options: ProviderCommandOptions) => ({
+      stdout: args.join(" ") === statusArgs.join(" ") ? statusOutput : "",
+      stderr: "",
+    }));
+    const runCommand: ProviderCommandRunner = execute;
+    try {
+      vi.stubEnv("CODEX_HOME", "personal-codex");
+      vi.stubEnv("ANTHROPIC_API_KEY", "personal-claude-key");
+      const manage = await providerManager(root, storage, async () => undefined, undefined, runCommand);
+      const result = await manage({ action: "login", provider });
+      expect(result.connected).toBe(true);
+      expect(execute.mock.calls.map(([, args]) => args)).toEqual([loginArgs, statusArgs]);
+      const options = execute.mock.calls[0]?.[2];
+      expect(options?.cwd).toBe(home);
+      expect(options?.env?.CODEX_HOME).toBe(join(home, ".codex"));
+      expect(options?.env?.CLAUDE_CONFIG_DIR).toBe(join(home, ".claude"));
+      expect(options?.env?.ANTHROPIC_API_KEY).toBeUndefined();
+      expect(JSON.stringify(result)).not.toContain("account@example.com");
+    } finally {
+      delete profiles[provider];
+      await rm(root, { recursive: true, force: true });
+    }
+  },
+);
+it("reports Claude as disconnected when its status JSON says loggedIn is false", async () => {
+  const root = await mkdtemp(join(tmpdir(), "zoya-auth-status-"));
+  const home = join(root, "profiles", "claude");
+  await mkdir(home, { recursive: true });
+  await writeFile(
+    join(root, "settings.json"),
+    JSON.stringify({
+      tools: { claude: { executable: join(root, "claude-cli"), home, version: "1.0.0" } },
+      retired: [],
+      changed: [],
+      apis: [],
+    }),
+  );
+  const execute = vi.fn(async (_file: string, _args: string[], _options: ProviderCommandOptions) => ({
+    stdout: JSON.stringify({ loggedIn: false, email: "account@example.com" }),
+    stderr: "",
+  }));
+  const runCommand: ProviderCommandRunner = execute;
+  try {
+    const manage = await providerManager(root, storage, async () => undefined, undefined, runCommand);
+    const result = await manage({ action: "status", provider: "claude" });
+    expect(result.connected).toBe(false);
+    expect(execute).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(result)).not.toContain("account@example.com");
+  } finally {
+    delete profiles.claude;
     await rm(root, { recursive: true, force: true });
   }
 });

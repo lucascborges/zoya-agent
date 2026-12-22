@@ -2,11 +2,12 @@ import type { QueueSnapshot } from "@zoya/contracts/ipc";
 import { createSignal, For, Show } from "solid-js";
 import type { BotProfile } from "../data";
 import { AgentAvatar } from "./AgentAvatar";
+import { ProviderManager } from "./ProviderManager";
 import { Button, Input } from "./ui";
 import { ArrowRight, Plus, Search, Settings } from "./ui/icons";
 
-export type StudioPage = "Central" | "Galeria de Agentes" | "Automações";
-const pages: StudioPage[] = ["Central", "Galeria de Agentes", "Automações"];
+export type StudioPage = "Central" | "Galeria de Agentes" | "Automações" | "Provedores";
+const pages: StudioPage[] = ["Central", "Galeria de Agentes", "Automações", "Provedores"];
 export function Studio(props: {
   page: StudioPage;
   mac: boolean;
@@ -72,7 +73,21 @@ export function Studio(props: {
           </Button>
         </div>
       </header>
-      <Show when={props.page !== "Central"}>
+      <Show when={props.page === "Provedores"}>
+        <main class="studio-page" aria-label="Provedores">
+          <div class="studio-content studio-providers">
+            <h1>Provedores de IA</h1>
+            <p>Instale e conecte as ferramentas neste computador. Escolha o modelo de cada agente na conversa.</p>
+            <Show
+              when={window.zoya?.providerManager}
+              fallback={<p>Abra a Zoya para desktop para gerenciar provedores.</p>}
+            >
+              {(manage) => <ProviderManager manage={manage()} provider={null} selectable />}
+            </Show>
+          </div>
+        </main>
+      </Show>
+      <Show when={props.page === "Galeria de Agentes" || props.page === "Automações"}>
         <main class="studio-page" aria-label={props.page}>
           <div class="studio-content">
             <Show

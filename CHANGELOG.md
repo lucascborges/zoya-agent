@@ -5,6 +5,12 @@ All notable changes to Zoya Agent will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.1.21] - 2026-12-22
+
+### Added
+
+- Add a Providers tab to install managed Codex and Claude Code, sign in through their browser flows, and verify account status.
+
 ## [0.1.20] - 2026-12-22
 
 ### Fixed

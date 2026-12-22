@@ -8,6 +8,23 @@ import { resolveClaudeCli, resolveCodexCli, resolveOpenCodeCli } from "../backen
 import { connections, profileEnv, profiles } from "../backend/provider-profiles";
 
 const run = promisify(execFile);
+export type ProviderCommandOptions = {
+  cwd?: string;
+  env?: NodeJS.ProcessEnv;
+  signal?: AbortSignal;
+  timeout?: number;
+  windowsHide?: boolean;
+  maxBuffer?: number;
+};
+export type ProviderCommandRunner = (
+  file: string,
+  args: string[],
+  options: ProviderCommandOptions,
+) => Promise<{ stdout: string; stderr: string }>;
+const runCommand: ProviderCommandRunner = async (file, args, options) => {
+  const result = await run(file, args, options);
+  return { stdout: String(result.stdout), stderr: String(result.stderr) };
+};
 const pins = {
   opencode: {
     url: "https://registry.npmjs.org/opencode-windows-x64/-/opencode-windows-x64-1.19.6.tgz",
@@ -45,6 +62,12 @@ const schema = z.object({
   changed: z.array(tool).default([]),
   apis: z.array(custom.extend({ id: z.string().uuid() })),
 });
+type ProviderManagerView = {
+  tools: z.infer<typeof schema>["tools"];
+  apis: Array<{ id: string; name: string; url: string; model: string }>;
+  windows: boolean;
+  connected?: boolean;
+};
 export function endpoint(raw: string) {
   const url = new URL(raw);
   if (
@@ -69,6 +92,7 @@ export async function providerManager(
   },
   choose: () => Promise<string | undefined>,
   switched: (provider: z.infer<typeof tool>) => void = () => {},
+  execute: ProviderCommandRunner = runCommand,
 ) {
   await mkdir(root, { recursive: true });
   const file = join(root, "settings.json");
@@ -112,7 +136,7 @@ export async function providerManager(
       console.warn("Conexão de API indisponível. Confira o armazenamento seguro.");
     }
   let active: AbortController | undefined;
-  const view = () => ({
+  const view = (): ProviderManagerView => ({
     tools: data.tools,
     apis: data.apis.map(({ id, name, model, url }) => ({ id, name, model, url })),
     windows: process.platform === "win32" && process.arch === "x64",
@@ -145,14 +169,15 @@ export async function providerManager(
         if (createHash("sha256").update(bytes).digest("hex") !== pin.hash) throw Error("Download inválido.");
         const archive = join(stage, "download.tgz");
         await writeFile(archive, bytes);
-        await run(join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe"), ["-xf", archive, "-C", stage], {
-          signal,
-          timeout: 120000,
-        });
+        await execute(
+          join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe"),
+          ["-xf", archive, "-C", stage],
+          { signal, timeout: 120000 },
+        );
         await rm(archive);
         const home = join(root, "profiles", provider);
         await mkdir(home, { recursive: true });
-        const result = await run(join(stage, pin.file), ["--version"], {
+        const result = await execute(join(stage, pin.file), ["--version"], {
           cwd: home,
           env: profileEnv(home),
           signal,
@@ -172,16 +197,37 @@ export async function providerManager(
         next.tools[provider] = { executable: cli.executable, version: cli.version };
       } else if (action === "uninstall" && current?.home) {
         delete next.tools[provider];
-      } else if (action === "login" && current && provider !== "opencode") {
-        await run(current.executable, provider === "codex" ? ["login"] : ["auth", "login"], {
+      } else if ((action === "login" || action === "status") && current && provider !== "opencode") {
+        const options = {
           env: profileEnv(current.home),
           cwd: current.home,
           signal,
-          timeout: 180000,
-          windowsHide: false,
-        }).catch(() => {
-          throw Error("Não foi possível concluir o login. Verifique o navegador.");
-        });
+          windowsHide: true,
+          maxBuffer: 128 * 1024,
+        };
+        if (action === "login") {
+          await execute(current.executable, provider === "codex" ? ["login"] : ["auth", "login"], {
+            ...options,
+            timeout: 300000,
+          }).catch(() => {
+            throw Error(
+              signal.aborted ? "Login cancelado." : "Não foi possível concluir o login. Verifique o navegador.",
+            );
+          });
+        }
+        // Never return CLI output (which can include account details) over IPC.
+        try {
+          const { stdout } = await execute(
+            current.executable,
+            provider === "codex" ? ["login", "status"] : ["auth", "status", "--json"],
+            { ...options, timeout: 15000 },
+          );
+          return { ...view(), connected: provider === "codex" || JSON.parse(stdout).loggedIn === true };
+        } catch (error) {
+          if (signal.aborted) throw Error("Verificação cancelada.");
+          if (error instanceof Error && "code" in error && error.code === 1) return { ...view(), connected: false };
+          throw Error("Não foi possível verificar a conta. Confira a instalação.");
+        }
       } else if (action === "add" || action === "test") {
         const api = custom.parse(input);
         api.url = endpoint(api.url);

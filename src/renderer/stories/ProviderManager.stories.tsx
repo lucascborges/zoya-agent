@@ -15,4 +15,4 @@ const meta = {
 } satisfies Meta<typeof ProviderManager>;
 export default meta;
 export const Custom: StoryObj<typeof meta> = {};
-export const Clean: StoryObj<typeof meta> = { args: { provider: "codex" } };
+export const Clean: StoryObj<typeof meta> = { args: { provider: null, selectable: true } };

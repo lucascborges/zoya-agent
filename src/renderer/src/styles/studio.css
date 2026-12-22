@@ -665,3 +665,24 @@
     padding-inline: 8px;
   }
 }
+
+.studio-content.studio-providers {
+  max-width: 760px;
+}
+.studio-providers .provider-actions button:is([aria-pressed="true"], [data-variant="primary"]) {
+  color: var(--studio-night);
+  background: var(--studio-primary);
+}
+.studio-bar nav {
+  min-width: 0;
+  overflow-x: auto;
+}
+.studio-bar nav button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+@media (max-width: 620px) {
+  .studio-bar nav {
+    justify-content: safe center;
+  }
+}
