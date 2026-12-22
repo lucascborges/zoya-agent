@@ -5,6 +5,12 @@ All notable changes to Zoya Agent will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.1.23] - 2026-12-22
+
+### Fixed
+
+- Launch Codex and Claude Code browser sign-in in a visible Windows terminal and detect successful authentication.
+
 ## [0.1.22] - 2026-12-22
 
 ## [0.1.21] - 2026-12-22

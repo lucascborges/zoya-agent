@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
@@ -21,10 +21,117 @@ export type ProviderCommandRunner = (
   args: string[],
   options: ProviderCommandOptions,
 ) => Promise<{ stdout: string; stderr: string }>;
+export interface ProviderLoginSession {
+  stop: () => Promise<void>;
+}
+export type ProviderLoginLauncher = (
+  file: string,
+  args: string[],
+  options: ProviderCommandOptions,
+) => Promise<ProviderLoginSession>;
+export function providerLoginArgs(provider: "codex" | "claude", platform = process.platform): string[] {
+  if (provider === "codex") return ["login"];
+  return platform === "win32" ? [] : ["auth", "login"];
+}
 const runCommand: ProviderCommandRunner = async (file, args, options) => {
   const result = await run(file, args, options);
   return { stdout: String(result.stdout), stderr: String(result.stderr) };
 };
+export const launchWindowsLogin: ProviderLoginLauncher = async (file, args, options) => {
+  if (process.platform !== "win32") throw Error("Login em janela separada disponível no Windows.");
+  if (options.signal?.aborted) throw Error("Login cancelado.");
+  const command = /\.(cmd|bat)$/i.test(file)
+    ? `if ($arguments.Count -gt 0) {
+  $commandLine = ('"{0}" {1}' -f $executable, ($arguments -join ' '))
+} else {
+  $commandLine = ('"{0}"' -f $executable)
+}
+$process = Start-Process -FilePath $env:ComSpec -ArgumentList @('/d', '/k', $commandLine) -WorkingDirectory $workingDirectory -PassThru -WindowStyle Normal`
+    : `if ($arguments.Count -gt 0) {
+  $process = Start-Process -FilePath $executable -ArgumentList $arguments -WorkingDirectory $workingDirectory -PassThru -WindowStyle Normal
+} else {
+  $process = Start-Process -FilePath $executable -WorkingDirectory $workingDirectory -PassThru -WindowStyle Normal
+}`;
+  const script = [
+    "$ErrorActionPreference = 'Stop'",
+    `$executable = '${file.replaceAll("'", "''")}'`,
+    `$workingDirectory = '${(options.cwd ?? process.cwd()).replaceAll("'", "''")}'`,
+    `$arguments = @(${args.map((arg) => `'${arg.replaceAll("'", "''")}'`).join(", ")})`,
+    command,
+    "[Console]::Out.WriteLine($process.Id)",
+  ].join("\n");
+  const encoded = Buffer.from(script, "utf16le").toString("base64");
+  const child = spawn("powershell.exe", ["-NoLogo", "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded], {
+    cwd: options.cwd,
+    env: options.env,
+    windowsHide: true,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  const started = await new Promise<number>((resolve, reject) => {
+    let stdout = "";
+    let stderr = "";
+    const abort = () => child.kill();
+    options.signal?.addEventListener("abort", abort, { once: true });
+    child.stdout.setEncoding("utf8").on("data", (chunk: string) => {
+      stdout = `${stdout}${chunk}`.slice(-4096);
+    });
+    child.stderr.setEncoding("utf8").on("data", (chunk: string) => {
+      stderr = `${stderr}${chunk}`.slice(-4096);
+    });
+    child.once("error", (error) => reject(error));
+    child.once("close", (code) => {
+      options.signal?.removeEventListener("abort", abort);
+      if (options.signal?.aborted) {
+        reject(Error("Login cancelado."));
+        return;
+      }
+      const pid = Number(stdout.trim());
+      if (code !== 0 || !Number.isSafeInteger(pid) || pid <= 0) {
+        reject(Error(stderr.trim() || "Não foi possível abrir a janela de autenticação."));
+        return;
+      }
+      resolve(pid);
+    });
+  });
+  return {
+    stop: async () => {
+      try {
+        await run(join(process.env.SystemRoot ?? "C:\\Windows", "System32", "taskkill.exe"), [
+          "/PID",
+          String(started),
+          "/T",
+          "/F",
+        ]);
+      } catch (error) {
+        if (
+          error instanceof Error &&
+          "code" in error &&
+          error.code === 128 &&
+          "stderr" in error &&
+          /not found|no running instance/i.test(String(error.stderr))
+        )
+          return;
+        throw error;
+      }
+    },
+  };
+};
+function waitForLogin(signal: AbortSignal, milliseconds: number): Promise<void> {
+  if (signal.aborted) return Promise.reject(Error("Login cancelado."));
+  return new Promise((resolve, reject) => {
+    const finish = () => {
+      signal.removeEventListener("abort", cancel);
+      resolve();
+    };
+    const timer = setTimeout(finish, milliseconds);
+    const cancel = () => {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", cancel);
+      reject(Error("Login cancelado."));
+    };
+    signal.addEventListener("abort", cancel, { once: true });
+  });
+}
 const pins = {
   opencode: {
     url: "https://registry.npmjs.org/opencode-windows-x64/-/opencode-windows-x64-1.19.6.tgz",
@@ -93,6 +200,7 @@ export async function providerManager(
   choose: () => Promise<string | undefined>,
   switched: (provider: z.infer<typeof tool>) => void = () => {},
   execute: ProviderCommandRunner = runCommand,
+  launchLogin: ProviderLoginLauncher = launchWindowsLogin,
 ) {
   await mkdir(root, { recursive: true });
   const file = join(root, "settings.json");
@@ -198,6 +306,7 @@ export async function providerManager(
       } else if (action === "uninstall" && current?.home) {
         delete next.tools[provider];
       } else if ((action === "login" || action === "status") && current && provider !== "opencode") {
+        const loginArgs = providerLoginArgs(provider);
         const options = {
           env: profileEnv(current.home),
           cwd: current.home,
@@ -205,29 +314,61 @@ export async function providerManager(
           windowsHide: true,
           maxBuffer: 128 * 1024,
         };
-        if (action === "login") {
-          await execute(current.executable, provider === "codex" ? ["login"] : ["auth", "login"], {
-            ...options,
-            timeout: 300000,
-          }).catch(() => {
-            throw Error(
-              signal.aborted ? "Login cancelado." : "Não foi possível concluir o login. Verifique o navegador.",
+        const checkStatus = async () => {
+          try {
+            const { stdout } = await execute(
+              current.executable,
+              provider === "codex" ? ["login", "status"] : ["auth", "status", "--json"],
+              { ...options, timeout: 15000 },
             );
-          });
+            return provider === "codex" || JSON.parse(stdout).loggedIn === true;
+          } catch (error) {
+            if (signal.aborted) throw Error("Verificação cancelada.");
+            if (error instanceof Error && "code" in error && error.code === 1) return false;
+            throw Error("Não foi possível verificar a conta. Confira a instalação.");
+          }
+        };
+        if (action === "login") {
+          let session: ProviderLoginSession | undefined;
+          try {
+            if (process.platform === "win32" || launchLogin !== launchWindowsLogin) {
+              session = await launchLogin(current.executable, loginArgs, options);
+              const deadline = Date.now() + 300000;
+              do {
+                if (await checkStatus()) {
+                  if (provider === "claude") {
+                    await session.stop();
+                    session = undefined;
+                  }
+                  return { ...view(), connected: true };
+                }
+                if (Date.now() >= deadline) {
+                  await session.stop();
+                  session = undefined;
+                  return { ...view(), connected: false };
+                }
+                await waitForLogin(signal, 2000);
+              } while (!signal.aborted);
+            } else {
+              await execute(current.executable, loginArgs, {
+                ...options,
+                timeout: 300000,
+              });
+            }
+          } catch (error) {
+            throw Error(
+              signal.aborted
+                ? "Login cancelado."
+                : error instanceof Error && error.message
+                  ? error.message
+                  : "Não foi possível concluir o login. Verifique o navegador.",
+            );
+          } finally {
+            if (signal.aborted && session) await session.stop();
+          }
         }
         // Never return CLI output (which can include account details) over IPC.
-        try {
-          const { stdout } = await execute(
-            current.executable,
-            provider === "codex" ? ["login", "status"] : ["auth", "status", "--json"],
-            { ...options, timeout: 15000 },
-          );
-          return { ...view(), connected: provider === "codex" || JSON.parse(stdout).loggedIn === true };
-        } catch (error) {
-          if (signal.aborted) throw Error("Verificação cancelada.");
-          if (error instanceof Error && "code" in error && error.code === 1) return { ...view(), connected: false };
-          throw Error("Não foi possível verificar a conta. Confira a instalação.");
-        }
+        return { ...view(), connected: await checkStatus() };
       } else if (action === "add" || action === "test") {
         const api = custom.parse(input);
         api.url = endpoint(api.url);

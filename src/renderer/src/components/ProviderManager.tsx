@@ -204,7 +204,7 @@ export function ProviderManager(props: { manage: Manage; provider: AgentProvider
             {busy() === "install"
               ? "Baixando e verificando…"
               : busy() === "login"
-                ? "Conclua o login no navegador. Aguardando confirmação…"
+                ? "Conclua o login na janela aberta; a Zoya verificará quando terminar…"
                 : "Aguarde…"}
           </span>
           <Button type="button" size="xs" onClick={() => void props.manage({ action: "cancel" })}>

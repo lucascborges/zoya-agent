@@ -7,7 +7,7 @@
 No computador que executa os agentes, abra **Providers & permissions** na barra lateral ou escolha a configuração local nas boas-vindas. Selecione Codex, Claude ou OpenCode. Ao salvar, esse provedor passa a ser o padrão de novos agentes.
 
 1. No Windows x64, escolha **Instalação limpa** para baixar a versão fixada pela Zoya. Para aproveitar um programa existente, use **Detectar instalada** ou **Localizar arquivo**. OpenCode requer executável nativo.
-2. Para Codex e Claude, use **Entrar no navegador** e conclua o login. Contas existentes continuam disponíveis ao manter o perfil local.
+2. Para Codex e Claude, use **Entrar no navegador**. No Windows, a Zoya abre uma janela de terminal para iniciar o fluxo oficial da ferramenta; conclua o login no navegador e a Zoya detectará a conta conectada. Para Claude, a primeira execução inicia o login da conta.
 3. Para OpenCode, informe nome, endereço base da API (inclua o caminho da versão, por exemplo `http://127.0.0.1:1234/v1`), modelo e chave quando exigida. **Consultar modelos** confere o identificador em `GET /models`. Salvar manualmente é possível quando o servidor não fornece essa lista. Só uma mensagem real confirma compatibilidade com respostas progressivas e chamadas de ferramentas.
 4. Escolha a conexão padrão do OpenCode. Feche completamente e reabra a Zoya após alterar instalações ou conexões. No seletor de cada agente, escolha o modelo. Mensagens reais podem gerar cobranças no serviço escolhido.
 

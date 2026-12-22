@@ -1,16 +1,27 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { isAgentModel } from "@zoya/contracts/ipc";
 import { afterEach, expect, it, vi } from "vitest";
 import { connections, profileEnv, profiles } from "../backend/provider-profiles";
-import { endpoint, type ProviderCommandOptions, type ProviderCommandRunner, providerManager } from "./provider-manager";
+import {
+  endpoint,
+  launchWindowsLogin,
+  type ProviderCommandOptions,
+  type ProviderCommandRunner,
+  providerLoginArgs,
+  providerManager,
+} from "./provider-manager";
 
 const storage = {
   isEncryptionAvailable: () => true,
   encryptString: (value: string) => Buffer.from(value.split("").reverse().join("")),
   decryptString: (value: Buffer) => value.toString().split("").reverse().join(""),
 };
+it("uses the first-run browser sign-in for Claude on Windows", () => {
+  expect(providerLoginArgs("claude", "win32")).toEqual([]);
+  expect(providerLoginArgs("codex", "win32")).toEqual(["login"]);
+});
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
@@ -95,13 +106,19 @@ it.each([
       stderr: "",
     }));
     const runCommand: ProviderCommandRunner = execute;
+    const launchLogin = vi.fn(async () => ({ stop: async () => undefined }));
     try {
       vi.stubEnv("CODEX_HOME", "personal-codex");
       vi.stubEnv("ANTHROPIC_API_KEY", "personal-claude-key");
-      const manage = await providerManager(root, storage, async () => undefined, undefined, runCommand);
+      const manage = await providerManager(root, storage, async () => undefined, undefined, runCommand, launchLogin);
       const result = await manage({ action: "login", provider });
       expect(result.connected).toBe(true);
-      expect(execute.mock.calls.map(([, args]) => args)).toEqual([loginArgs, statusArgs]);
+      expect(launchLogin).toHaveBeenCalledWith(
+        join(root, `${provider}-cli`),
+        loginArgs,
+        expect.objectContaining({ cwd: home }),
+      );
+      expect(execute.mock.calls.map(([, args]) => args)).toEqual([statusArgs]);
       const options = execute.mock.calls[0]?.[2];
       expect(options?.cwd).toBe(home);
       expect(options?.env?.CODEX_HOME).toBe(join(home, ".codex"));
@@ -143,6 +160,38 @@ it("reports Claude as disconnected when its status JSON says loggedIn is false",
     await rm(root, { recursive: true, force: true });
   }
 });
+it.runIf(process.platform === "win32" && process.arch === "x64")(
+  "opens a separate interactive Windows console for provider login",
+  async () => {
+    const root = await mkdtemp(join(tmpdir(), "Zoya provider login "));
+    const marker = join(root, "started.txt");
+    const executable = join(root, "fake-login.cmd");
+    await writeFile(executable, `@echo off\r\necho started>"${marker}"\r\nexit /b 0\r\n`);
+    let session: Awaited<ReturnType<typeof launchWindowsLogin>> | undefined;
+    try {
+      session = await launchWindowsLogin(executable, ["login"], {
+        cwd: root,
+        env: process.env,
+        windowsHide: true,
+      });
+      let started = false;
+      for (let attempt = 0; attempt < 50; attempt += 1) {
+        try {
+          await access(marker);
+          started = true;
+          break;
+        } catch {
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+      }
+      expect(started).toBe(true);
+    } finally {
+      await session?.stop();
+      await rm(root, { recursive: true, force: true, maxRetries: 3 });
+    }
+  },
+  30_000,
+);
 it.runIf(process.platform === "win32" && process.arch === "x64" && process.env.ZOYA_WINDOWS_PROVIDER_SMOKE === "1")(
   "downloads, validates and retires Windows binaries in a disposable root",
   async () => {
