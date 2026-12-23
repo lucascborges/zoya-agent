@@ -5,12 +5,18 @@ All notable changes to Zoya Agent will be documented here. The project follows
 
 ## [Unreleased]
 
-## [0.1.26] - 2026-12-23
+## [0.1.27] - 2026-12-23
 
 ### Fixed
 
 - Restore missing user messages and assistant replies in the chat when conversation updates are delayed.
 - Start installed agent providers and refresh their model catalogs in parallel.
+
+## [0.1.26] - 2026-12-23
+
+### Fixed
+
+- Keep the desktop responsive while loading large conversation histories from Codex.
 
 ## [0.1.25] - 2026-12-23
 
