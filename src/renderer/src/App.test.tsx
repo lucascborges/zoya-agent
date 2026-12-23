@@ -1839,6 +1839,22 @@ describe("Zoya connected desktop shell", () => {
   it("queues from the composer and clears only after success", async () => {
     render(() => <App />);
     await confirmOnboardingModel();
+    await waitFor(() => expect(window.zoya.agent.readConversation).toHaveBeenCalledOnce());
+    vi.mocked(window.zoya.agent.readConversation).mockResolvedValueOnce({
+      botId: "chief",
+      threadId: "thread-chief",
+      activeTurnId: null,
+      revision: 1,
+      messages: [
+        {
+          id: "delivery-1",
+          author: "user",
+          text: "Run this Monday",
+          createdAt: "2026-12-23T05:00:00.000Z",
+          status: "completed",
+        },
+      ],
+    });
     const composer = await screen.findByRole("textbox", { name: "Message Chief" });
     composer.textContent = "Run this Monday";
     await fireEvent.input(composer);
@@ -1850,6 +1866,8 @@ describe("Zoya connected desktop shell", () => {
         attachmentDraftIds: [],
       }),
     );
+    await waitFor(() => expect(window.zoya.agent.readConversation).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText("Run this Monday")).toBeInTheDocument();
     await waitFor(() =>
       expect(window.zoya.agent.markConversationRead).toHaveBeenCalledWith({
         botId: "chief",
@@ -3110,7 +3128,7 @@ describe("Zoya connected desktop shell", () => {
       expect(screen.getAllByText("Olá! Como posso ajudar?").some((reply) => reply.closest(".bot-bubble"))).toBe(true),
     );
     expect(screen.getByText("Oi")).toBeInTheDocument();
-    expect(window.zoya.agent.readConversation).toHaveBeenCalledTimes(2);
+    expect(window.zoya.agent.readConversation).toHaveBeenCalledTimes(3);
   });
 
   it("reloads a completed turn when its streamed reply arrived without the user message", async () => {

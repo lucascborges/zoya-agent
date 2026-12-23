@@ -590,10 +590,7 @@ export function App() {
         setPendingPrompts((current) => ({ ...current, [event.botId]: undefined }));
         setPendingApprovals((current) => ({ ...current, [event.botId]: undefined }));
         if (event.status === "completed") markReplyCompleted(event.botId);
-        if (
-          event.status === "completed" &&
-          (!hasTurnReply(event.botId, event.turnId) || !hasTurnUserMessage(event.botId, event.turnId))
-        ) {
+        if (event.status === "completed") {
           refreshAgentConversation(event.botId);
         }
         return;
@@ -784,26 +781,6 @@ export function App() {
     } else if (readState) {
       applyConversationReadState(botId, readStateForMessages(readState, snapshot.messages));
     }
-  }
-
-  function hasTurnReply(botId: string, turnId: string): boolean {
-    const liveReply = liveMessages()[botId]?.some(
-      (message) => message.turnId === turnId && message.author === "bot" && message.kind !== "thinking",
-    );
-    const pendingReply = pendingConversationSnapshots
-      .get(botId)
-      ?.snapshot.messages.some(
-        (message) => message.turnId === turnId && message.author === "assistant" && message.itemType !== "commentary",
-      );
-    return Boolean(liveReply || pendingReply);
-  }
-
-  function hasTurnUserMessage(botId: string, turnId: string): boolean {
-    const liveMessage = liveMessages()[botId]?.some((message) => message.turnId === turnId && message.author === "you");
-    const pendingMessage = pendingConversationSnapshots
-      .get(botId)
-      ?.snapshot.messages.some((message) => message.turnId === turnId && message.author === "user");
-    return Boolean(liveMessage || pendingMessage);
   }
 
   async function createAgent() {
@@ -1144,6 +1121,7 @@ export function App() {
         ...(replyToMessageId ? { replyToMessageId } : {}),
       });
       setUiErrors((current) => ({ ...current, [botId]: [] }));
+      refreshAgentConversation(botId);
       const delivery = receipt.deliveries.find((item) => item.recipientBotId === botId);
       try {
         if (delivery) await markAgentMessagesRead(botId, delivery.id);

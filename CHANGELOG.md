@@ -5,6 +5,12 @@ All notable changes to Zoya Agent will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.1.28] - 2026-12-23
+
+### Fixed
+
+- Refresh the chat history after sending a message and whenever an agent turn completes.
+
 ## [0.1.27] - 2026-12-23
 
 ### Fixed
