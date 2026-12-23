@@ -5,6 +5,12 @@ All notable changes to Zoya Agent will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.1.25] - 2026-12-23
+
+### Fixed
+
+- Reload the conversation when a completed assistant reply is missing from the chat.
+
 ## [0.1.24] - 2026-12-22
 
 ### Added

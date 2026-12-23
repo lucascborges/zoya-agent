@@ -590,6 +590,12 @@ export function App() {
         setPendingPrompts((current) => ({ ...current, [event.botId]: undefined }));
         setPendingApprovals((current) => ({ ...current, [event.botId]: undefined }));
         if (event.status === "completed") markReplyCompleted(event.botId);
+        if (event.status === "completed" && !hasTurnReply(event.botId, event.turnId)) {
+          void window.zoya.agent
+            .readConversation(event.botId)
+            .then((snapshot) => scheduleConversation(snapshot, isAgentChatOpen(event.botId)))
+            .catch((error) => appendUiError(event.botId, error, "Load failed"));
+        }
         return;
       case "prompt":
         setPendingPrompts((current) => ({ ...current, [event.botId]: event }));
@@ -761,6 +767,18 @@ export function App() {
     } else if (readState) {
       applyConversationReadState(botId, readStateForMessages(readState, snapshot.messages));
     }
+  }
+
+  function hasTurnReply(botId: string, turnId: string): boolean {
+    const liveReply = liveMessages()[botId]?.some(
+      (message) => message.turnId === turnId && message.author === "bot" && message.kind !== "thinking",
+    );
+    const pendingReply = pendingConversationSnapshots
+      .get(botId)
+      ?.snapshot.messages.some(
+        (message) => message.turnId === turnId && message.author === "assistant" && message.itemType !== "commentary",
+      );
+    return Boolean(liveReply || pendingReply);
   }
 
   async function createAgent() {

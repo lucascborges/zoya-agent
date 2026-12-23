@@ -3048,6 +3048,65 @@ describe("Zoya connected desktop shell", () => {
     });
   });
 
+  it("reloads a completed reply when its conversation event was missed", async () => {
+    vi.mocked(window.zoya.agent.readConversation)
+      .mockResolvedValueOnce({
+        botId: "chief",
+        threadId: "thread-chief",
+        activeTurnId: null,
+        revision: 1,
+        messages: [],
+      })
+      .mockResolvedValue({
+        botId: "chief",
+        threadId: "thread-chief",
+        activeTurnId: null,
+        revision: 2,
+        messages: [
+          {
+            id: "delivery-oi",
+            turnId: "turn-oi",
+            author: "user",
+            text: "Oi",
+            createdAt: "2026-12-23T00:21:00.000Z",
+            status: "completed",
+          },
+          {
+            id: "reply-oi",
+            turnId: "turn-oi",
+            author: "assistant",
+            text: "Olá! Como posso ajudar?",
+            createdAt: "2026-12-23T00:21:01.000Z",
+            status: "completed",
+          },
+        ],
+      });
+
+    render(() => <App />);
+    await screen.findByRole("heading", { name: "Chief" });
+    await waitFor(() => expect(window.zoya.agent.readConversation).toHaveBeenCalledOnce());
+
+    emitAgentEvent?.({
+      type: "bots-changed",
+      bots: BOTS.map((bot) => (bot.id === "chief" ? { ...bot, preview: "Olá! Como posso ajudar?" } : bot)),
+    });
+    expect(screen.getByText("Olá! Como posso ajudar?").closest(".bot-row-preview")).toBeInTheDocument();
+
+    emitAgentEvent?.({
+      type: "turn-completed",
+      botId: "chief",
+      threadId: "thread-chief",
+      turnId: "turn-oi",
+      status: "completed",
+    });
+
+    await waitFor(() =>
+      expect(screen.getAllByText("Olá! Como posso ajudar?").some((reply) => reply.closest(".bot-bubble"))).toBe(true),
+    );
+    expect(screen.getByText("Oi")).toBeInTheDocument();
+    expect(window.zoya.agent.readConversation).toHaveBeenCalledTimes(2);
+  });
+
   it("persists settings and opens managed attachment actions", async () => {
     render(() => <App />);
     await fireEvent.click(await screen.findByRole("button", { name: "View agent settings" }));
