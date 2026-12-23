@@ -25,7 +25,7 @@
     "@zoya/contracts": "workspace:*",
     "@solidjs/signals": "2.0.0-rc.0",
     "@solidjs/web": "2.0.0-rc.0",
-    "@tanstack/solid-router": "2.0.0-rc.0",
+    "@tanstack/solid-router": "2.0.0-rc.12",
     "@tanstack/solid-start": "2.0.0-rc.0",
     "solid-js": "2.0.0-rc.0"
   },
