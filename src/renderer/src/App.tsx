@@ -557,7 +557,7 @@ export function App() {
         setAccountUsage(event.usage);
         return;
       case "bots-changed":
-        applyStoredBots(event.bots);
+        handleBotsChanged(event.bots);
         return;
       case "conversation":
         scheduleConversation(event.snapshot, isAgentChatOpen(event.snapshot.botId));
@@ -590,11 +590,11 @@ export function App() {
         setPendingPrompts((current) => ({ ...current, [event.botId]: undefined }));
         setPendingApprovals((current) => ({ ...current, [event.botId]: undefined }));
         if (event.status === "completed") markReplyCompleted(event.botId);
-        if (event.status === "completed" && !hasTurnReply(event.botId, event.turnId)) {
-          void window.zoya.agent
-            .readConversation(event.botId)
-            .then((snapshot) => scheduleConversation(snapshot, isAgentChatOpen(event.botId)))
-            .catch((error) => appendUiError(event.botId, error, "Load failed"));
+        if (
+          event.status === "completed" &&
+          (!hasTurnReply(event.botId, event.turnId) || !hasTurnUserMessage(event.botId, event.turnId))
+        ) {
+          refreshAgentConversation(event.botId);
         }
         return;
       case "prompt":
@@ -634,6 +634,16 @@ export function App() {
     if (profiles.length === 0) setAgentPickerOpen(true);
   }
 
+  function handleBotsChanged(storedBots: BotSummary[]): void {
+    const botId = activeBotId();
+    const previousPreview = botId ? botList().find((bot) => bot.id === botId)?.preview : undefined;
+    const updatedBot = botId ? storedBots.find((bot) => bot.id === botId) : undefined;
+    applyStoredBots(storedBots);
+    if (botId && updatedBot && previousPreview !== updatedBot.preview && isAgentChatOpen(botId)) {
+      refreshAgentConversation(botId);
+    }
+  }
+
   function applyConversationReads(reads: Record<string, ConversationReadState>): void {
     setConversationReads(reads);
     setUnreadReplies(Object.fromEntries(Object.entries(reads).map(([botId, state]) => [botId, state.unreadCount])));
@@ -667,6 +677,13 @@ export function App() {
 
   function isAgentChatOpen(botId: string): boolean {
     return studioPage() === "Central" && !agentPickerOpen() && !activeDirectMemberId() && activeBot()?.id === botId;
+  }
+
+  function refreshAgentConversation(botId: string): void {
+    void window.zoya.agent
+      .readConversation(botId)
+      .then((snapshot) => scheduleConversation(snapshot, isAgentChatOpen(botId)))
+      .catch((error) => appendUiError(botId, error, "Load failed"));
   }
 
   function autoMarkAgentMessageRead(botId: string, messageId: string): void {
@@ -779,6 +796,14 @@ export function App() {
         (message) => message.turnId === turnId && message.author === "assistant" && message.itemType !== "commentary",
       );
     return Boolean(liveReply || pendingReply);
+  }
+
+  function hasTurnUserMessage(botId: string, turnId: string): boolean {
+    const liveMessage = liveMessages()[botId]?.some((message) => message.turnId === turnId && message.author === "you");
+    const pendingMessage = pendingConversationSnapshots
+      .get(botId)
+      ?.snapshot.messages.some((message) => message.turnId === turnId && message.author === "user");
+    return Boolean(liveMessage || pendingMessage);
   }
 
   async function createAgent() {

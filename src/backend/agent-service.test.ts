@@ -68,6 +68,44 @@ describe.sequential("AgentService", () => {
     ]);
   });
 
+  it("initializes installed providers concurrently", async () => {
+    process.env.ZOYA_CLAUDE_PATH = await createFakeClaude(root);
+    let activeInitializations = 0;
+    let maxConcurrentInitializations = 0;
+    let releaseInitializations: (() => void) | undefined;
+    const bothInitializationsStarted = new Promise<void>((resolve) => {
+      releaseInitializations = resolve;
+    });
+    const { store, mailbox } = stores();
+    service = new AgentService(store, mailbox, fakeBrowser(), null, 30_000, "codex", (provider) => {
+      return new FakeAgentClient(provider, undefined, true, async (method) => {
+        if (method !== "initialize") return;
+        activeInitializations += 1;
+        maxConcurrentInitializations = Math.max(maxConcurrentInitializations, activeInitializations);
+        if (activeInitializations >= 2) releaseInitializations?.();
+        let timeout: ReturnType<typeof setTimeout> | undefined;
+        await Promise.race([
+          bothInitializationsStarted,
+          new Promise<void>((resolve) => {
+            timeout = setTimeout(resolve, 250);
+          }),
+        ]);
+        if (timeout) clearTimeout(timeout);
+        activeInitializations -= 1;
+      });
+    });
+
+    await service.initialize();
+
+    expect(maxConcurrentInitializations, JSON.stringify(service.getStatus().providers)).toBe(2);
+    expect(service.getStatus().providers).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: "codex", state: "available" }),
+        expect.objectContaining({ id: "claude", state: "available" }),
+      ]),
+    );
+  });
+
   it("does not surface the skills context-budget notice as an agent error", async () => {
     process.env.ZOYA_FAKE_WARNING = "Skill descriptions were shortened to fit the skills context budget.";
     const { store, mailbox } = stores();
@@ -1341,6 +1379,7 @@ class FakeAgentClient extends EventEmitter implements AgentClient {
     readonly provider: AgentProvider,
     readonly output = provider === "codex" ? "CODEX_DONE" : "CLAUDE_DONE",
     readonly autoComplete = true,
+    private readonly beforeRequest?: (method: string) => Promise<void>,
   ) {
     super();
   }
@@ -1354,6 +1393,7 @@ class FakeAgentClient extends EventEmitter implements AgentClient {
   }
 
   async request<T>(method: string, params: unknown, decoder: ResponseDecoder<T>): Promise<T> {
+    await this.beforeRequest?.(method);
     this.requests.push({ method, params: structuredClone(params) });
     let result: unknown;
     if (method === "initialize") result = {};

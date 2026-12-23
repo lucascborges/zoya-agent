@@ -756,74 +756,75 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
           },
     );
 
-    const failures: string[] = [];
-    for (const provider of requestedProviders) {
-      if (this.#clients.has(provider)) continue;
-      let client: AgentClient | null = null;
-      let cli: CodexCliInfo | ClaudeCliInfo | null = null;
-      try {
-        const adapters = {
-          codex: {
-            resolve: () => resolveCodexCli(),
-            create: (c: CodexCliInfo) => new CodexAppServerClient(c.executable, this.#requestTimeoutMs),
-          },
-          claude: { resolve: () => resolveClaudeCli(), create: (c: ClaudeCliInfo) => new ClaudeAgentClient(c) },
-          opencode: {
-            resolve: () => resolveOpenCodeCli(),
-            create: (c: ClaudeCliInfo) => new OpenCodeClient(c.executable),
-          },
-        };
-        cli = await adapters[provider].resolve();
-        client = this.#clientFactory ? this.#clientFactory(provider, cli) : adapters[provider].create(cli);
-        this.#bindClient(client);
-        client.start();
-        await client.request(
-          "initialize",
-          {
-            clientInfo: { name: "zoya", title: "Zoya", version: "0.1.0" },
-            capabilities: { experimentalApi: true, mcpServerOpenaiFormElicitation: true },
-          },
-          decodeRecordResponse,
-        );
-        client.notify("initialized");
-        const account = await client.request("account/read", { refreshToken: false }, decodeAccountReadResult);
-        if (!account.account) {
-          const message =
-            provider === "opencode"
-              ? "Adicione uma conexão de API."
-              : provider === "codex"
-                ? "Run `codex login` to use Codex."
-                : "Run `claude auth login` to use Claude.";
+    const failures = await Promise.all(
+      requestedProviders.map(async (provider) => {
+        if (this.#clients.has(provider)) return null;
+        let client: AgentClient | null = null;
+        let cli: CodexCliInfo | ClaudeCliInfo | null = null;
+        try {
+          const adapters = {
+            codex: {
+              resolve: () => resolveCodexCli(),
+              create: (c: CodexCliInfo) => new CodexAppServerClient(c.executable, this.#requestTimeoutMs),
+            },
+            claude: { resolve: () => resolveClaudeCli(), create: (c: ClaudeCliInfo) => new ClaudeAgentClient(c) },
+            opencode: {
+              resolve: () => resolveOpenCodeCli(),
+              create: (c: ClaudeCliInfo) => new OpenCodeClient(c.executable),
+            },
+          };
+          cli = await adapters[provider].resolve();
+          client = this.#clientFactory ? this.#clientFactory(provider, cli) : adapters[provider].create(cli);
+          this.#bindClient(client);
+          client.start();
+          await client.request(
+            "initialize",
+            {
+              clientInfo: { name: "zoya", title: "Zoya", version: "0.1.0" },
+              capabilities: { experimentalApi: true, mcpServerOpenaiFormElicitation: true },
+            },
+            decodeRecordResponse,
+          );
+          client.notify("initialized");
+          const account = await client.request("account/read", { refreshToken: false }, decodeAccountReadResult);
+          if (!account.account) {
+            const message =
+              provider === "opencode"
+                ? "Adicione uma conexão de API."
+                : provider === "codex"
+                  ? "Run `codex login` to use Codex."
+                  : "Run `claude auth login` to use Claude.";
+            setProviderStatus(providerStatuses, provider, {
+              state: "sign-in-required",
+              version: cli.version,
+              message,
+              email: null,
+            });
+            await client.stop().catch(() => undefined);
+            return message;
+          }
+          if (provider === "codex" && account.account.type !== "chatgpt") {
+            throw new Error("Codex requires a ChatGPT subscription login. Run `codex login`.");
+          }
+          this.#cli.set(provider, cli);
+          this.#clients.set(provider, client);
+          this.#accounts.set(provider, account.account);
           setProviderStatus(providerStatuses, provider, {
-            state: "sign-in-required",
+            state: "available",
             version: cli.version,
-            message,
-            email: null,
+            message: null,
+            email: account.account.email ?? null,
           });
-          failures.push(message);
-          await client.stop().catch(() => undefined);
-          continue;
+          return null;
+        } catch (error) {
+          if (client) await client.stop().catch(() => undefined);
+          const message = error instanceof Error ? error.message : String(error);
+          setProviderStatus(providerStatuses, provider, providerFailureStatus(error, cli?.version));
+          if (!(error instanceof CodexCliError)) this.#emitError(`${provider}_start_failed`, error);
+          return message;
         }
-        if (provider === "codex" && account.account.type !== "chatgpt") {
-          throw new Error("Codex requires a ChatGPT subscription login. Run `codex login`.");
-        }
-        this.#cli.set(provider, cli);
-        this.#clients.set(provider, client);
-        this.#accounts.set(provider, account.account);
-        setProviderStatus(providerStatuses, provider, {
-          state: "available",
-          version: cli.version,
-          message: null,
-          email: account.account.email ?? null,
-        });
-      } catch (error) {
-        if (client) await client.stop().catch(() => undefined);
-        const message = error instanceof Error ? error.message : String(error);
-        failures.push(message);
-        setProviderStatus(providerStatuses, provider, providerFailureStatus(error, cli?.version));
-        if (!(error instanceof CodexCliError)) this.#emitError(`${provider}_start_failed`, error);
-      }
-    }
+      }),
+    ).then((results) => results.filter((message): message is string => message !== null));
 
     if (this.#clients.size === 0) {
       this.#setStatus({
@@ -1353,41 +1354,45 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   }
 
   async #refreshModelCatalog(): Promise<void> {
-    const discovered: AgentModelOption[] = [];
-    for (const client of this.#clients.values()) {
-      try {
-        const response = await client.request(
-          "model/list",
-          { limit: 100, includeHidden: false },
-          decodeModelListResponse,
-          5_000,
-        );
-        const serverModels = new Map(
-          response.data
-            .filter((item): item is typeof item & { model: string } => !item.hidden && isString(item.model))
-            .map((item) => [item.model, item] as const),
-        );
-        for (const fallback of FALLBACK_MODELS) {
-          if (providerForModel(fallback.id) !== client.provider || !serverModels.has(fallback.id)) {
-            continue;
+    const discoveredByProvider = await Promise.all(
+      [...this.#clients.values()].map(async (client) => {
+        const discovered: AgentModelOption[] = [];
+        try {
+          const response = await client.request(
+            "model/list",
+            { limit: 100, includeHidden: false },
+            decodeModelListResponse,
+            5_000,
+          );
+          const serverModels = new Map(
+            response.data
+              .filter((item): item is typeof item & { model: string } => !item.hidden && isString(item.model))
+              .map((item) => [item.model, item] as const),
+          );
+          for (const fallback of FALLBACK_MODELS) {
+            if (providerForModel(fallback.id) !== client.provider || !serverModels.has(fallback.id)) {
+              continue;
+            }
+            const server = serverModels.get(fallback.id);
+            const efforts = (server?.supportedReasoningEfforts ?? [])
+              .map((item) => item.reasoningEffort)
+              .filter(isReasoningEffort);
+            discovered.push({
+              ...fallback,
+              name: cleanModelName(server?.displayName, fallback.name),
+              defaultReasoningEffort: isReasoningEffort(server?.defaultReasoningEffort)
+                ? server.defaultReasoningEffort
+                : fallback.defaultReasoningEffort,
+              supportedReasoningEfforts: efforts.length ? efforts : fallback.supportedReasoningEfforts,
+            });
           }
-          const server = serverModels.get(fallback.id);
-          const efforts = (server?.supportedReasoningEfforts ?? [])
-            .map((item) => item.reasoningEffort)
-            .filter(isReasoningEffort);
-          discovered.push({
-            ...fallback,
-            name: cleanModelName(server?.displayName, fallback.name),
-            defaultReasoningEffort: isReasoningEffort(server?.defaultReasoningEffort)
-              ? server.defaultReasoningEffort
-              : fallback.defaultReasoningEffort,
-            supportedReasoningEfforts: efforts.length ? efforts : fallback.supportedReasoningEfforts,
-          });
+        } catch {
+          discovered.push(...FALLBACK_MODELS.filter((model) => providerForModel(model.id) === client.provider));
         }
-      } catch {
-        discovered.push(...FALLBACK_MODELS.filter((model) => providerForModel(model.id) === client.provider));
-      }
-    }
+        return discovered;
+      }),
+    );
+    const discovered = discoveredByProvider.flat();
     const discoveredById = new Map(discovered.map((model) => [model.id, model]));
     this.#models = FALLBACK_MODELS.map((fallback) => discoveredById.get(fallback.id) ?? fallback);
   }

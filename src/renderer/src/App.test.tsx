@@ -3048,7 +3048,7 @@ describe("Zoya connected desktop shell", () => {
     });
   });
 
-  it("reloads a completed reply when its conversation event was missed", async () => {
+  it("reloads chat when the agent preview updates but its conversation event was missed", async () => {
     vi.mocked(window.zoya.agent.readConversation)
       .mockResolvedValueOnce({
         botId: "chief",
@@ -3092,6 +3092,12 @@ describe("Zoya connected desktop shell", () => {
     });
     expect(screen.getByText("Olá! Como posso ajudar?").closest(".bot-row-preview")).toBeInTheDocument();
 
+    await waitFor(() => expect(window.zoya.agent.readConversation).toHaveBeenCalledTimes(2));
+    await waitFor(() => {
+      expect(screen.getByText("Oi")).toBeInTheDocument();
+      expect(screen.getAllByText("Olá! Como posso ajudar?").some((reply) => reply.closest(".bot-bubble"))).toBe(true);
+    });
+
     emitAgentEvent?.({
       type: "turn-completed",
       botId: "chief",
@@ -3105,6 +3111,70 @@ describe("Zoya connected desktop shell", () => {
     );
     expect(screen.getByText("Oi")).toBeInTheDocument();
     expect(window.zoya.agent.readConversation).toHaveBeenCalledTimes(2);
+  });
+
+  it("reloads a completed turn when its streamed reply arrived without the user message", async () => {
+    vi.mocked(window.zoya.agent.readConversation)
+      .mockResolvedValueOnce({
+        botId: "chief",
+        threadId: "thread-chief",
+        activeTurnId: null,
+        revision: 1,
+        messages: [],
+      })
+      .mockResolvedValue({
+        botId: "chief",
+        threadId: "thread-chief",
+        activeTurnId: null,
+        revision: 2,
+        messages: [
+          {
+            id: "delivery-oi",
+            turnId: "turn-oi",
+            author: "user",
+            text: "Oi",
+            createdAt: "2026-12-23T00:21:00.000Z",
+            status: "completed",
+          },
+          {
+            id: "reply-oi",
+            turnId: "turn-oi",
+            author: "assistant",
+            text: "Olá! Como posso ajudar?",
+            createdAt: "2026-12-23T00:21:01.000Z",
+            status: "completed",
+          },
+        ],
+      });
+
+    render(() => <App />);
+    await screen.findByRole("heading", { name: "Chief" });
+    await waitFor(() => expect(window.zoya.agent.readConversation).toHaveBeenCalledOnce());
+
+    emitAgentEvent?.({
+      type: "conversation-delta",
+      botId: "chief",
+      threadId: "thread-chief",
+      turnId: "turn-oi",
+      messageId: "reply-oi",
+      delta: "Olá! Como posso ajudar?",
+      createdAt: "2026-12-23T00:21:01.000Z",
+      revision: 2,
+    });
+    expect(await screen.findByText("Olá! Como posso ajudar?")).toBeInTheDocument();
+    expect(screen.queryByText("Oi")).not.toBeInTheDocument();
+
+    emitAgentEvent?.({
+      type: "turn-completed",
+      botId: "chief",
+      threadId: "thread-chief",
+      turnId: "turn-oi",
+      status: "completed",
+    });
+
+    await waitFor(() => expect(window.zoya.agent.readConversation).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText("Oi")).toBeInTheDocument();
+    expect(screen.getAllByText("Olá! Como posso ajudar?").some((reply) => reply.closest(".bot-bubble"))).toBe(true);
   });
 
   it("persists settings and opens managed attachment actions", async () => {

@@ -3,7 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { promisify } from "node:util";
-import { z } from "zod";
+import z from "zod";
 import { resolveClaudeCli, resolveCodexCli, resolveOpenCodeCli } from "../backend/cli";
 import { connections, profileEnv, profiles } from "../backend/provider-profiles";
 
