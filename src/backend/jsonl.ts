@@ -4,22 +4,16 @@ import { isRpcMessage, type RpcMessage } from "./protocol";
 
 export class JsonLineDecoder {
   readonly #decoder = new StringDecoder("utf8");
-  #buffer = "";
+  #fragments: string[] = [];
 
   push(chunk: Uint8Array | string): RpcMessage[] {
-    this.#buffer += isString(chunk) ? chunk : this.#decoder.write(Buffer.from(chunk));
-    return this.#drainCompleteLines();
+    return this.#drainCompleteLines(isString(chunk) ? chunk : this.#decoder.write(chunk));
   }
 
   end(chunk?: Uint8Array | string): RpcMessage[] {
-    if (chunk) {
-      this.#buffer += isString(chunk) ? chunk : this.#decoder.write(Buffer.from(chunk));
-    }
-    this.#buffer += this.#decoder.end();
-
-    const messages = this.#drainCompleteLines();
-    const trailing = this.#buffer.trim();
-    this.#buffer = "";
+    const messages = chunk ? this.push(chunk) : [];
+    messages.push(...this.#drainCompleteLines(this.#decoder.end()));
+    const trailing = this.#takeLine();
 
     if (trailing) {
       messages.push(this.#parseLine(trailing));
@@ -28,18 +22,25 @@ export class JsonLineDecoder {
     return messages;
   }
 
-  #drainCompleteLines(): RpcMessage[] {
+  #drainCompleteLines(chunk: string): RpcMessage[] {
     const messages: RpcMessage[] = [];
-    let newlineIndex = this.#buffer.indexOf("\n");
-
+    let start = 0;
+    let newlineIndex = chunk.indexOf("\n");
     while (newlineIndex >= 0) {
-      const line = this.#buffer.slice(0, newlineIndex).trim();
-      this.#buffer = this.#buffer.slice(newlineIndex + 1);
+      this.#fragments.push(chunk.slice(start, newlineIndex));
+      const line = this.#takeLine();
       if (line) messages.push(this.#parseLine(line));
-      newlineIndex = this.#buffer.indexOf("\n");
+      start = newlineIndex + 1;
+      newlineIndex = chunk.indexOf("\n", start);
     }
-
+    if (start < chunk.length) this.#fragments.push(chunk.slice(start));
     return messages;
+  }
+
+  #takeLine(): string {
+    const line = this.#fragments.join("").trim();
+    this.#fragments = [];
+    return line;
   }
 
   #parseLine(line: string): RpcMessage {
